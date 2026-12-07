@@ -1,38 +1,20 @@
-const path = require('path');
+const path = require('node:path');
+const { existsSync } = require('node:fs');
 const express = require('express');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
-const ROOT_DIR = __dirname;
-
-const BLOCKED_FILES = new Set([
-  '/server.js',
-  '/package.json',
-  '/package-lock.json',
-  '/wrangler.jsonc',
-  '/staticwebapp.config.json'
-]);
-
+const directory = path.join(__dirname, 'dist');
+if (!existsSync(path.join(directory, 'index.html'))) {
+  throw new Error('Run npm run build before starting the static server');
+}
+app.disable('x-powered-by');
 app.use((req, res, next) => {
-  if (BLOCKED_FILES.has(req.path)) {
-    return res.status(404).end();
-  }
+  if (req.path === '/_headers') return res.sendStatus(404);
+  res.set('X-Content-Type-Options', 'nosniff');
   next();
 });
+app.use(express.static(directory, { dotfiles: 'ignore' }));
+app.use((_req, res) => res.sendStatus(404));
 
-app.use(express.static(ROOT_DIR, {
-  dotfiles: 'ignore',
-  index: 'index.html'
-}));
-
-app.get('*', (req, res) => {
-  if (path.extname(req.path)) {
-    return res.status(404).end();
-  }
-  res.sendFile(path.join(ROOT_DIR, 'index.html'));
-});
-
-app.listen(PORT, HOST, () => {
-  console.log(`Khalifah Kecil server listening on http://${HOST}:${PORT}`);
-});
+const port = Number(process.env.PORT) || 3000;
+app.listen(port, '0.0.0.0', () => console.log(`Khalifah Kecil preview listening on port ${port}`));

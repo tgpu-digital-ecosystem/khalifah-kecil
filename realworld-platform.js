@@ -116,7 +116,7 @@
       privacyTitle: 'Privasi, Keizinan Penjaga & Pemadaman Data',
       consentLabel: 'Saya ibu bapa/penjaga memahami rekod ini disimpan secara tempatan pada peranti ini dan aktiviti fizikal memerlukan pengawasan sewajarnya.',
       exportJson: 'Muat Turun Sandaran JSON',
-      deleteAll: 'Padam Semua Data Tempatan',
+      deleteAll: 'Padam Rekod RealWorld Tempatan',
       confirmDelete: 'Sahkan Padam Semua Data',
       cancel: 'Batal',
       deletedMsg: 'Semua data tempatan RealWorld telah dipadamkan.'
@@ -229,7 +229,7 @@
       privacyTitle: 'Child Privacy, Consent & Data Deletion',
       consentLabel: 'As a parent/guardian, I understand progress stays local on this device and hands-on activities require appropriate adult supervision.',
       exportJson: 'Download Local JSON Backup',
-      deleteAll: 'Delete All Local Data',
+      deleteAll: 'Delete Local RealWorld Records',
       confirmDelete: 'Confirm Delete All Data',
       cancel: 'Cancel',
       deletedMsg: 'All local RealWorld records have been deleted.'
@@ -342,10 +342,10 @@
       privacyTitle: 'خصوصية الطفل والموافقة وحذف البيانات',
       consentLabel: 'بصفتي ولي أمر، أدرك أن التقدم يُحفظ محليًا على هذا الجهاز وأن الأنشطة العملية تتطلب إشرافًا مناسبًا.',
       exportJson: 'تنزيل نسخة احتياطية JSON',
-      deleteAll: 'حذف جميع البيانات المحلية',
+      deleteAll: 'حذف سجلات العالم الحقيقي المحلية',
       confirmDelete: 'تأكيد الحذف النهائي',
       cancel: 'إلغاء',
-      deletedMsg: 'تم حذف جميع البيانات المحلية بنجاح.'
+      deletedMsg: 'تم حذف سجلات العالم الحقيقي المحلية.'
     }
   };
 
@@ -473,7 +473,7 @@
       const rwStatus = rwTitles.length ? ` Recent RealWorld Missions: ${rwTitles.join(', ')}.` : '';
       return {
         title: 'Khalifah Kecil — RealWorld Passport',
-        text: `${profile.name}'s RealWorld Progress — ${worldStatus} RealWorld Missions: ${rwDone}/30 (${adultVerified} adult-observed), Little Inventor projects: ${inventionsCount}.${rwStatus}`,
+        text: `RealWorld Progress — ${worldStatus} RealWorld Missions: ${rwDone}/30 (${adultVerified} adult-observed), Little Inventor projects: ${inventionsCount}.${rwStatus}`,
         url: 'https://khalifah.tgpu.my/'
       };
     }
@@ -482,7 +482,7 @@
       const rwStatus = rwTitles.length ? ` أحدث المهمات: ${rwTitles.join('، ')}.` : '';
       return {
         title: 'خليفة الصغير — جواز مهارات العالم الحقيقي',
-        text: `تقدّم ${profile.name} — ${worldStatus} مهمات العالم الحقيقي: ${rwDone}/30 (${adultVerified} بملاحظة ولي الأمر)، مشاريع المخترع الصغير: ${inventionsCount}.${rwStatus}`,
+        text: `ملخّص التقدّم — ${worldStatus} مهمات العالم الحقيقي: ${rwDone}/30 (${adultVerified} بملاحظة ولي الأمر)، مشاريع المخترع الصغير: ${inventionsCount}.${rwStatus}`,
         url: 'https://khalifah.tgpu.my/'
       };
     }
@@ -490,7 +490,7 @@
     const rwStatus = rwTitles.length ? ` Misi RealWorld terkini: ${rwTitles.join(', ')}.` : '';
     return {
       title: 'Khalifah Kecil — Pasport RealWorld',
-      text: `Kemajuan ${profile.name} — ${worldStatus} Misi RealWorld: ${rwDone}/30 (${adultVerified} disahkan dewasa), projek Makmal Pencipta Kecil: ${inventionsCount}.${rwStatus}`,
+      text: `Ringkasan kemajuan — ${worldStatus} Misi RealWorld: ${rwDone}/30 (${adultVerified} disahkan dewasa), projek Makmal Pencipta Kecil: ${inventionsCount}.${rwStatus}`,
       url: 'https://khalifah.tgpu.my/'
     };
   }
