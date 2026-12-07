@@ -11,13 +11,13 @@
   "description": "Pengembaraan rasa ingin tahu, ciptaan dan pembelajaran dunia sebenar untuk kanak-kanak.",
   "icons": [
     {
-      "src": "/khalifah-kecil-logo.png",
+      "src": "/khalifah-icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/khalifah-kecil-logo.png",
+      "src": "/khalifah-icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"

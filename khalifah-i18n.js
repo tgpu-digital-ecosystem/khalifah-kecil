@@ -1207,4 +1207,5 @@
   // Re-sync kindness-missions after deferred script loads
   window.addEventListener('DOMContentLoaded', () => apply());
   apply();
+  window.dispatchEvent(new CustomEvent('kk-lang-change', { detail: { lang: current } }));
 })();
