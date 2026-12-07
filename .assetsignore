@@ -1,5 +1,6 @@
 .git/**
 .github/**
+node_modules/**
 README.md
 staticwebapp.config.json
 wrangler.jsonc

@@ -23,112 +23,243 @@
 
 <link rel="manifest" href="/manifest.webmanifest">
 <title>Khalifah Kecil — Impossible → Possible</title>
+<script type="importmap">{"imports":{"three":"/vendor/three/three.module.js","three/addons/environments/RoomEnvironment.js":"/vendor/three/RoomEnvironment.js"}}</script>
 <style>
-:root{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#17342e;background:#f5f1e8;--ink:#17342e;--green:#174f42;--cream:#fff9ed;--gold:#d39d2a;--sky:#dff2f5;--ocean:#dff0f5;--power:#f7ead2;--nature:#e5f1df;--home:#f5e5df}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 80% 8%,#f5d98c55 0 8%,transparent 9%),linear-gradient(180deg,#dff1e8 0,#fff9ed 38%,#f7f0df 100%)} body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle at 12% 18%,#fff 0 2px,transparent 3px),radial-gradient(circle at 90% 31%,#fff 0 2px,transparent 3px);opacity:.7}
-main{max-width:720px;margin:auto;padding:18px 16px 118px}.brand{display:flex;align-items:center;gap:8px;font-size:1.02rem}.brand:before{content:none}.brand-logo{width:72px;height:72px;object-fit:contain;flex:0 0 72px}.brand span{line-height:1.2}.tag{margin:7px 0 2px 80px;font-weight:700}.brand{font-weight:900;letter-spacing:.04em;color:#174f42}.tag{font-size:.8rem;color:#6d766f}
-.card{background:#fff;border:1px solid #dce7df;border-radius:30px;padding:24px;box-shadow:0 16px 42px #17342e14;margin-top:18px;overflow:hidden;position:relative}.card:after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;background:#f0dba83d;right:-55px;top:-55px;pointer-events:none}
-h1{font-size:clamp(2rem,9vw,4rem);line-height:1;margin:.25em 0}.lead{font-size:1.15rem;line-height:1.55;color:#42544e}
-button,.choice{width:100%;border:0;border-radius:20px;padding:17px 18px;margin-top:10px;font-size:1.05rem;font-weight:850;cursor:pointer;min-height:58px;transition:transform .12s ease}button:focus-visible,.choice:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d39d2a;outline-offset:3px}button:active{transform:scale(.98)}
-.primary{background:#174f42;color:white}.secondary{background:#edf5ef;color:#174f42}.choice{text-align:left;background:#f7f8f3;border:1px solid #e1e6df}
-.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hero-grid button{min-height:132px;margin:0;font-size:1.08rem}.hero-grid button:first-child{outline:3px solid #d39d2a;outline-offset:-3px}.hero-grid small{display:block;margin-top:7px;font-weight:650;line-height:1.2}
-input,select,textarea{width:100%;padding:14px;border:1px solid #cfdad3;border-radius:14px;font:inherit;margin:6px 0 12px}
-.pill{display:inline-block;background:#f0dba8;padding:7px 11px;border-radius:99px;font-size:.8rem;font-weight:800}.bigemoji{font-size:5.4rem;text-align:center;filter:drop-shadow(0 8px 10px #17342e18)}.mission-map{display:flex;justify-content:space-between;gap:5px;margin:16px 0}.mission-map span{height:8px;flex:1;border-radius:99px;background:#e4eae5}.mission-map .on{background:#d39d2a}.callout{background:#17342e;color:#fff;border-radius:22px;padding:18px;margin:16px 0}.callout b{color:#f4cf72}.micro{font-size:.8rem;text-transform:uppercase;letter-spacing:.09em;font-weight:900;color:#8a6a1e}.world{display:grid;gap:16px;margin:22px 0;position:relative}.world:before{content:"";position:absolute;left:31px;top:38px;bottom:38px;border-left:3px dashed #d39d2a66;z-index:0}.mission{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:16px;border-radius:26px;background:#f7f8f3;border:1px solid #e1e6df;box-shadow:0 10px 25px #17342e10;position:relative;z-index:1}.mission:nth-child(1){background:linear-gradient(135deg,var(--sky),#fff)}.mission:nth-child(2){background:linear-gradient(135deg,var(--ocean),#fff)}.mission:nth-child(3){background:linear-gradient(135deg,var(--power),#fff)}.mission:nth-child(4){background:linear-gradient(135deg,var(--nature),#fff)}.mission:nth-child(5){background:linear-gradient(135deg,var(--home),#fff)}.mission .icon{font-size:2.25rem;text-align:center;width:62px;height:62px;display:grid;place-items:center;border-radius:22px;background:#ffffffaa;box-shadow:inset 0 0 0 1px #fff,0 6px 14px #17342e12}.mission h3{margin:0 0 4px}.mission p{margin:0;color:#66746e;font-size:.88rem}.mission.locked{opacity:.58}.status{font-size:.72rem;font-weight:900;padding:7px 10px;border-radius:99px;background:#edf5ef;color:#174f42;white-space:nowrap}.mission:hover{transform:translateY(-2px)}.mission{transition:transform .15s ease,box-shadow .15s ease}.passport{border:2px dashed #d39d2a;background:linear-gradient(135deg,#fffaf0,#f7ecd0);border-radius:22px;padding:18px;margin:16px 0;box-shadow:inset 0 0 0 5px #fff8e8,0 10px 25px #17342e10}.passport strong{font-size:1.08rem}.passport:before{content:"PASPORT PENCIPTA · REKOD PERIBADI";display:block;font-size:.68rem;font-weight:950;letter-spacing:.12em;color:#8a6a1e;margin-bottom:10px}.stamp-row{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.stamp{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #d39d2a;font-size:1.25rem;box-shadow:0 4px 10px #17342e12}.stamp.off{filter:grayscale(1);opacity:.25}.completion-note{background:#edf5ef;border-radius:18px;padding:14px;margin:14px 0}.completion-note b{color:#174f42}
-.progress{height:8px;background:#e6ece7;border-radius:99px;overflow:hidden;margin:12px 0 22px}.progress i{display:block;height:100%;background:#d39d2a}
-.offline{text-align:center;background:radial-gradient(circle at 50% 15%,#2a6d5d,#17342e 60%);color:white;border:3px solid #d39d2a;box-shadow:0 20px 50px #17342e33}.offline .lead{color:#e5eee9}.offline:before{content:"DUNIA SEBENAR";display:inline-block;background:#f4cf72;color:#17342e;font-weight:950;letter-spacing:.12em;font-size:.72rem;padding:8px 12px;border-radius:99px;margin-bottom:8px}.offline button{margin-top:22px}.callout h2{margin:.35em 0}.real-loop{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}.real-loop span{background:#fff7dc;border:1px solid #ead59a;border-radius:14px;padding:9px 4px;text-align:center;font-size:.72rem;font-weight:850}.return-note{background:#edf5ef;border-left:5px solid #174f42;border-radius:14px;padding:12px 14px;margin:14px 0;font-weight:750}
-.note{font-size:.88rem;color:#68756f}.summary{background:#f4f8f4;padding:14px;border-radius:16px;margin:10px 0}
-footer{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(10px);border-top:1px solid #dfe8e2;padding:10px;text-align:center;font-size:.75rem;color:#60716a}
-.mission-head{display:flex;align-items:center;gap:12px;margin:20px 2px 4px}.mission-orb{width:54px;height:54px;border-radius:19px;display:grid;place-items:center;background:var(--accent);color:#fff;font-size:1.6rem;box-shadow:0 8px 20px #17342e20}.mission-card{border-top:5px solid var(--missionAccent)}.mission-card>.pill{background:color-mix(in srgb,var(--missionAccent) 16%,#fff)}@media(max-width:480px){main{padding-left:12px;padding-right:12px}.card{padding:20px 16px;border-radius:24px}.mission{grid-template-columns:58px 1fr;gap:10px}.mission .icon{width:52px;height:52px}.mission .status{grid-column:2;justify-self:start}.hero-grid{grid-template-columns:1fr}.real-loop{grid-template-columns:1fr 1fr}}@media(min-width:600px){.world .mission:nth-child(even){margin-left:54px}.world .mission:nth-child(odd){margin-right:54px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}} .lab-badge{display:inline-flex;gap:8px;align-items:center;background:#fff3c9;border:1px solid #ecd28b;border-radius:99px;padding:8px 12px;font-weight:850;font-size:.82rem}.card h2{line-height:1.25}@media(max-width:480px){main{padding:14px 12px 100px}.brand{font-size:clamp(.95rem,4.5vw,1.1rem);letter-spacing:0;gap:7px;overflow-wrap:anywhere}.brand:before{flex:0 0 34px}.tag{margin:8px 0 0 0;font-size:.73rem;line-height:1.45}.card{margin-top:14px}h1{overflow-wrap:break-word;font-size:clamp(1.95rem,9vw,3rem);line-height:1.08}.lead{font-size:1.04rem;line-height:1.5}.bigemoji{font-size:clamp(3.6rem,17vw,5.4rem)}footer{padding:9px 12px;font-size:.68rem;line-height:1.35}}
-.kk-language{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 14px}.kk-language button{width:auto;min-height:42px;margin:0;padding:8px 12px;border:1px solid #b5cabe;border-radius:13px;background:#fff;color:#174f42;font-size:.92rem;font-weight:800}.kk-language button.active{background:#174f42;color:#fff;border-color:#174f42}html[dir=rtl] .kk-language{justify-content:flex-start}html[dir=rtl] .choice{text-align:right}html[dir=rtl] .world:before{left:auto;right:31px}html[dir=rtl] .mission{direction:rtl}html[dir=rtl] .mission-map{direction:ltr}@media(max-width:480px){.kk-language{justify-content:center;margin-bottom:12px}.kk-language button{flex:1;min-width:82px;max-width:130px}.brand{line-height:1.3}}
+:root{font-family:'Noto Kufi Arabic',system-ui,-apple-system,sans-serif;color:#141414;background:#f4f1ea;--ink:#141414;--muted:#5a564d;--green:#155a44;--cream:#f4f1ea;--gold:#c89228;--coral:#d93326;--sky:#eaf6fb;--ocean:#e5f4f6;--power:#faf0dd;--nature:#eaf4e6;--home:#fbece7}
+*{box-sizing:border-box}html,body,button,input,select,textarea{font-family:'Noto Kufi Arabic',system-ui,-apple-system,sans-serif}body{margin:0;min-height:100vh;background:#f4f1ea;color:#141414}
+main{max-width:820px;margin:auto;padding:22px 18px 118px}.brand{display:flex;align-items:center;gap:10px;font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-size:1.08rem;font-weight:800;letter-spacing:-.01em;color:#141414}.brand:before{content:none}.brand-logo{width:58px;height:58px;object-fit:contain;flex:0 0 58px;border-radius:14px}.brand span{line-height:1.2}.tag{margin:4px 0 6px 68px;font-weight:600;font-size:.78rem;color:#6b665c}
+.card{background:#ffffff;border:1px solid #e4dfd4;border-radius:28px;padding:28px;box-shadow:0 20px 50px rgba(20,20,20,.07);margin-top:18px;overflow:visible;position:relative}
+h1,h2,h3{font-family:'Noto Kufi Arabic',system-ui,sans-serif;letter-spacing:-.02em;text-wrap:balance;color:#141414}
+h1{font-size:clamp(2.05rem,5.5vw,3.35rem);line-height:1.04;margin:.2em 0 .35em}
+.lead{font-size:1.08rem;line-height:1.6;color:#4e4a42}
+button,.choice{width:100%;border:0;border-radius:999px;padding:15px 22px;margin-top:10px;font-family:inherit;font-size:1rem;font-weight:750;cursor:pointer;min-height:52px;transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s ease,background-color .16s ease}
+button:focus-visible,.choice:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #d93326;outline-offset:3px}
+button:active{transform:scale(.98)}
+.primary{background:linear-gradient(180deg,#e43f2e,#c5281b);color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 10px 22px rgba(197,40,27,.24)}
+.primary:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.32),0 14px 28px rgba(197,40,27,.3)}
+.secondary{background:#f5f2eb;color:#141414;border:1px solid #ded8cc}
+.secondary:hover{background:#ece8de}
+.choice{text-align:left;border-radius:18px;background:#faf8f3;border:1px solid #e3ded2;color:#141414;padding:16px 18px}
+.choice:hover{background:#f3efe6;border-color:#cfc8b8;transform:translateY(-1px)}
+.hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.hero-grid button{min-height:128px;margin:0;font-size:1.04rem;border-radius:20px}.hero-grid button:first-child{border:2px solid #d93326}.hero-grid small{display:block;margin-top:6px;font-weight:600;line-height:1.3;color:#5a564d}
+input,select,textarea{width:100%;padding:13px 14px;border:1px solid #d6d0c4;border-radius:14px;font:inherit;margin:6px 0 12px;background:#ffffff;color:#141414}
+.pill{display:inline-block;font-size:.78rem;font-weight:750;color:#686359;letter-spacing:.02em;padding:0;background:transparent}
+.bigemoji{font-size:4.8rem;text-align:center;filter:drop-shadow(0 8px 12px rgba(20,20,20,.12))}
+.mission-map{margin:18px 0 8px}
+.mission-map-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;background:#faf8f3;border:1px solid #e5e0d5;border-radius:18px;margin-bottom:16px}
+.mission-map-bar-label{font-size:.82rem;font-weight:800;letter-spacing:.03em;color:#5a564d}
+.mission-map-toggle{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;background:#ece7dc;border-radius:12px}
+.mission-map-toggle button{width:auto;min-height:38px;margin:0;padding:7px 14px;border-radius:9px;background:transparent;color:#4f4b43;font-size:.84rem;font-weight:750;border:0;box-shadow:none}
+.mission-map-toggle button:hover{color:#141414;background:rgba(255,255,255,.6)}
+.mission-map-toggle button.active{background:#141414;color:#ffffff;box-shadow:0 3px 10px rgba(20,20,20,.16)}
+.mission-group{margin:16px 0 20px}
+.mission-group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px;padding-bottom:6px;border-bottom:1px solid #ece7dc;font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-size:.98rem;font-weight:800;color:#141414}
+.mission-group-sub{font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-size:.78rem;font-weight:750;color:#686359}
+.callout{background:#141414;color:#ffffff;border-radius:22px;padding:20px;margin:16px 0;box-shadow:0 12px 28px rgba(20,20,20,.14)}.callout b{color:#f7d47c}.callout h2{color:#ffffff;margin:.3em 0}
+.micro{font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;font-weight:800;color:#7a5a18}
+.world{display:grid;gap:16px;margin:18px 0;position:relative}.world:before{content:"";position:absolute;left:34px;top:38px;bottom:38px;border-left:2px dashed #d6cfc0;z-index:0}
+.mission-group .world{margin:10px 0 0}.mission-group .world:before{display:none}
+.mission{display:grid;grid-template-columns:68px 1fr auto;gap:14px;align-items:center;padding:18px;border-radius:24px;background:#ffffff;border:1.5px solid #e4dfd4;box-shadow:0 10px 26px rgba(20,20,20,.05);position:relative;z-index:1;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s ease,border-color .22s ease,background .24s ease}
+.mission[data-mission="sky"]{background:linear-gradient(135deg,#f4f9fc,#ffffff)}
+.mission[data-mission="ocean"]{background:linear-gradient(135deg,#eff8fa,#ffffff)}
+.mission[data-mission="power"]{background:linear-gradient(135deg,#fcf6ea,#ffffff)}
+.mission[data-mission="nature"]{background:linear-gradient(135deg,#f1f8ef,#ffffff)}
+.mission[data-mission="home"]{background:linear-gradient(135deg,#fdf2ee,#ffffff)}
+.mission .icon{width:64px;height:64px;display:grid;place-items:center;border-radius:20px;background:#ffffff;border:1px solid #e9e4da;box-shadow:0 6px 14px rgba(20,20,20,.06);transition:border-color .22s ease,background-color .22s ease,transform .22s ease}
+.mission .icon svg{width:48px;height:48px;display:block;transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes kk-map-wiggle{0%{transform:rotate(-5deg) scale(1.06)}100%{transform:rotate(6deg) scale(1.08) translateY(-2px)}}
+.mission:hover .icon svg,.mission:focus-within .icon svg{animation:kk-map-wiggle .42s ease-in-out infinite alternate}
+.mission.just-selected .icon svg{animation:kk-orb-joy .58s cubic-bezier(.34,1.56,.64,1)}
+.mission h3{margin:0 0 3px;font-size:1.12rem}.mission p{margin:0;color:#5d5950;font-size:.9rem;line-height:1.45}
+.mission-meta{margin-top:5px;font-size:.77rem;font-weight:700;color:#6b665c;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.mission.locked{opacity:.58}
+.mission-right{display:flex;align-items:center;gap:10px}
+.status{font-size:.74rem;font-weight:800;letter-spacing:.04em;color:#155a44;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mission-check{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:#ece7dc;border:1.5px solid #d2cbbd;color:transparent;flex-shrink:0;transform:scale(.85);opacity:.65;transition:transform .24s cubic-bezier(.34,1.56,.64,1),background-color .2s ease,border-color .2s ease,opacity .2s ease}
+.mission-check svg{width:15px;height:15px;stroke:#ffffff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .28s cubic-bezier(.22,1,.36,1) .04s}
+.mission.is-selected{background:linear-gradient(135deg,#e2f4ea,#f9fdfb)!important;border-color:#155a44;box-shadow:0 16px 34px rgba(21,90,68,.16)}
+.mission.is-selected .icon{border-color:#98cfb4;background:#ffffff}
+.mission.is-selected .mission-check{background:#155a44;border-color:#155a44;opacity:1;transform:scale(1)}
+.mission.is-selected .mission-check svg{stroke-dashoffset:0}
+.mission.just-selected{animation:kk-mission-select .34s cubic-bezier(.16,1,.3,1)}
+@keyframes kk-mission-select{0%{transform:scale(.985)}55%{transform:translateY(-2px) scale(1.012)}100%{transform:translateY(0) scale(1)}}
+.mission:hover,.mission:focus,.mission:focus-within{transform:translateY(-2px);box-shadow:0 16px 34px rgba(20,20,20,.1);border-color:#cbc4b4;z-index:20}
+.mission.is-selected:hover,.mission.is-selected:focus,.mission.is-selected:focus-within{border-color:#104735}
+.mission-map-selectbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:14px 16px;border-radius:20px;background:#faf8f3;border:1px solid #e4dfd4;transition:background-color .22s ease,border-color .22s ease,box-shadow .22s ease}
+.mission-map-selectbar.has-selection{background:linear-gradient(135deg,#ecf7f1,#f9fdfb);border-color:#155a44;box-shadow:0 10px 24px rgba(21,90,68,.1)}
+.mission-map-selectinfo{min-width:0;flex:1}
+.mission-map-selectkicker{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#155a44;margin-bottom:2px}
+.mission-map-selecttitle{font-family:'Noto Kufi Arabic',system-ui,sans-serif;font-size:1.02rem;font-weight:800;color:#141414}
+.mission-map-selecthint{font-size:.85rem;font-weight:600;color:#5a564d;margin-top:2px}
+.mission-map-launch{width:auto!important;margin:0!important;min-height:44px!important;padding:10px 20px!important;font-size:.9rem!important;flex-shrink:0}
+.mission-tooltip{position:absolute;left:22px;bottom:calc(100% + 12px);width:min(350px,calc(100% - 24px));background:#141414;color:#ffffff;border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:12px 14px;box-shadow:0 18px 36px rgba(20,20,20,.26);opacity:0;visibility:hidden;pointer-events:none;transform:translateY(6px);transition:opacity .16s cubic-bezier(.16,1,.3,1),transform .16s cubic-bezier(.16,1,.3,1),visibility .16s;z-index:35;text-align:left}
+.mission-tooltip::after{content:"";position:absolute;left:26px;top:100%;border:7px solid transparent;border-top-color:#141414}
+.mission:first-child .mission-tooltip{bottom:auto;top:calc(100% + 12px);transform:translateY(-6px)}
+.mission:first-child .mission-tooltip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#141414}
+.mission:hover .mission-tooltip,.mission:focus .mission-tooltip,.mission:focus-within .mission-tooltip{opacity:1;visibility:visible;transform:translateY(0)}
+.mission-tooltip-row{display:flex;align-items:flex-start;gap:8px;font-size:.81rem;line-height:1.45;color:#e7e4dc}
+.mission-tooltip-row+.mission-tooltip-row{margin-top:6px;padding-top:6px;border-top:1px solid rgba(255,255,255,.12)}
+.mission-tooltip-label{font-weight:800;color:#f7d47c;white-space:nowrap;flex-shrink:0}
+.passport{border:1px solid #dfd7c6;background:linear-gradient(160deg,#fffdf8,#f7f1e3);border-radius:24px;padding:22px;margin:16px 0;box-shadow:0 12px 30px rgba(20,20,20,.05)}
+.passport strong{font-size:1.1rem;font-family:'Noto Kufi Arabic',system-ui,sans-serif}.passport:before{content:"PASPORT PENCIPTA · REKOD PERIBADI";display:block;font-size:.68rem;font-weight:850;letter-spacing:.12em;color:#7a5a18;margin-bottom:10px}.stamp-row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.stamp{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:#ffffff;border:1.5px solid #c89228;font-size:1.2rem;box-shadow:0 4px 10px rgba(20,20,20,.08)}.stamp.off{filter:grayscale(1);opacity:.28}.completion-note{background:#f2f6f2;border:1px solid #d5e2d8;border-radius:16px;padding:14px;margin:14px 0}.completion-note b{color:#155a44}
+.progress{height:7px;background:#e6e1d6;border-radius:99px;overflow:hidden;margin:12px 0 22px}.progress i{display:block;height:100%;background:#155a44}
+.offline{text-align:center;background:#141414;color:#ffffff;border:1px solid #2e2c28;box-shadow:0 24px 54px rgba(20,20,20,.26)}.offline h1,.offline h2{color:#ffffff}.offline .lead{color:#dedbd3}.offline:before{content:"DUNIA SEBENAR";display:inline-block;background:#f7d47c;color:#141414;font-weight:850;letter-spacing:.1em;font-size:.72rem;padding:6px 12px;border-radius:99px;margin-bottom:8px}.offline button{margin-top:20px}
+.real-loop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.real-loop span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#ffffff;border-radius:14px;padding:10px 6px;text-align:center;font-size:.75rem;font-weight:750}
+.return-note{background:#f4f1ea;border:1px solid #e0dad0;border-radius:14px;padding:12px 14px;margin:14px 0;font-weight:700}
+.note{font-size:.88rem;color:#625e54;line-height:1.5}.summary{background:#faf8f3;border:1px solid #e7e2d7;padding:14px 16px;border-radius:16px;margin:10px 0;line-height:1.55}
+footer{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-top:1px solid #e5e0d5;padding:10px;text-align:center;font-size:.75rem;color:#5a564d;z-index:25}
+.mission-head{display:flex;align-items:center;gap:12px;margin:0}.mission-orb{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.35),transparent 60%),var(--accent);color:#fff;font-size:1.5rem;box-shadow:0 10px 22px rgba(20,20,20,.16);position:relative;overflow:hidden;cursor:pointer;flex-shrink:0;transition:transform .28s cubic-bezier(.34,1.56,.64,1),box-shadow .22s ease}.mission-orb:hover,.mission-orb.is-hovering{transform:scale(1.07) rotate(-3deg);box-shadow:0 14px 28px rgba(20,20,20,.22)}.mission-card:hover .mission-orb{box-shadow:0 14px 28px rgba(20,20,20,.2)}.mission-card.is-complete .mission-orb{cursor:default}.mission-card.is-complete .mission-orb:hover{transform:none;box-shadow:0 10px 22px rgba(20,20,20,.16)}.mission-orb.is-joy{animation:kk-orb-joy .62s cubic-bezier(.34,1.56,.64,1)}@keyframes kk-orb-joy{0%{transform:scale(1)}22%{transform:scale(1.14,.88) translateY(2px)}54%{transform:scale(.94,1.16) translateY(-8px) rotate(4deg)}78%{transform:scale(1.06) rotate(-4deg)}100%{transform:scale(1)}}.mission-orb-3d{width:100%;height:100%;display:grid;place-items:center}.mission-card{border-top:3px solid var(--missionAccent)}.mission-card>.pill{color:var(--missionAccent);margin-bottom:4px}
+.mission-card-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.mission-card-top>.pill{color:var(--missionAccent);margin:0}
+.mission-card-progress{display:inline-flex;align-items:center;gap:10px;padding:5px 12px 5px 7px;border-radius:999px;background:#faf8f3;border:1px solid #e5e0d5;font-size:.76rem;font-weight:750;color:#4f4b43}
+.mission-ring-wrap{position:relative;width:36px;height:36px;display:grid;place-items:center;flex-shrink:0}
+.mission-ring-svg{width:36px;height:36px;transform:rotate(-90deg);display:block}
+.mission-ring-track{fill:none;stroke:#e4dfd3;stroke-width:3.6}
+.mission-ring-fill{fill:none;stroke:var(--missionAccent,#155a44);stroke-width:3.6;stroke-linecap:round;transition:stroke-dashoffset .45s cubic-bezier(.16,1,.3,1)}
+.mission-ring-num{position:absolute;font-size:.66rem;font-weight:850;color:var(--missionAccent,#155a44);font-variant-numeric:tabular-nums;line-height:1}
+.mission-card-progress-text strong{color:var(--missionAccent,#155a44);font-weight:850;font-variant-numeric:tabular-nums}
+.mission-quicknote{margin-top:20px;padding-top:14px;border-top:1px dashed #e2dcd0}
+.mission-quicknote-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mission-quicknote-label{font-size:.76rem;font-weight:800;letter-spacing:.03em;color:#625e54}
+.mission-quicknote-status{font-size:.74rem;font-weight:750;color:#155a44;min-height:16px}
+.mission-quicknote-row{display:flex;align-items:center;gap:8px}
+.mission-quicknote-input{flex:1;min-width:0;min-height:40px!important;height:40px;margin:0!important;padding:8px 12px!important;font-size:.86rem!important;border-radius:12px!important;border:1px solid #ded8cc!important;background:#faf8f3!important;color:#141414!important}
+.mission-quicknote-input:focus{background:#ffffff!important;border-color:var(--missionAccent,#155a44)!important}
+.mission-quicknote-mic{width:40px!important;min-width:40px;height:40px!important;min-height:40px!important;margin:0!important;padding:0!important;border-radius:12px!important;background:#f4f1ea;border:1px solid #ded8cc;color:#141414;font-size:1rem;display:grid;place-items:center;flex-shrink:0}
+.mission-quicknote-mic:hover{background:#eae4d7}
+.mission-quicknote-mic.listening{background:#d93326;border-color:#c5281b;color:#ffffff}
+@media(max-width:480px){main{padding:14px 12px 104px}.card{padding:20px 16px;border-radius:24px}.mission{grid-template-columns:54px 1fr;gap:10px;padding:14px}.mission .icon{width:52px;height:52px}.mission .icon svg{width:40px;height:40px}.mission-right{grid-column:2;justify-self:start}.mission-tooltip{left:0;right:0;width:auto}.mission-map-bar{padding:10px 12px}.mission-map-toggle{width:100%}.mission-map-toggle button{flex:1}.mission-map-selectbar{flex-direction:column;align-items:stretch}.mission-map-launch{width:100%!important}.hero-grid{grid-template-columns:1fr}.real-loop{grid-template-columns:1fr 1fr}.brand{font-size:clamp(.95rem,4.5vw,1.1rem)}.tag{margin:4px 0 4px 68px;font-size:.73rem;line-height:1.45}h1{font-size:clamp(1.85rem,8vw,2.8rem);line-height:1.08}.lead{font-size:1rem}footer{padding:8px 12px;font-size:.68rem}}
+@media(min-width:640px){.world .mission:nth-child(even){margin-left:36px}.world .mission:nth-child(odd){margin-right:36px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+.lab-badge{display:inline-block;font-weight:800;font-size:.82rem;color:#7a5a18;letter-spacing:.06em;margin-top:8px}.card h2{line-height:1.22}
+.kk-language{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;margin:0 0 14px}.kk-language button{width:auto;min-height:40px;margin:0;padding:8px 14px;border:1px solid #d8d2c5;border-radius:999px;background:#ffffff;color:#141414;font-size:.86rem;font-weight:750;font-family:'Noto Kufi Arabic',system-ui,sans-serif}.kk-language button.active{background:#141414;color:#ffffff;border-color:#141414}
+.kk-landing-lang{justify-content:flex-end;margin:0 0 18px}.kk-landing-lang button{min-height:36px;padding:6px 13px;font-size:.82rem}
+html[lang="ar"],html[lang="ar"] *,html[dir="rtl"],html[dir="rtl"] *,.kindness-missions[dir="rtl"],.kindness-missions[dir="rtl"] *{font-family:'Noto Kufi Arabic',sans-serif!important;letter-spacing:0!important}
+html[lang="en"] .passport:before{content:"INVENTOR PASSPORT · PERSONAL RECORD"}html[lang="ar"] .passport:before{content:"جواز المخترع · سجل شخصي"}
+html[lang="en"] .offline:before{content:"REAL WORLD"}html[lang="ar"] .offline:before{content:"العالم الحقيقي"}
+html[dir=rtl] .kk-language,html[dir=rtl] .kk-landing-lang{justify-content:flex-start}html[dir=rtl] .choice{text-align:right}html[dir=rtl] .tag{margin:4px 68px 6px 0}html[dir=rtl] .world:before{left:auto;right:34px}html[dir=rtl] .mission{direction:rtl}html[dir=rtl] .mission-tooltip{text-align:right;left:auto;right:22px}html[dir=rtl] .mission-tooltip::after{left:auto;right:26px}html[dir=rtl] .mission-card-progress{padding:5px 7px 5px 12px}html[dir=rtl] .mission-card,html[dir=rtl] .kk-modal-body,html[dir=rtl] .kk-modal-stage,html[dir=rtl] #kk-adventure .kk-hero-top,html[dir=rtl] #kk-adventure .kk-world,html[dir=rtl] #kk-adventure .kk-activity-grid{text-align:right}html[dir=rtl] #kk-adventure .kk-nav-inner{padding:8px 18px 8px 10px}@media(max-width:480px){.kk-language{justify-content:center;margin-bottom:12px}.kk-language button{flex:1;min-width:82px;max-width:130px}html[dir=rtl] .tag{margin:4px 68px 4px 0}html[dir=rtl] .mission-tooltip{left:0;right:0}}
+
+/* Mission Accomplished Overlay Transition & Modal */
+.kk-modal-backdrop{position:fixed;inset:0;z-index:90;background:rgba(20,20,20,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .32s cubic-bezier(.16,1,.3,1),visibility .32s ease}
+.kk-modal-backdrop.is-open{opacity:1;visibility:visible;pointer-events:auto}
+.kk-modal-card{width:100%;max-width:600px;background:#ffffff;border:1px solid #e4dfd4;border-radius:28px;box-shadow:0 32px 84px rgba(20,20,20,.34);overflow:hidden;max-height:calc(100vh - 36px);overflow-y:auto;opacity:0;transform:translateY(22px) scale(.95);transition:opacity .34s cubic-bezier(.16,1,.3,1),transform .4s cubic-bezier(.22,1,.36,1)}
+.kk-modal-backdrop.is-open .kk-modal-card{opacity:1;transform:translateY(0) scale(1)}
+.kk-modal-chrome{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid #ece8df;background:#faf8f3}
+.kk-modal-dots{display:flex;gap:6px;align-items:center}.kk-modal-dots span{width:10px;height:10px;border-radius:50%;display:block}.kk-modal-dots span:nth-child(1){background:#ee6a5f}.kk-modal-dots span:nth-child(2){background:#f4be4f}.kk-modal-dots span:nth-child(3){background:#61c554}
+.kk-modal-pill{background:#141414;color:#ffffff;border-radius:999px;padding:6px 14px;font-size:.76rem;font-weight:750;letter-spacing:.03em;white-space:nowrap}
+.kk-modal-close{width:44px!important;height:44px!important;min-height:44px!important;margin:0!important;padding:0!important;border-radius:999px;background:#efeae0;color:#141414;font-size:1.1rem;font-weight:800;display:grid;place-items:center;flex-shrink:0}
+.kk-modal-close:hover{background:#e4ded1}
+.kk-modal-banner{background:linear-gradient(180deg,#f7f3ea,#ffffff);padding:12px 16px 4px;border-bottom:1px solid #f0ece3;position:relative;min-height:152px}
+.kk-modal-3d{width:100%;height:156px;position:relative;z-index:2}
+.kk-modal-banner svg{display:block;width:100%;max-height:132px;margin:auto}
+.kk-modal-body{padding:22px 24px 24px}
+.kk-modal-body h2{margin:0 0 6px;font-size:clamp(1.5rem,4vw,2rem);line-height:1.12;color:#141414}
+.kk-modal-lead{margin:0 0 18px;color:#4f4b43;font-size:.96rem;line-height:1.55}
+.kk-modal-cycle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.kk-modal-stage{background:#faf8f3;border:1px solid #e6e0d4;border-radius:16px;padding:12px 14px}
+.kk-modal-stage-kicker{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#155a44;margin-bottom:4px}
+.kk-modal-stage-val{font-size:.88rem;color:#141414;line-height:1.45;font-weight:600;word-break:break-word}
+.kk-modal-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.kk-modal-actions button{flex:1;min-width:150px;margin-top:0;min-height:48px;font-size:.92rem}
+.kk-modal-share-status{margin:10px 0 0;min-height:20px;font-size:.84rem;font-weight:700;color:#155a44;text-align:center}
+@media(max-width:540px){.kk-modal-cycle{grid-template-columns:1fr}.kk-modal-body{padding:18px 16px 20px}.kk-modal-actions{flex-direction:column}.kk-modal-actions button{width:100%}}
 
 /* Family navigation is secondary to the child's learning experience. */
 .family-footer{padding:24px 18px;text-align:center}
 .family-footer p{margin:0 0 12px}
 .family-footer nav{display:flex;justify-content:center;flex-wrap:wrap;gap:10px 20px}
-.family-footer a{color:inherit;text-decoration:underline;text-decoration-color:#d3b267;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
+.family-footer a{color:inherit;text-decoration:underline;text-decoration-color:#c89228;text-underline-offset:5px;min-height:44px;display:inline-flex;align-items:center}
 .family-footer a:hover,.family-footer a:focus-visible{text-decoration-thickness:2px;outline-offset:4px}
 
-
-/* Z.ai-inspired Khalifah Kecil illustrated adventure landing — functionality retained */
-:root{--kk-emerald:#075b43;--kk-mint:#b6e8cc;--kk-gold:#d9b76e;--kk-cream:#fff8e7}
-body.kk-landing-mode{background:var(--kk-cream)}
+/* Editorial tactile showcase landing — functionality retained */
+body.kk-landing-mode{background:#f4f1ea}
 body.kk-landing-mode>main,body.kk-landing-mode>.family-footer{display:none}
-#kk-adventure{display:none;font-family:'Quicksand',system-ui,sans-serif;color:#063d2d;background:#fff8e7;min-height:100vh;overflow:hidden}
+#kk-adventure{display:none;font-family:'Noto Kufi Arabic',system-ui,sans-serif;color:#141414;background:#f4f1ea;min-height:100vh;overflow-x:hidden}
 body.kk-landing-mode #kk-adventure{display:block}
 #kk-adventure *{box-sizing:border-box}
 #kk-adventure a{text-decoration:none;color:inherit}
 #kk-adventure button{cursor:pointer}
 #kk-adventure .kk-button{width:auto;margin-top:0}
 #kk-adventure .kk-world-go{width:100%;margin-top:auto}
-#kk-adventure .kk-brand{letter-spacing:0}
+#kk-adventure .kk-shell{max-width:1160px;width:calc(100% - 36px);margin-inline:auto}
 
-#kk-adventure .kk-shell{max-width:1190px;width:calc(100% - 38px);margin-inline:auto}
-#kk-adventure .kk-nav{position:sticky;top:0;z-index:30;padding:12px 0;background:#e5f7eec9;backdrop-filter:blur(16px)}
-#kk-adventure .kk-nav-inner{background:#fffdf1f5;border:2px solid #fff;border-radius:40px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;box-shadow:0 8px 30px #075b4318;gap:15px}
-#kk-adventure .kk-brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:20px;color:#075b43;font-family:'Fredoka',system-ui}
-#kk-adventure .kk-brand img{width:43px;height:43px;object-fit:contain}
-#kk-adventure .kk-nav-links{display:flex;gap:22px;align-items:center;font-weight:800;color:#245a46;font-size:14px}
-#kk-adventure .kk-nav-links a:hover{color:#069e67}
-#kk-adventure .kk-hero{position:relative;text-align:center;min-height:680px;padding:72px 15px 235px;background:linear-gradient(180deg,#91d7ee 0%,#b8edce 58%,#fff8e7 100%);isolation:isolate;overflow:hidden}
-#kk-adventure .kk-sun{position:absolute;right:9%;top:32px;font-size:72px;animation:kk-float 6s ease-in-out infinite;pointer-events:none;opacity:.8}
-#kk-adventure .kk-cloud{position:absolute;z-index:-1;color:#fff;font-size:75px;opacity:.83;animation:kk-cloud 32s linear infinite;pointer-events:none}
-#kk-adventure .kk-cloud.c1{top:95px;left:-170px}
-#kk-adventure .kk-cloud.c2{top:230px;left:-260px;animation-duration:46s;animation-delay:-16s}
-#kk-adventure .kk-tag{display:inline-block;padding:8px 18px;background:#d9f6dc;border:1px solid #92d9ae;border-radius:99px;font-size:12px;color:#075b43;font-weight:900;letter-spacing:.07em;box-shadow:0 9px 22px #075b4312}
-#kk-adventure h1,#kk-adventure h2,#kk-adventure h3{font-family:'Fredoka',system-ui,sans-serif;line-height:1.2}
-#kk-adventure .kk-hero h1{font-size:clamp(41px,6.6vw,78px);max-width:800px;margin:18px auto 17px;color:#075b43;font-weight:750;letter-spacing:-.025em}
-#kk-adventure .kk-hero p{font-size:clamp(16px,2vw,21px);font-weight:800;color:#285f45}
-#kk-adventure .kk-btn-row{display:flex;justify-content:center;flex-wrap:wrap;gap:13px;margin:30px auto}
-#kk-adventure .kk-button{display:inline-flex;align-items:center;justify-content:center;min-height:52px;border-radius:35px;padding:14px 27px;font-size:16px;font-weight:900;border:2px solid transparent;box-shadow:0 10px 24px #0b734b1e;transition:transform .22s}
-#kk-adventure .kk-button:hover{transform:translateY(-3px)}
-#kk-adventure .kk-button.primary{background:#10b981;color:#fff}
-#kk-adventure .kk-button.light{background:#fff;color:#075b43;border-color:#a0d6ae}
-#kk-adventure .kk-island{position:absolute;left:50%;bottom:-29px;transform:translateX(-50%);width:min(900px,99%);height:276px;pointer-events:none;animation:kk-island-float 6s ease-in-out infinite}
-#kk-adventure .kk-island svg{display:block;width:100%;height:100%;filter:drop-shadow(0 15px 20px #075b433e)}
-#kk-adventure .kk-section{padding:78px 0}
-#kk-adventure .kk-section-intro{text-align:center;margin-bottom:38px}
-#kk-adventure .kk-section-intro h2{font-size:clamp(30px,4.7vw,50px);margin:0 0 11px;color:#075b43}
-#kk-adventure .kk-section-intro p{font-size:17px;color:#567363;margin:0}
-#kk-adventure .kk-worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
-#kk-adventure .kk-world{border:4px solid white;border-radius:35px;box-shadow:0 12px 35px #075b431b;padding:27px;position:relative;overflow:hidden;min-height:338px;display:flex;flex-direction:column;transition:transform .22s,box-shadow .22s}
-#kk-adventure .kk-world:hover{transform:translateY(-6px);box-shadow:0 20px 45px #075b432b}
-#kk-adventure .kk-world .kk-count{font-size:11px;padding:6px 11px;background:#ffffffa8;border-radius:25px;align-self:flex-end;font-weight:900}
-#kk-adventure .kk-world .kk-illustration{height:125px;display:grid;place-items:center;font-size:92px;animation:kk-float 5s ease-in-out infinite}
-#kk-adventure .kk-world h3{font-size:28px;margin:4px 0 7px}
-#kk-adventure .kk-world p{font-weight:650;font-size:14px;min-height:42px;line-height:1.5;margin:0 0 14px}
-#kk-adventure .kk-world .kk-world-go{display:block;border:0;background:#fffdf5;color:#155544;text-align:center;border-radius:30px;padding:12px;font-size:14px;font-weight:900;margin-top:auto}
-#kk-adventure .kk-world.sky{background:#9ddbf1;color:#145474}
-#kk-adventure .kk-world.ocean{background:#7ce7dc;color:#0b5962}
-#kk-adventure .kk-world.power{background:#e8c789;color:#6c4a13}
-#kk-adventure .kk-world.nature{background:#97df9a;color:#205d35}
-#kk-adventure .kk-world.home{background:#f9ae8e;color:#743d26;grid-column:span 2}
-#kk-adventure .kk-activity{background:linear-gradient(160deg,#fff9e8,#bce9d1)}
-#kk-adventure .kk-activity-grid{max-width:860px;margin:auto;background:white;border:4px solid #10b981;border-radius:34px;padding:32px;box-shadow:0 15px 40px #075b4322}
-#kk-adventure .kk-activity-grid h2{color:#075b43;font-size:clamp(27px,4vw,38px);margin:9px 0}
-#kk-adventure .kk-activity-grid p{color:#456955;font-size:17px;line-height:1.7}
-#kk-adventure .kk-sequence{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0}
-#kk-adventure .kk-sequence span{background:#dff5e4;border:1px solid #9fd8b3;border-radius:50px;padding:8px 12px;font-size:12px;font-weight:900}
-#kk-adventure .kk-passport{background:#075b43;color:#fff8e7}
-#kk-adventure .kk-passport .kk-section-intro h2{color:#fff8e7}
-#kk-adventure .kk-passport .kk-section-intro p{color:#c6ebd9}
-#kk-adventure .kk-passport-book{max-width:830px;background:#fff8e7;color:#164b38;border-radius:30px;border:8px solid #06432f;padding:35px;margin:auto;box-shadow:0 22px 50px #01241855}
-#kk-adventure .kk-passport-book h3{font-size:28px;margin:5px 0 14px}
-#kk-adventure .kk-passport-list{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
-#kk-adventure .kk-passport-item{background:#e7f3e5;border-radius:18px;padding:12px 8px;text-align:center;min-width:0}
-#kk-adventure .kk-passport-item span{display:block;font-size:34px}
-#kk-adventure .kk-passport-item small{font-size:11px;font-weight:800}
-#kk-adventure .kk-passport-item.done{background:#b3ecc6;border:2px solid #22b47e}
-#kk-adventure .kk-footer{text-align:center;background:#fff8e7;padding:36px 15px;border-top:5px solid #10b981;font-size:13px;color:#567363}
-#kk-adventure button:focus-visible,#kk-adventure a:focus-visible{outline:3px solid #d49a30;outline-offset:4px}
-@keyframes kk-float{50%{transform:translateY(-13px)}}
-@keyframes kk-island-float{50%{transform:translate(-50%,-12px)}}
-@keyframes kk-cloud{to{transform:translateX(calc(100vw + 370px))}}
-@media(max-width:890px){#kk-adventure .kk-worlds{grid-template-columns:repeat(2,minmax(0,1fr))}#kk-adventure .kk-world.home{grid-column:span 1}}
-@media(max-width:650px){#kk-adventure .kk-shell{width:calc(100% - 26px)}#kk-adventure .kk-nav-links{gap:10px;font-size:12px}#kk-adventure .kk-nav-links a:nth-child(2){display:none}#kk-adventure .kk-brand{font-size:17px}#kk-adventure .kk-brand img{width:34px;height:34px}#kk-adventure .kk-hero{min-height:620px;padding:61px 10px 220px}#kk-adventure .kk-hero h1{font-size:clamp(37px,10.5vw,53px)}#kk-adventure .kk-sun{font-size:50px;right:4%}#kk-adventure .kk-island{height:210px}#kk-adventure .kk-worlds{grid-template-columns:1fr}#kk-adventure .kk-world{min-height:305px;padding:22px}#kk-adventure .kk-section{padding:58px 0}#kk-adventure .kk-passport-book{padding:22px 15px}#kk-adventure .kk-passport-list{grid-template-columns:repeat(3,minmax(0,1fr))}#kk-adventure .kk-activity-grid{padding:25px 18px}#kk-adventure .kk-btn-row{flex-direction:column;align-items:stretch}#kk-adventure .kk-button{width:100%}}
-@media(max-width:360px){#kk-adventure .kk-nav-links a:last-child{display:none}#kk-adventure .kk-hero h1{font-size:36px}#kk-adventure .kk-island{height:177px}}
+/* Floating charcoal capsule top bar */
+#kk-adventure .kk-nav{position:sticky;top:0;z-index:30;padding:14px 0 8px;pointer-events:none}
+#kk-adventure .kk-nav-inner{pointer-events:auto;background:#141414;color:#ffffff;border-radius:999px;display:flex;align-items:center;justify-content:space-between;padding:8px 10px 8px 18px;box-shadow:0 16px 36px rgba(20,20,20,.22);gap:24px;max-width:860px;margin-inline:auto}
+#kk-adventure .kk-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.02rem;color:#ffffff;font-family:'Noto Kufi Arabic',system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap;flex-shrink:0}
+#kk-adventure .kk-brand img{width:30px;height:30px;object-fit:contain;border-radius:8px;background:#ffffff;padding:2px}
+#kk-adventure .kk-nav-links{display:flex;gap:22px;align-items:center;font-weight:600;color:#d6d2c9;font-size:.88rem}
+#kk-adventure .kk-nav-links a{white-space:nowrap;flex-shrink:0;transition:color .15s ease}
+#kk-adventure .kk-nav-links a:hover{color:#ffffff}
+#kk-adventure .kk-nav-cta{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#e43f2e,#c5281b);color:#ffffff;border:0;border-radius:999px;padding:9px 18px;min-height:40px;font-size:.84rem;font-weight:750;white-space:nowrap;flex-shrink:0;width:auto;margin:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+
+/* Hero Showcase Frame */
+#kk-adventure .kk-hero-wrap{padding:18px 0 42px}
+#kk-adventure .kk-hero{background:#ffffff;border:1px solid #e4dfd4;border-radius:32px;box-shadow:0 28px 70px rgba(20,20,20,.09);padding:44px 42px 0;overflow:hidden;position:relative}
+#kk-adventure .kk-hero-top{display:grid;grid-template-columns:1.25fr .85fr;gap:32px;align-items:start}
+#kk-adventure .kk-tag{display:inline-block;font-size:.78rem;color:#6e695e;font-weight:700;margin-bottom:10px}
+#kk-adventure h1,#kk-adventure h2,#kk-adventure h3{font-family:'Noto Kufi Arabic',system-ui,sans-serif;line-height:1.18;letter-spacing:-.02em;text-wrap:balance}
+#kk-adventure .kk-hero h1{font-size:clamp(2.35rem,5.4vw,4.35rem);margin:0;color:#141414;font-weight:800}
+#kk-adventure .kk-hero-aside{padding-top:8px}
+#kk-adventure .kk-hero-aside p{font-size:1.02rem;font-weight:500;line-height:1.6;color:#4f4b43;margin:0 0 20px}
+#kk-adventure .kk-btn-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#kk-adventure .kk-button{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;padding:12px 24px;font-size:.94rem;font-weight:750;border:1px solid transparent;transition:transform .16s cubic-bezier(.16,1,.3,1),box-shadow .16s ease}
+#kk-adventure .kk-button:hover{transform:translateY(-2px)}
+#kk-adventure .kk-button.primary{background:linear-gradient(180deg,#e43f2e,#c5281b);color:#ffffff;box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 12px 26px rgba(197,40,27,.26)}
+#kk-adventure .kk-button.light{background:#f5f2eb;color:#141414;border-color:#ddd7ca}
+#kk-adventure .kk-hero-stage{margin-top:22px;padding-top:4px;position:relative}
+#kk-adventure .kk-hero-3d{width:100%;height:285px;cursor:pointer;position:relative;z-index:2}
+#kk-adventure .kk-hero-stage svg{display:block;width:100%;height:auto;max-height:285px}
+#kk-adventure .kk-hero-3d-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 16px;border-top:1px solid #f0ece2;font-size:.78rem;font-weight:700;color:#686359}
+#kk-adventure .kk-hero-wave-btn{width:auto!important;min-height:34px!important;margin:0!important;padding:6px 14px!important;border-radius:999px;background:#faf8f3;border:1px solid #ded8cc;color:#141414;font-size:.78rem;font-weight:750;box-shadow:none}
+#kk-adventure .kk-hero-wave-btn:hover{background:#141414;color:#ffffff;border-color:#141414}
+
+#kk-adventure .kk-section{padding:56px 0}
+#kk-adventure .kk-section-intro{text-align:center;margin-bottom:34px}
+#kk-adventure .kk-section-intro h2{font-size:clamp(1.9rem,4vw,3rem);margin:0 0 10px;color:#141414}
+#kk-adventure .kk-section-intro p{font-size:1.02rem;color:#57534a;margin:0}
+#kk-adventure .kk-worlds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+#kk-adventure .kk-world{background:#ffffff;border:1px solid #e4dfd4;border-radius:26px;box-shadow:0 14px 34px rgba(20,20,20,.05);padding:24px;position:relative;min-height:310px;display:flex;flex-direction:column;transition:transform .18s cubic-bezier(.16,1,.3,1),box-shadow .18s ease}
+#kk-adventure .kk-world:hover{transform:translateY(-4px);box-shadow:0 22px 44px rgba(20,20,20,.1)}
+#kk-adventure .kk-world .kk-count{font-size:.78rem;color:#6c675c;font-weight:700;margin-bottom:8px}
+#kk-adventure .kk-world .kk-illustration{height:112px;display:grid;place-items:center;margin:4px 0 8px;perspective:420px}
+#kk-adventure .kk-world .kk-illustration svg{width:104px;height:104px;display:block;transition:transform .34s cubic-bezier(.22,1,.36,1),filter .34s ease;filter:drop-shadow(0 10px 14px rgba(20,20,20,.12))}
+#kk-adventure .kk-world:hover .kk-illustration svg{transform:translateY(-6px) rotateY(-12deg) scale(1.07);filter:drop-shadow(0 16px 20px rgba(20,20,20,.18))}
+#kk-adventure .kk-world h3{font-size:1.45rem;margin:0 0 6px;color:#141414}
+#kk-adventure .kk-world p{font-weight:500;font-size:.92rem;min-height:42px;line-height:1.5;margin:0 0 16px;color:#555148}
+#kk-adventure .kk-world .kk-world-go{display:block;border:1px solid #dfd9cd;background:#f7f4ed;color:#141414;text-align:center;border-radius:999px;padding:12px 16px;font-size:.88rem;font-weight:750;margin-top:auto;transition:background-color .15s ease,color .15s ease}
+#kk-adventure .kk-world .kk-world-go:hover{background:#141414;color:#ffffff;border-color:#141414}
+#kk-adventure .kk-world.sky{background:linear-gradient(180deg,#f3f9fc,#ffffff 55%)}
+#kk-adventure .kk-world.ocean{background:linear-gradient(180deg,#eef8f9,#ffffff 55%)}
+#kk-adventure .kk-world.power{background:linear-gradient(180deg,#fcf6ea,#ffffff 55%)}
+#kk-adventure .kk-world.nature{background:linear-gradient(180deg,#eff8ee,#ffffff 55%)}
+#kk-adventure .kk-world.home{background:linear-gradient(180deg,#fdf2ee,#ffffff 55%);grid-column:span 2}
+
+#kk-adventure .kk-activity{background:#ebe6da;border-top:1px solid #dfd9cb;border-bottom:1px solid #dfd9cb}
+#kk-adventure .kk-activity-grid{max-width:900px;margin:auto;background:#ffffff;border:1px solid #e2ddd1;border-radius:28px;padding:34px;box-shadow:0 20px 50px rgba(20,20,20,.07)}
+#kk-adventure .kk-activity-grid h2{color:#141414;font-size:clamp(1.7rem,3.6vw,2.45rem);margin:6px 0 10px}
+#kk-adventure .kk-activity-grid p{color:#4f4b43;font-size:1rem;line-height:1.65}
+#kk-adventure .kk-sequence{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:20px 0}
+#kk-adventure .kk-sequence span{background:#faf8f3;border:1px solid #e4dfd4;border-radius:14px;padding:10px 8px;font-size:.82rem;font-weight:750;text-align:center;color:#141414}
+
+#kk-adventure .kk-passport{background:#141414;color:#f7f5f0}
+#kk-adventure .kk-passport .kk-section-intro h2{color:#ffffff}
+#kk-adventure .kk-passport .kk-section-intro p{color:#c9c4b9}
+#kk-adventure .kk-passport-book{max-width:860px;background:#ffffff;color:#141414;border-radius:28px;border:1px solid #e4dfd4;padding:34px;margin:auto;box-shadow:0 28px 66px rgba(0,0,0,.38)}
+#kk-adventure .kk-passport-book h3{font-size:1.65rem;margin:0 0 10px;color:#141414}
+#kk-adventure .kk-passport-list{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:16px 0 22px}
+#kk-adventure .kk-passport-item{background:#faf8f3;border:1px solid #e5e0d5;border-radius:18px;padding:14px 8px;text-align:center;min-width:0}
+#kk-adventure .kk-passport-item span{display:block;font-size:2rem;margin-bottom:4px}
+#kk-adventure .kk-passport-item small{font-size:.78rem;font-weight:750;color:#4f4b43}
+#kk-adventure .kk-passport-item.done{background:#eef8f2;border-color:#209e69}
+#kk-adventure .kk-footer{text-align:center;background:#f4f1ea;padding:34px 16px;border-top:1px solid #e0dad0;font-size:.84rem;color:#5a564d}
+#kk-adventure button:focus-visible,#kk-adventure a:focus-visible{outline:3px solid #d93326;outline-offset:3px}
+@media(max-width:890px){#kk-adventure .kk-hero-top{grid-template-columns:1fr;gap:18px}#kk-adventure .kk-worlds{grid-template-columns:repeat(2,minmax(0,1fr))}#kk-adventure .kk-world.home{grid-column:span 1}#kk-adventure .kk-sequence{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){#kk-adventure .kk-shell{width:calc(100% - 24px)}#kk-adventure .kk-nav-inner{padding:6px 8px 6px 14px;gap:10px}#kk-adventure .kk-nav-links{gap:12px;font-size:.8rem}#kk-adventure .kk-nav-links a:nth-child(2){display:none}#kk-adventure .kk-brand{font-size:.94rem}#kk-adventure .kk-hero{padding:26px 20px 0;border-radius:24px}#kk-adventure .kk-hero-3d{height:215px}#kk-adventure .kk-worlds{grid-template-columns:1fr}#kk-adventure .kk-world{min-height:270px;padding:20px}#kk-adventure .kk-section{padding:44px 0}#kk-adventure .kk-passport-book{padding:22px 16px}#kk-adventure .kk-passport-list{grid-template-columns:repeat(3,minmax(0,1fr))}#kk-adventure .kk-activity-grid{padding:24px 18px}#kk-adventure .kk-sequence{grid-template-columns:repeat(2,minmax(0,1fr))}#kk-adventure .kk-btn-row{flex-direction:column;align-items:stretch}#kk-adventure .kk-button{width:100%}}
+@media(max-width:380px){#kk-adventure .kk-nav-links a:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){#kk-adventure *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 
-</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+</style><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style id="kindness-styles">
 .kindness-missions{margin-top:24px;padding:clamp(22px,4vw,36px);background:linear-gradient(140deg,#103b31,#175440);color:#fff;border-radius:29px;box-shadow:0 20px 46px #123c302a}
 .kindness-missions h2{font-size:clamp(1.45rem,5vw,2rem);line-height:1.35;margin:4px 0 12px}
@@ -144,20 +275,64 @@ body.kk-landing-mode #kk-adventure{display:block}
 @media(max-width:540px){.kindness-missions{border-radius:19px;padding:20px}.kindness-content{padding:17px}}
 </style>
 <link rel="stylesheet" href="/tgpu-feedback.css?v=2">
+<link rel="stylesheet" href="/realworld.css?v=1">
 </head>
 <body class="kk-landing-mode"><div id="kk-adventure">
-<nav class="kk-nav"><div class="kk-shell kk-nav-inner"><a class="kk-brand" href="#kk-top"><img src="/khalifah-kecil-logo.png" alt="Khalifah Kecil official logo"><span>Khalifah Kecil</span></a><div class="kk-nav-links"><a href="#kk-worlds">Dunia</a><a href="#kk-experiment">Cubaan</a><a href="#kk-passport">Pasport</a></div></div></nav>
-<section class="kk-hero" id="kk-top"><div class="kk-cloud c1">☁</div><div class="kk-cloud c2">☁</div><div class="kk-sun">☀️</div>
-<div class="kk-shell"><span class="kk-tag">TGPU Digital Ecosystem</span><h1>Dunia Penuh Keajaiban Menanti Kamu!</h1><p>Bayangkan. Tanya. Temui. Cuba. Baiki. Bantu.</p>
-<div class="kk-btn-row"><button class="kk-button primary" type="button" onclick="startKhalifahMission(0)">Mulakan Pengembaraan</button><a class="kk-button light" href="#kk-worlds">Terokai Dunia</a></div></div>
-<div class="kk-island" aria-hidden="true"><svg viewBox="0 0 800 300" preserveAspectRatio="xMidYMax meet"><ellipse cx="400" cy="160" rx="300" ry="47" fill="#10B981"/><path d="M100 160 Q400 383 700 160 L685 220 Q400 352 115 220Z" fill="#063D2D"/><ellipse cx="400" cy="154" rx="280" ry="37" fill="#42d995"/><g transform="translate(325 68)"><rect x="25" y="48" width="105" height="72" rx="5" fill="#fff8e7" stroke="#075b43" stroke-width="3"/><path d="M9 52 L78 0 145 52Z" fill="#d9b76e" stroke="#075b43" stroke-width="3"/><rect x="68" y="81" width="25" height="39" rx="3" fill="#075b43"/><rect x="37" y="69" width="18" height="18" fill="#87ceeb"/><rect x="102" y="69" width="18" height="18" fill="#87ceeb"/></g><g transform="translate(542 62)"><rect x="25" y="65" width="18" height="87" fill="#79552f"/><circle cx="34" cy="48" r="50" fill="#0d8e61"/><circle cx="5" cy="63" r="35" fill="#10b981"/><circle cx="67" cy="63" r="34" fill="#37cb87"/></g><g transform="translate(220 113)"><rect x="19" y="29" width="11" height="47" fill="#79552f"/><circle cx="24" cy="20" r="30" fill="#10b981"/></g><g transform="translate(492 133)"><circle cx="0" cy="0" r="14" fill="#ffd77a"/><rect x="-12" y="11" width="24" height="29" rx="9" fill="#ff9272"/><circle cx="-4" cy="-2" r="2" fill="#075b43"/><circle cx="4" cy="-2" r="2" fill="#075b43"/></g></svg></div>
-</section>
-<section class="kk-section" id="kk-worlds"><div class="kk-shell"><div class="kk-section-intro"><h2>Lima Dunia Pengembaraan</h2><p>Pilih sebuah dunia untuk mula meneroka!</p></div><div class="kk-worlds">
-<article class="kk-world sky"><span class="kk-count">Dunia 1</span><div class="kk-illustration" aria-hidden="true">☁️✈️</div><h3>Langit</h3><p>Terbang, bayangkan dan cipta rekaan manusia.</p><button class="kk-world-go" onclick="startKhalifahMission(0)">Terokai Langit →</button></article>
-<article class="kk-world ocean"><span class="kk-count">Dunia 2</span><div class="kk-illustration" aria-hidden="true">🐠🌊</div><h3>Lautan</h3><p>Selami bawah air, udara dan cubaan baharu.</p><button class="kk-world-go" onclick="startKhalifahMission(20)">Terokai Lautan →</button></article>
-<article class="kk-world power"><span class="kk-count">Dunia 3</span><div class="kk-illustration" aria-hidden="true">⚙️🔧</div><h3>Kuasa</h3><p>Daya, tuas dan mesin ringkas yang menarik.</p><button class="kk-world-go" onclick="startKhalifahMission(40)">Terokai Kuasa →</button></article>
-<article class="kk-world nature"><span class="kk-count">Dunia 4</span><div class="kk-illustration" aria-hidden="true">🌱🌳</div><h3>Alam</h3><p>Pemerhatian, tumbuhan dan penyelesaian praktikal.</p><button class="kk-world-go" onclick="startKhalifahMission(60)">Terokai Alam →</button></article>
-<article class="kk-world home"><span class="kk-count">Dunia 5</span><div class="kk-illustration" aria-hidden="true">🏡❤️</div><h3>Rumah</h3><p>Sifat ingin tahu dunia sebenar bermula daripada objek seharian.</p><button class="kk-world-go" onclick="startKhalifahMission(180)">Terokai Rumah →</button></article>
+<nav class="kk-nav"><div class="kk-shell"><div class="kk-nav-inner"><a class="kk-brand" href="#kk-top"><img src="/khalifah-kecil-logo.png" alt="Khalifah Kecil official logo"><span>Khalifah Kecil</span></a><div class="kk-nav-links"><a href="#kk-worlds">Dunia</a><a href="#kk-experiment">Cubaan</a><a href="#kk-realworld-hub">RealWorld</a><a href="#kk-passport">Pasport</a></div><button type="button" class="kk-nav-cta" onclick="startKhalifahMission(0)">Mula →</button></div></div></nav>
+<section class="kk-hero-wrap" id="kk-top"><div class="kk-shell"><div class="kk-hero"><div id="kk-landing-lang-slot"></div><div class="kk-hero-top"><div><span class="kk-tag">TGPU Digital Ecosystem · RealWorld Learning</span><h1>Dunia Penuh Keajaiban Menanti Kamu!</h1></div><div class="kk-hero-aside"><p>Bayangkan. Tanya. Temui. Cuba. Baiki. Bantu. Pengembaraan pembelajaran dunia sebenar tanpa skrin berlebihan.</p><div class="kk-btn-row"><button class="kk-button primary" type="button" onclick="startKhalifahMission(0)">Mulakan Pengembaraan</button><a class="kk-button light" href="#kk-worlds">Terokai Dunia</a></div></div></div>
+<div class="kk-hero-stage"><div id="kk-hero-3d" class="kk-hero-3d" aria-hidden="true"></div><svg id="kk-hero-svg-fallback" viewBox="0 0 960 270" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="kk-branch" x1="60" y1="215" x2="900" y2="215" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6b4423"/><stop offset="0.5" stop-color="#8b5a2b"/><stop offset="1" stop-color="#5c381b"/></linearGradient><filter id="kk-soft-shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#141414" flood-opacity="0.14"/></filter></defs>
+<!-- Mossy Botanical Branch -->
+<path d="M55 224 C230 236, 480 236, 730 228 C820 224, 880 218, 912 206 C918 203, 922 214, 910 220 C845 244, 520 256, 72 240 C52 238, 45 224, 55 224 Z" fill="url(#kk-branch)"/>
+<path d="M62 218 C145 198, 240 208, 330 202 C430 196, 540 208, 650 200 C755 193, 840 205, 902 195 C885 219, 800 228, 650 229 C480 230, 220 232, 62 218 Z" fill="#5d9434"/>
+<path d="M88 214 C180 200, 310 210, 440 202 C565 194, 710 209, 862 198 C830 214, 670 221, 470 219 C280 218, 160 221, 88 214 Z" fill="#7ebd45"/>
+<!-- Tiny Leaves & Blossoms -->
+<g fill="#9bd35a"><circle cx="96" cy="206" r="10"/><circle cx="194" cy="201" r="9"/><circle cx="318" cy="204" r="11"/><circle cx="468" cy="200" r="10"/><circle cx="614" cy="202" r="11"/><circle cx="776" cy="200" r="9"/><circle cx="884" cy="194" r="10"/></g>
+<g><circle cx="136" cy="208" r="8" fill="#ffd9cf"/><circle cx="136" cy="208" r="3" fill="#e99a4b"/><circle cx="384" cy="212" r="7" fill="#fff7e2"/><circle cx="384" cy="212" r="2.6" fill="#d9a13b"/><circle cx="564" cy="209" r="8" fill="#ffd9cf"/><circle cx="564" cy="209" r="3" fill="#e99a4b"/><circle cx="728" cy="210" r="7" fill="#fff7e2"/><circle cx="728" cy="210" r="2.6" fill="#d9a13b"/><circle cx="842" cy="203" r="6" fill="#ffd9cf"/><circle cx="842" cy="203" r="2.2" fill="#e99a4b"/></g>
+<!-- 1. Sky Ribbed Knit Arch -->
+<g filter="url(#kk-soft-shadow)" transform="translate(105,64)">
+  <path d="M18 142 C18 46, 56 16, 98 16 C140 16, 178 46, 178 142 L134 142 C134 92, 118 72, 98 72 C78 72, 62 92, 62 142 Z" fill="#b796d9" stroke="#9977bf" stroke-width="3"/>
+  <path d="M40 140 C40 62, 68 38, 98 38 C128 38, 156 62, 156 140" stroke="#cbb0e7" stroke-width="3" stroke-dasharray="5 6" fill="none"/>
+  <circle cx="88" cy="48" r="5" fill="#181817"/><circle cx="108" cy="48" r="5" fill="#181817"/>
+  <circle cx="86.5" cy="46.5" r="1.6" fill="#ffffff"/><circle cx="106.5" cy="46.5" r="1.6" fill="#ffffff"/>
+</g>
+<!-- 2. Ocean Stitched Sage Prism -->
+<g filter="url(#kk-soft-shadow)" transform="translate(278,84)">
+  <path d="M76 12 C90 12, 140 94, 140 112 C140 124, 122 128, 76 128 C30 128, 12 124, 12 112 C12 94, 62 12, 76 12 Z" fill="#9fb090" stroke="#7d906f" stroke-width="3"/>
+  <path d="M76 16 L76 126 M32 94 L120 94" stroke="#bdcbb0" stroke-width="2.5" stroke-dasharray="4 5"/>
+  <circle cx="67" cy="70" r="4.5" fill="#181817"/><circle cx="85" cy="70" r="4.5" fill="#181817"/>
+  <circle cx="65.8" cy="68.7" r="1.4" fill="#ffffff"/><circle cx="83.8" cy="68.7" r="1.4" fill="#ffffff"/>
+</g>
+<!-- 3. Power Knitted Marigold Star -->
+<g filter="url(#kk-soft-shadow)" transform="translate(422,56)">
+  <path d="M78 14 C94 14, 102 44, 118 46 C138 48, 146 68, 128 84 C114 96, 134 118, 126 138 C118 156, 94 148, 78 136 C62 148, 38 156, 30 138 C22 118, 42 96, 28 84 C10 68, 18 48, 38 46 C54 44, 62 14, 78 14 Z" fill="#f2b82e" stroke="#d59a18" stroke-width="3"/>
+  <path d="M46 66 Q78 58 110 66 M42 92 Q78 84 114 92" stroke="#f7cf63" stroke-width="2.5" stroke-dasharray="4 4" fill="none"/>
+  <circle cx="69" cy="68" r="4.8" fill="#181817"/><circle cx="87" cy="68" r="4.8" fill="#181817"/>
+  <circle cx="67.5" cy="66.5" r="1.5" fill="#ffffff"/><circle cx="85.5" cy="66.5" r="1.5" fill="#ffffff"/>
+</g>
+<!-- 4. Nature Cobalt Woven Cylinder -->
+<g filter="url(#kk-soft-shadow)" transform="translate(585,48)">
+  <rect x="20" y="16" width="84" height="146" rx="22" fill="#1d4d8f" stroke="#143a70" stroke-width="3"/>
+  <rect x="14" y="88" width="96" height="22" rx="10" fill="#2a62ad" stroke="#143a70" stroke-width="2.5"/>
+  <rect x="92" y="64" width="22" height="58" rx="10" fill="#18427c" stroke="#143a70" stroke-width="2.5"/>
+  <circle cx="53" cy="54" r="4.8" fill="#101828"/><circle cx="71" cy="54" r="4.8" fill="#101828"/>
+  <circle cx="51.7" cy="52.7" r="1.5" fill="#ffffff"/><circle cx="69.7" cy="52.7" r="1.5" fill="#ffffff"/>
+</g>
+<!-- 5. Home Crimson Felt Hood -->
+<g filter="url(#kk-soft-shadow)" transform="translate(715,34)">
+  <path d="M28 164 C16 144, 24 118, 52 108 L42 66 C34 30, 56 10, 88 10 C122 10, 144 36, 134 68 L112 104 C138 114, 152 138, 140 164 Z" fill="#d93326" stroke="#aa2117" stroke-width="3"/>
+  <ellipse cx="90" cy="62" rx="28" ry="26" fill="#201e1d"/>
+  <circle cx="90" cy="62" r="16" fill="#141414" stroke="#45413e" stroke-width="3"/>
+  <circle cx="85" cy="57" r="5" fill="#5e6573"/>
+  <circle cx="96" cy="67" r="2.5" fill="#ffffff" opacity="0.65"/>
+</g>
+</svg><div class="kk-hero-3d-bar"><span>✨ Watak 3D Interaktif — klik mana-mana watak untuk melihat kesan lompatan</span><button type="button" class="kk-hero-wave-btn" onclick="window.KK3D&&window.KK3D.waveHero()">Lompat Bersama ✦</button></div></div>
+</div></div></section>
+<section class="kk-section" id="kk-worlds"><div class="kk-shell"><div class="kk-section-intro"><h2>Lima Dunia Pengembaraan</h2><p>Pilih sebuah dunia untuk mula meneroka di dunia sebenar.</p></div><div class="kk-worlds">
+<article class="kk-world sky"><span class="kk-count">Dunia 1 · Langit</span><div class="kk-illustration" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M18 82 C18 32, 36 16, 50 16 C64 16, 82 32, 82 82 L64 82 C64 52, 58 42, 50 42 C42 42, 36 52, 36 82 Z" fill="#b796d9" stroke="#9472ba" stroke-width="2.5"/><circle cx="44" cy="31" r="3.2" fill="#141414"/><circle cx="56" cy="31" r="3.2" fill="#141414"/></svg></div><h3>Langit</h3><p>Terbang, bayangkan dan cipta rekaan manusia.</p><button class="kk-world-go" onclick="startKhalifahMission(0)">Terokai Langit →</button></article>
+<article class="kk-world ocean"><span class="kk-count">Dunia 2 · Lautan</span><div class="kk-illustration" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 18 C58 18, 86 68, 86 78 C86 84, 74 86, 50 86 C26 86, 14 84, 14 78 C14 68, 42 18, 50 18 Z" fill="#9fb090" stroke="#7a8d6a" stroke-width="2.5"/><circle cx="44" cy="54" r="3.2" fill="#141414"/><circle cx="56" cy="54" r="3.2" fill="#141414"/></svg></div><h3>Lautan</h3><p>Selami bawah air, udara dan cubaan baharu.</p><button class="kk-world-go" onclick="startKhalifahMission(20)">Terokai Lautan →</button></article>
+<article class="kk-world power"><span class="kk-count">Dunia 3 · Kuasa</span><div class="kk-illustration" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M50 14 C60 14, 65 32, 74 34 C86 36, 90 48, 80 58 C72 66, 84 78, 78 88 C72 96, 60 92, 50 85 C40 92, 28 96, 22 88 C16 78, 28 66, 20 58 C10 48, 14 36, 26 34 C35 32, 40 14, 50 14 Z" fill="#f2b82e" stroke="#d09412" stroke-width="2.5"/><circle cx="44" cy="50" r="3.2" fill="#141414"/><circle cx="56" cy="50" r="3.2" fill="#141414"/></svg></div><h3>Kuasa</h3><p>Daya, tuas dan mesin ringkas yang menarik.</p><button class="kk-world-go" onclick="startKhalifahMission(40)">Terokai Kuasa →</button></article>
+<article class="kk-world nature"><span class="kk-count">Dunia 4 · Alam</span><div class="kk-illustration" aria-hidden="true"><svg viewBox="0 0 100 100"><rect x="26" y="14" width="48" height="74" rx="14" fill="#1d4d8f" stroke="#13386b" stroke-width="2.5"/><rect x="22" y="52" width="56" height="14" rx="6" fill="#2a62ad"/><circle cx="44" cy="36" r="3.2" fill="#101828"/><circle cx="56" cy="36" r="3.2" fill="#101828"/></svg></div><h3>Alam</h3><p>Pemerhatian, tumbuhan dan penyelesaian praktikal.</p><button class="kk-world-go" onclick="startKhalifahMission(60)">Terokai Alam →</button></article>
+<article class="kk-world home"><span class="kk-count">Dunia 5 · Rumah</span><div class="kk-illustration" aria-hidden="true"><svg viewBox="0 0 100 100"><path d="M22 86 C16 74, 22 60, 36 56 L30 34 C26 16, 38 8, 52 8 C68 8, 80 20, 74 36 L64 54 C78 60, 86 72, 78 86 Z" fill="#d93326" stroke="#aa2117" stroke-width="2.5"/><circle cx="52" cy="34" r="14" fill="#141414"/><circle cx="49" cy="31" r="3.5" fill="#5e6573"/></svg></div><h3>Rumah</h3><p>Sifat ingin tahu dunia sebenar bermula daripada objek seharian.</p><button class="kk-world-go" onclick="startKhalifahMission(180)">Terokai Rumah →</button></article>
 </div></div></section>
 <section class="kk-section kk-activity" id="kk-experiment"><div class="kk-shell"><div class="kk-section-intro"><h2>Sekarang Masa untuk Cuba!</h2><p>Belajar di dunia sebenar, bukan hanya di skrin.</p></div>
 <div class="kk-activity-grid"><div class="kk-tag">Misi Dunia: Kuasa</div><h2>Tanya. Ramal. Buat. Perhatikan.</h2><p>Cuba misi tuas menggunakan pembaris, pensel dan objek ringan. Ikut arahan keselamatan yang tersedia dalam misi sebenar; minta bantuan orang dewasa apabila perlu.</p>
@@ -167,20 +342,532 @@ body.kk-landing-mode #kk-adventure{display:block}
 <div class="kk-passport-book"><h3>Pengembaraan Saya ✨</h3><p id="kk-passport-message">Kemajuan misi disimpan pada peranti ini sahaja.</p>
 <div class="kk-passport-list">
 <div class="kk-passport-item" data-kk-complete="kkCompleted"><span>✈️</span><small>Langit</small></div><div class="kk-passport-item" data-kk-complete="kkOceanCompleted"><span>🌊</span><small>Lautan</small></div><div class="kk-passport-item" data-kk-complete="kkPowerCompleted"><span>⚙️</span><small>Kuasa</small></div><div class="kk-passport-item" data-kk-complete="kkPlantCompleted"><span>🌱</span><small>Alam</small></div><div class="kk-passport-item" data-kk-complete="kkHomeCompleted"><span>🏠</span><small>Rumah</small></div></div>
-<div class="kk-btn-row"><button class="kk-button primary" onclick="openKhalifahPassport()">Lihat Pasport Saya →</button></div></div></div></section>
+<div class="kk-btn-row"><button class="kk-button primary" onclick="openKhalifahPassport()">Lihat Pasport Saya →</button><button class="kk-button light" type="button" id="kk-landing-share-btn" onclick="kkSharePassport(document.getElementById('kk-landing-share-status'))">📤 Kongsi Kemajuan Pasport</button></div><p id="kk-landing-share-status" class="kk-rw-status" role="status" aria-live="polite" style="text-align:center"></p></div></div></section>
 <footer class="kk-footer">Khalifah Kecil · TGPU Digital Ecosystem · <a href="https://tgpu.my/">TGPU Digital</a> · <a href="https://academy.tgpu.my/">TGPU Academy</a> · <a href="https://iqra.tgpu.my/">TGPU Iqra</a></footer>
 </div><main><header><div class="brand"><img class="brand-logo" src="/khalifah-kecil-logo.png" alt="TGPU Khalifah Kecil" width="92" height="92" decoding="async"><span>KHALIFAH KECIL</span></div><div class="tag">IMPOSSIBLE → POSSIBLE · DUNIA PEMBELAJARAN</div></header><button type="button" class="secondary" style="max-width:240px;margin:15px 0" onclick="showKhalifahLanding()">← Dunia Khalifah</button><div id="app"></div><section id="khalifah-kindness" class="kindness-missions" aria-label="Optional supervised kindness activities"></section></main>
 <footer class="family-footer"><p>Fikir dahulu · Cuba di dunia sebenar · Belajar · Baiki · Bantu</p><nav aria-label="Laman dalam keluarga TGPU"><a href="https://tgpu.my/">TGPU Digital</a><a href="https://academy.tgpu.my/">TGPU Academy</a><a href="https://iqra.tgpu.my/">TGPU Iqra</a></nav></footer>
+<div id="kk-complete-overlay" class="kk-modal-backdrop" aria-hidden="true">
+  <div class="kk-modal-card" role="dialog" aria-modal="true" aria-labelledby="kk-modal-title">
+    <div class="kk-modal-chrome">
+      <div class="kk-modal-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+      <div class="kk-modal-pill" id="kk-modal-badge">KHALIFAH KECIL · REALWORLD</div>
+      <button type="button" class="kk-modal-close" id="kk-modal-close-btn" aria-label="Tutup">✕</button>
+    </div>
+    <div class="kk-modal-banner" aria-hidden="true">
+      <div id="kk-modal-3d" class="kk-modal-3d"></div>
+      <svg id="kk-modal-svg-fallback" viewBox="0 0 560 124" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M26 106 C150 116, 390 116, 534 100 C515 114, 380 122, 26 112 Z" fill="#6b4423"/>
+        <path d="M32 102 C140 90, 390 92, 526 94 C495 108, 360 112, 32 102 Z" fill="#6aa83d"/>
+        <circle cx="88" cy="96" r="5" fill="#ffd9cf"/><circle cx="220" cy="98" r="5" fill="#fff7e2"/><circle cx="366" cy="96" r="5" fill="#ffd9cf"/><circle cx="482" cy="94" r="5" fill="#fff7e2"/>
+        <g transform="translate(88,24)"><path d="M8 74 C8 22, 24 8, 42 8 C60 8, 76 22, 76 74 L56 74 C56 46, 50 36, 42 36 C34 36, 28 46, 28 74 Z" fill="#b796d9" stroke="#8e6eb4" stroke-width="2"/><circle cx="37" cy="23" r="2.6" fill="#141414"/><circle cx="47" cy="23" r="2.6" fill="#141414"/></g>
+        <g transform="translate(174,34)"><path d="M36 6 C44 6, 70 50, 70 60 C70 66, 60 68, 36 68 C12 68, 2 66, 2 60 C2 50, 28 6, 36 6 Z" fill="#9fb090" stroke="#768966" stroke-width="2"/><circle cx="31" cy="39" r="2.5" fill="#141414"/><circle cx="41" cy="39" r="2.5" fill="#141414"/></g>
+        <g transform="translate(254,18)"><path d="M40 8 C48 8, 52 24, 60 26 C71 28, 74 38, 65 46 C58 53, 68 64, 63 74 C58 83, 47 79, 40 73 C33 79, 22 83, 17 74 C12 64, 22 53, 15 46 C6 38, 9 28, 20 26 C28 24, 32 8, 40 8 Z" fill="#f2b82e" stroke="#cf9314" stroke-width="2"/><circle cx="35" cy="38" r="2.6" fill="#141414"/><circle cx="45" cy="38" r="2.6" fill="#141414"/></g>
+        <g transform="translate(344,16)"><rect x="10" y="10" width="44" height="74" rx="12" fill="#1d4d8f" stroke="#13386b" stroke-width="2"/><rect x="7" y="48" width="50" height="12" rx="5" fill="#2a62ad"/><circle cx="27" cy="30" r="2.6" fill="#101828"/><circle cx="37" cy="30" r="2.6" fill="#101828"/></g>
+        <g transform="translate(418,12)"><path d="M14 84 C8 72, 14 58, 28 54 L22 32 C18 14, 30 6, 44 6 C60 6, 72 18, 66 34 L56 52 C70 58, 78 70, 70 84 Z" fill="#d93326" stroke="#aa2117" stroke-width="2"/><circle cx="44" cy="32" r="12" fill="#141414"/><circle cx="41" cy="29" r="3" fill="#5e6573"/></g>
+      </svg>
+    </div>
+    <div class="kk-modal-body">
+      <h2 id="kk-modal-title">Misi Berjaya Diselesaikan!</h2>
+      <p class="kk-modal-lead" id="kk-modal-subtitle"></p>
+      <div class="kk-modal-cycle" id="kk-modal-cycle"></div>
+      <div class="kk-modal-actions">
+        <button type="button" class="primary" id="kk-modal-passport-btn">Buka Pasport Dunia →</button>
+        <button type="button" class="secondary" id="kk-modal-share-btn">📤 Kongsi Kemajuan</button>
+        <button type="button" class="secondary" id="kk-modal-dismiss-btn">Semak Kad Misi</button>
+      </div>
+      <p class="kk-modal-share-status" id="kk-modal-share-status" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+</div>
 <script>
-const S={step:+localStorage.kkStep||0,name:localStorage.kkName||"",age:localStorage.kkAge||"8",hero:localStorage.kkHero||"",result:localStorage.kkResult||"",improve:localStorage.kkImprove||"",idea:localStorage.kkIdea||"",retest:localStorage.kkRetest||"",home:localStorage.kkHome||"",oceanResult:localStorage.kkOceanResult||"",oceanImprove:localStorage.kkOceanImprove||"",oceanRetest:localStorage.kkOceanRetest||"",powerResult:localStorage.kkPowerResult||"",powerImprove:localStorage.kkPowerImprove||"",powerRetest:localStorage.kkPowerRetest||"",plantResult:localStorage.kkPlantResult||"",plantImprove:localStorage.kkPlantImprove||"",plantRetest:localStorage.kkPlantRetest||"",homeProblem:localStorage.kkHomeProblem||"",homeIdea:localStorage.kkHomeIdea||"",homeResult:localStorage.kkHomeResult||"",homeImprove:localStorage.kkHomeImprove||"",homeRetest:localStorage.kkHomeRetest||""};
+const S={step:+localStorage.kkStep||0,name:localStorage.kkName||"",age:localStorage.kkAge||"8",hero:localStorage.kkHero||"",result:localStorage.kkResult||"",improve:localStorage.kkImprove||"",idea:localStorage.kkIdea||"",retest:localStorage.kkRetest||"",home:localStorage.kkHome||"",oceanResult:localStorage.kkOceanResult||"",oceanImprove:localStorage.kkOceanImprove||"",oceanRetest:localStorage.kkOceanRetest||"",powerResult:localStorage.kkPowerResult||"",powerImprove:localStorage.kkPowerImprove||"",powerRetest:localStorage.kkPowerRetest||"",plantResult:localStorage.kkPlantResult||"",plantImprove:localStorage.kkPlantImprove||"",plantRetest:localStorage.kkPlantRetest||"",homeProblem:localStorage.kkHomeProblem||"",homeIdea:localStorage.kkHomeIdea||"",homeResult:localStorage.kkHomeResult||"",homeImprove:localStorage.kkHomeImprove||"",homeRetest:localStorage.kkHomeRetest||"",selectedWorld:localStorage.kkSelectedWorld||"",mapGroup:localStorage.kkMapGroup||"all"};
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const app=document.querySelector("#app"); const save=()=>{for(const k in S)localStorage["kk"+k[0].toUpperCase()+k.slice(1)]=S[k]};
-function showKhalifahLanding(){document.body.classList.add('kk-landing-mode');window.scrollTo(0,0);updateKhalifahPassport();}
+function showKhalifahLanding(){document.body.classList.add('kk-landing-mode');window.scrollTo(0,0);updateKhalifahPassport();if(window.KK3D){window.KK3D.pauseMissionMascot();const hs=document.getElementById('kk-hero-3d');const inst=window.KK3D.mountHero(hs);if(inst){const fb=document.getElementById('kk-hero-svg-fallback');if(fb)fb.style.display='none';}}}
 function updateKhalifahPassport(){let count=0;document.querySelectorAll('[data-kk-complete]').forEach(e=>{const complete=localStorage.getItem(e.dataset.kkComplete)==='1';e.classList.toggle('done',complete);if(complete)count++});const message=document.getElementById('kk-passport-message');if(message)message.textContent=count+' daripada 5 dunia diterokai · disimpan pada peranti ini sahaja.';}
-function startKhalifahMission(n){document.body.classList.remove('kk-landing-mode');if(n!==0&&!S.name){S.step=1;save();render();window.scrollTo(0,0);return;}go(n);}
+function startKhalifahMission(n){document.body.classList.remove('kk-landing-mode');if(window.KK3D)window.KK3D.pauseHero();if(n!==0&&!S.name){S.step=1;save();render();window.scrollTo(0,0);return;}go(n);}
 function openKhalifahPassport(){startKhalifahMission(S.name?12:0)}
-function go(n){document.body.classList.remove('kk-landing-mode');S.step=n;save();render();scrollTo(0,0)} function btn(t,n,c="primary"){return `<button class="${c}" onclick="go(${n})">${t}</button>`}
-function missionMeta(){if(S.step>=80)return["❤️","MISI RUMAH","#8f4f45"];if(S.step>=60)return["🌱","MISI ALAM","#4f7a47"];if(S.step>=40)return["⚙","MISI KUASA","#9a6b24"];if(S.step>=20)return["≈","MISI LAUTAN","#39768a"];return["↑","MISI LANGIT","#4e8190"]}function shell(n,title,body){const m=missionMeta();return `<div class="mission-head" style="--accent:${m[2]}"><div class="mission-orb">${m[0]}</div><div><div class="micro">${m[1]}</div><b>Langkah ${n} daripada 10</b></div></div><div class="progress"><i style="width:${n*10}%;background:var(--missionAccent,${m[2]})"></i></div><section class="card mission-card" style="--missionAccent:${m[2]}"><span class="pill">${m[1]} · ${n}/10</span><h1>${title}</h1>${body}</section>`}
+const COMPLETION_TRANSITIONS={11:10,30:29,50:49,70:69,191:190};
+const chimePlayed=new Set();
+const modalPlayed=new Set();
+let kkAudioCtx=null;
+function playMissionChime(){
+  if(localStorage.getItem('kkSoundMuted')==='1')return false;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return false;
+    if(!kkAudioCtx)kkAudioCtx=new Ctx();
+    if(kkAudioCtx.state==='suspended')kkAudioCtx.resume().catch(()=>{});
+    const now=kkAudioCtx.currentTime;
+    [523.25,659.25,783.99,1046.5].forEach((freq,i)=>{
+      const osc=kkAudioCtx.createOscillator(),gain=kkAudioCtx.createGain();
+      osc.type='sine';
+      osc.frequency.setValueAtTime(freq,now+i*0.11);
+      const t=now+i*0.11;
+      gain.gain.setValueAtTime(0.0001,t);
+      gain.gain.linearRampToValueAtTime(0.09,t+0.025);
+      gain.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
+      osc.connect(gain);gain.connect(kkAudioCtx.destination);
+      osc.start(t);osc.stop(t+0.6);
+    });
+    return true;
+  }catch{return false;}
+}
+window.playMissionChime=playMissionChime;
+window.kkPlayMissionChime=playMissionChime;
+function kkPlayBounceTone(id){
+  if(localStorage.getItem('kkSoundMuted')==='1')return;
+  try{
+    const Ctx=window.AudioContext||window.webkitAudioContext;
+    if(!Ctx)return;
+    if(!kkAudioCtx)kkAudioCtx=new Ctx();
+    if(kkAudioCtx.state==='suspended')kkAudioCtx.resume().catch(()=>{});
+    const freqs={sky:523.25,ocean:587.33,power:659.25,nature:783.99,home:880.0};
+    const now=kkAudioCtx.currentTime,osc=kkAudioCtx.createOscillator(),gain=kkAudioCtx.createGain();
+    osc.type='triangle';
+    osc.frequency.setValueAtTime(freqs[id]||659.25,now);
+    osc.frequency.exponentialRampToValueAtTime((freqs[id]||659.25)*1.25,now+0.14);
+    gain.gain.setValueAtTime(0.0001,now);
+    gain.gain.linearRampToValueAtTime(0.08,now+0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001,now+0.24);
+    osc.connect(gain);gain.connect(kkAudioCtx.destination);
+    osc.start(now);osc.stop(now+0.26);
+  }catch{}
+}
+window.kkPlayBounceTone=kkPlayBounceTone;
+async function kkSharePassport(statusEl){
+  const l=(document.documentElement.lang||localStorage.getItem('kkLanguage')||'ms').toLowerCase();
+  const lang=l.startsWith('ar')?'ar':l.startsWith('en')?'en':'ms';
+  const name=localStorage.getItem('kkName')||(lang==='en'?'Inventor':lang==='ar'?'المخترع':'Pencipta');
+  const worlds=[['kkCompleted',{ms:'Langit',en:'Sky',ar:'السماء'}],['kkOceanCompleted',{ms:'Lautan',en:'Ocean',ar:'المحيط'}],['kkPowerCompleted',{ms:'Kuasa',en:'Power',ar:'القوة'}],['kkPlantCompleted',{ms:'Alam',en:'Nature',ar:'الطبيعة'}],['kkHomeCompleted',{ms:'Rumah',en:'Home',ar:'المنزل'}]];
+  const doneWorlds=worlds.filter(([k])=>localStorage.getItem(k)==='1').map(([,lbl])=>lbl[lang]);
+  let rwDone=0;
+  try{
+    const rw=JSON.parse(localStorage.getItem('kk_realworld_v1')||'null');
+    const prof=rw&&Array.isArray(rw.profiles)&&(rw.profiles.find(p=>p.id===rw.activeProfileId)||rw.profiles[0]);
+    if(prof&&prof.completedMissions)rwDone=Object.keys(prof.completedMissions).length;
+  }catch{}
+  const payload=lang==='en'?{
+    title:'Khalifah Kecil — RealWorld Passport',
+    text:`${name}'s RealWorld Progress: ${doneWorlds.length}/5 Explorer Worlds (${doneWorlds.join(', ')||'None yet'}) and ${rwDone}/30 RealWorld Missions completed.`,
+    url:'https://khalifah.tgpu.my/'
+  }:lang==='ar'?{
+    title:'خليفة الصغير — جواز مهارات العالم الحقيقي',
+    text:`تقدّم ${name}: ${doneWorlds.length}/5 عوالم مكتملة (${doneWorlds.join('، ')||'لا شيء بعد'}) و${rwDone}/30 مهمة واقعية.`,
+    url:'https://khalifah.tgpu.my/'
+  }:{
+    title:'Khalifah Kecil — Pasport RealWorld',
+    text:`Kemajuan ${name}: ${doneWorlds.length}/5 Dunia Pengembaraan selesai (${doneWorlds.join(', ')||'Belum ada'}) dan ${rwDone}/30 Misi RealWorld selesai.`,
+    url:'https://khalifah.tgpu.my/'
+  };
+  const msgDone=lang==='en'?'Progress summary shared.':lang==='ar'?'تمت مشاركة ملخص التقدم.':'Ringkasan kemajuan berjaya dikongsi.';
+  const msgCopy=lang==='en'?'Web Share unavailable — summary copied to clipboard.':lang==='ar'?'المشاركة غير متاحة — تم نسخ الملخص.':'Ringkasan kemajuan disalin untuk dikongsi.';
+  const msgErr=lang==='en'?'Unable to share or copy automatically.':lang==='ar'?'تعذرت المشاركة أو النسخ تلقائيًا.':'Tidak dapat berkongsi atau menyalin secara automatik.';
+  if(typeof navigator.share==='function'){
+    try{await navigator.share(payload);if(statusEl)statusEl.textContent=msgDone;return;}
+    catch(err){if(err&&err.name==='AbortError')return;}
+  }
+  const fullText=`${payload.title}\n${payload.text}\n${payload.url}`;
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(fullText);}
+    else{const ta=document.createElement('textarea');ta.value=fullText;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();}
+    if(statusEl)statusEl.textContent=msgCopy;
+  }catch{if(statusEl)statusEl.textContent=msgErr;}
+}
+window.kkSharePassport=kkSharePassport;
+let kkModalReturnEl=null;
+let kkActiveModalStep=null;
+function closeMissionCompleteModal(){
+  const overlay=document.getElementById('kk-complete-overlay');
+  if(!overlay||!overlay.classList.contains('is-open'))return;
+  kkActiveModalStep=null;
+  overlay.classList.remove('is-open');
+  overlay.setAttribute('aria-hidden','true');
+  if(window.KK3D){
+    window.KK3D.pauseCelebration();
+    const card=document.querySelector('.mission-card');
+    const isComplete=Boolean(card&&(card.classList.contains('is-complete')||card.dataset.missionComplete==='true'));
+    if(typeof window.KK3D.setMissionPaused==='function')window.KK3D.setMissionPaused(isComplete);
+  }
+  if(kkModalReturnEl&&typeof kkModalReturnEl.focus==='function'){
+    try{kkModalReturnEl.focus();}catch{}
+  }
+}
+function getUiLang(){
+  const l=(document.documentElement.lang||localStorage.getItem('kkLanguage')||'ms').toLowerCase();
+  return l.startsWith('ar')?'ar':l.startsWith('en')?'en':'ms';
+}
+function buildExplorerCompletionData(stepNum){
+  const lang=getUiLang();
+  const child=S.name||(lang==='en'?'Inventor':lang==='ar'?'المخترع':'Pencipta');
+  const map={
+    11:{
+      missionId:'sky',
+      world:{ms:'Misi 01 · Langit',en:'Mission 01 · Sky',ar:'المهمة ٠١ · السماء'},
+      discover:{ms:S.idea||'Bagaimana benda bergerak di udara?',en:S.idea||'How do shapes move through the air?',ar:S.idea||'كيف تتحرك الأشياء في الهواء؟'},
+      did:{ms:S.result||'Bentuk kertas diuji di dunia sebenar',en:S.result||'Tested paper shapes offline',ar:S.result||'جرّبت أشكال الورق في الواقع'},
+      reflect:{ms:`Ubah: ${S.improve||'idea'} · Hasil: ${S.retest||'diuji semula'}`,en:`Changed: ${S.improve||'idea'} · Retest: ${S.retest||'tested again'}`,ar:`التغيير: ${S.improve||'فكرة'} · النتيجة: ${S.retest||'أعيد الاختبار'}`},
+      grow:{ms:localStorage.kkHelp||'Berfikir bagaimana ilmu penerbangan boleh membantu orang lain',en:localStorage.kkHelp||'Considered how flight knowledge can help others',ar:localStorage.kkHelp||'التفكير في مساعدة الآخرين بعلم الطيران'}
+    },
+    30:{
+      missionId:'ocean',
+      world:{ms:'Misi 02 · Lautan',en:'Mission 02 · Ocean',ar:'المهمة ٠٢ · المحيط'},
+      discover:{ms:localStorage.kkOceanIdea||'Bagaimana udara boleh terperangkap di bawah air?',en:localStorage.kkOceanIdea||'How can air stay trapped underwater?',ar:localStorage.kkOceanIdea||'كيف يمكن حبس الهواء تحت الماء؟'},
+      did:{ms:S.oceanResult||'Eksperimen cawan & tisu dijalankan',en:S.oceanResult||'Completed cup and tissue experiment',ar:S.oceanResult||'أجريت تجربة الكوب والمنديل'},
+      reflect:{ms:`Ubah: ${S.oceanImprove||'Condongkan cawan'} · Hasil: ${S.oceanRetest||'diperhatikan'}`,en:`Changed: ${S.oceanImprove||'Tilt cup'} · Retest: ${S.oceanRetest||'observed'}`,ar:`التغيير: ${S.oceanImprove||'إمالة الكوب'} · النتيجة: ${S.oceanRetest||'لوحظت النتيجة'}`},
+      grow:{ms:localStorage.kkOceanHelp||'Mencari manfaat ilmu bawah air untuk menyelamat & alam',en:localStorage.kkOceanHelp||'Connected underwater science to rescue and care',ar:localStorage.kkOceanHelp||'ربط علوم البحار بالإنقاذ والرعاية'}
+    },
+    50:{
+      missionId:'power',
+      world:{ms:'Misi 03 · Kuasa',en:'Mission 03 · Strength',ar:'المهمة ٠٣ · القوة'},
+      discover:{ms:localStorage.kkPowerIdea||'Bagaimana tuas membantu mengangkat beban?',en:localStorage.kkPowerIdea||'How does a lever help lift weight?',ar:localStorage.kkPowerIdea||'كيف تساعد الرافعة في حمل الأشياء؟'},
+      did:{ms:S.powerResult||'Eksperimen tuas pembaris & pensel dicuba',en:S.powerResult||'Tested ruler and pencil lever',ar:S.powerResult||'جرّبت رافعة المسطرة والقلم'},
+      reflect:{ms:`Ubah: ${S.powerImprove||'Fulkrum'} · Hasil: ${S.powerRetest||'dibandingkan'}`,en:`Changed: ${S.powerImprove||'Fulcrum'} · Retest: ${S.powerRetest||'compared'}`,ar:`التغيير: ${S.powerImprove||'نقطة الارتكاز'} · النتيجة: ${S.powerRetest||'مقارنة النتائج'}`},
+      grow:{ms:localStorage.kkPowerHelp||'Berfikir bagaimana mesin memudahkan kerja dengan selamat',en:localStorage.kkPowerHelp||'Explored how tools make work safer and easier',ar:localStorage.kkPowerHelp||'كيف تجعل الآلات العمل أسهل وأكثر أمانًا'}
+    },
+    70:{
+      missionId:'nature',
+      world:{ms:'Misi 04 · Alam',en:'Mission 04 · Nature',ar:'المهمة ٠٤ · الطبيعة'},
+      discover:{ms:localStorage.kkPlantIdea||'Bagaimana air bergerak perlahan ke tumbuhan?',en:localStorage.kkPlantIdea||'How can water move slowly to plants?',ar:localStorage.kkPlantIdea||'كيف ينتقل الماء ببطء إلى النباتات؟'},
+      did:{ms:S.plantResult||'Model jambatan air diuji dengan cawan & tisu',en:S.plantResult||'Tested water bridge with cups and tissue',ar:S.plantResult||'اختبرت جسر الماء بالأكواب والمنديل'},
+      reflect:{ms:`Ubah: ${S.plantImprove||'Aras cawan'} · Hasil: ${S.plantRetest||'dibandingkan'}`,en:`Changed: ${S.plantImprove||'Cup height'} · Retest: ${S.plantRetest||'compared'}`,ar:`التغيير: ${S.plantImprove||'رفع الكوب'} · النتيجة: ${S.plantRetest||'مقارنة الأداء'}`},
+      grow:{ms:localStorage.kkPlantHelp||'Menggunakan ilmu kapilari untuk menjaga tumbuhan',en:localStorage.kkPlantHelp||'Applied observations to care for plants',ar:localStorage.kkPlantHelp||'تطبيق الملاحظة للعناية بالنباتات'}
+    },
+    191:{
+      missionId:'home',
+      world:{ms:'Misi 05 · Rumah',en:'Mission 05 · Home',ar:'المهمة ٠٥ · المنزل'},
+      discover:{ms:S.homeProblem||'Masalah sebenar di rumah ditemui sendiri',en:S.homeProblem||'Identified a real home problem',ar:S.homeProblem||'اكتشفت مشكلة حقيقية في المنزل'},
+      did:{ms:S.homeResult||'Prototaip kecil dibina dan diuji',en:S.homeResult||'Built and tested a small prototype',ar:S.homeResult||'بنيت نموذجًا صغيرًا واختبرته'},
+      reflect:{ms:`Ubah: ${S.homeImprove||'Satu perubahan'} · Hasil: ${S.homeRetest||'versi 2 diuji'}`,en:`Changed: ${S.homeImprove||'One change'} · Retest: ${S.homeRetest||'version 2 tested'}`,ar:`التغيير: ${S.homeImprove||'تعديل واحد'} · النتيجة: ${S.homeRetest||'اختبار النسخة ٢'}`},
+      grow:{ms:'Tanya pendapat keluarga & rekod dalam Pasport Pencipta',en:'Asked family feedback and recorded in Passport',ar:'سماع رأي الأسرة والتوثيق في الجواز'}
+    }
+  };
+  const info=map[stepNum]||map[11];
+  return{
+    missionId:info.missionId,
+    badge:info.world[lang],
+    title:lang==='en'?`Mission Accomplished, ${child}!`:lang==='ar'?`تم إنجاز المهمة بنجاح يا ${child}!`:`Misi Berjaya Diselesaikan, ${child}!`,
+    subtitle:lang==='en'?'You completed the RealWorld learning cycle: Discover, Do, Reflect, and Grow.':lang==='ar'?'لقد أتممت دورة التعلّم الواقعي: اكتشف، جرّب، تأمّل، وانمُ.':'Kamu telah melengkapkan kitaran pembelajaran RealWorld: Temui, Cuba, Perhati dan Berkembang.',
+    stages:[
+      {label:lang==='en'?'1. Discover':lang==='ar'?'١. اكتشف':'1. Temui (Discover)',value:info.discover[lang]},
+      {label:lang==='en'?'2. Do':lang==='ar'?'٢. جرّب':'2. Cuba (Do)',value:info.did[lang]},
+      {label:lang==='en'?'3. Reflect':lang==='ar'?'٣. تأمّل':'3. Perhati & Baiki (Reflect)',value:info.reflect[lang]},
+      {label:lang==='en'?'4. Grow':lang==='ar'?'٤. انمُ':'4. Berkembang (Grow)',value:info.grow[lang]}
+    ],
+    passportLabel:lang==='en'?'Open Passport →':lang==='ar'?'افتح الجواز ←':'Buka Pasport Dunia →',
+    shareLabel:lang==='en'?'📤 Share Progress':lang==='ar'?'📤 مشاركة التقدم':'📤 Kongsi Kemajuan',
+    dismissLabel:lang==='en'?'Review Mission Card':lang==='ar'?'مراجعة بطاقة المهمة':'Semak Kad Misi',
+    onPassport:()=>go(12)
+  };
+}
+function showMissionCompleteModal(data){
+  const overlay=document.getElementById('kk-complete-overlay');
+  if(!overlay||!data)return;
+  const stepByMission={sky:11,ocean:30,power:50,nature:70,home:191};
+  kkActiveModalStep=data.explorerStep||stepByMission[data.missionId]||null;
+  kkModalReturnEl=document.activeElement;
+  document.getElementById('kk-modal-badge').textContent=data.badge||'KHALIFAH KECIL · REALWORLD';
+  document.getElementById('kk-modal-title').textContent=data.title||'Misi Berjaya Diselesaikan!';
+  document.getElementById('kk-modal-subtitle').textContent=data.subtitle||'';
+  const cycleEl=document.getElementById('kk-modal-cycle');
+  cycleEl.innerHTML=(data.stages||[]).map(st=>`<div class="kk-modal-stage"><div class="kk-modal-stage-kicker">${escapeHTML(st.label)}</div><div class="kk-modal-stage-val">${escapeHTML(st.value)}</div></div>`).join('');
+  const passportBtn=document.getElementById('kk-modal-passport-btn');
+  const shareBtn=document.getElementById('kk-modal-share-btn');
+  const dismissBtn=document.getElementById('kk-modal-dismiss-btn');
+  const statusEl=document.getElementById('kk-modal-share-status');
+  if(statusEl)statusEl.textContent='';
+  passportBtn.textContent=data.passportLabel||'Buka Pasport Dunia →';
+  shareBtn.textContent=data.shareLabel||'📤 Kongsi Kemajuan';
+  dismissBtn.textContent=data.dismissLabel||'Semak Kad Misi';
+  passportBtn.onclick=()=>{closeMissionCompleteModal();if(typeof data.onPassport==='function')data.onPassport();};
+  shareBtn.onclick=()=>window.kkSharePassport&&window.kkSharePassport(statusEl);
+  dismissBtn.onclick=closeMissionCompleteModal;
+  document.getElementById('kk-modal-close-btn').onclick=closeMissionCompleteModal;
+  overlay.setAttribute('aria-hidden','false');
+  requestAnimationFrame(()=>{
+    overlay.classList.add('is-open');
+    if(window.KK3D){
+      if(typeof window.KK3D.setMissionPaused==='function')window.KK3D.setMissionPaused(true);
+      const stage=document.getElementById('kk-modal-3d');
+      const fb=document.getElementById('kk-modal-svg-fallback');
+      if(stage){
+        window.KK3D.mountCelebration(stage,data.missionId||'sky');
+        if(fb&&stage.querySelector('canvas'))fb.style.display='none';
+      }
+    }
+  });
+  setTimeout(()=>{try{passportBtn.focus();}catch{}},40);
+}
+window.kkShowMissionCompleteModal=showMissionCompleteModal;
+window.addEventListener('kk-lang-change',()=>{
+  const overlay=document.getElementById('kk-complete-overlay');
+  if(overlay&&overlay.classList.contains('is-open')&&kkActiveModalStep&&COMPLETION_TRANSITIONS[S.step]){
+    showMissionCompleteModal(buildExplorerCompletionData(kkActiveModalStep));
+  }
+});
+document.getElementById('kk-complete-overlay').addEventListener('click',e=>{if(e.target.id==='kk-complete-overlay')closeMissionCompleteModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMissionCompleteModal();});
+function stepDisplayNumForStep(step){
+  if(step===11||step===30||step===50||step===70||step===191)return 10;
+  if(step>=180)return Math.min(10,Math.max(1,step===188?9:step===189?10:step===190?10:step-179));
+  if(step>=60)return Math.min(10,Math.max(1,step===66?7:step-59));
+  if(step>=40)return Math.min(10,Math.max(1,step===46?7:step-39));
+  if(step>=20)return Math.min(10,Math.max(1,step===26?7:step-19));
+  if(step===85)return 8;
+  if(step===86)return 9;
+  return Math.min(10,Math.max(1,Math.round(step)));
+}
+function getMissionStepsStore(){try{const raw=localStorage.getItem('kkMissionSteps');return raw?JSON.parse(raw)||{}:{};}catch{return{};}}
+function getMissionStepProgress(missionId,fallbackDone){
+  const completeKeys={sky:'kkCompleted',ocean:'kkOceanCompleted',power:'kkPowerCompleted',nature:'kkPlantCompleted',home:'kkHomeCompleted'};
+  if(completeKeys[missionId]&&localStorage.getItem(completeKeys[missionId])==='1')return 10;
+  const store=getMissionStepsStore();
+  const stored=typeof store[missionId]==='number'?store[missionId]:0;
+  return Math.min(10,Math.max(stored,fallbackDone||0));
+}
+function saveMissionStepProgress(missionId,done){
+  const val=Math.min(10,Math.max(0,Math.round(done)));
+  try{
+    const store=getMissionStepsStore();
+    if(val>=(store[missionId]||0)||val===10){store[missionId]=val;localStorage.setItem('kkMissionSteps',JSON.stringify(store));}
+  }catch{}
+}
+function syncMissionCardProgress(){
+  document.querySelectorAll('.mission-card [data-mission-ring]').forEach(wrap=>{
+    const mId=wrap.dataset.missionRing;
+    const baseDone=Number(wrap.dataset.baseDone||0);
+    const done=getMissionStepProgress(mId,baseDone);
+    const C=100.531;
+    const fill=wrap.querySelector('.mission-ring-fill');
+    if(fill)fill.setAttribute('stroke-dashoffset',(C*(1-done/10)).toFixed(2));
+    const num=wrap.querySelector('.mission-ring-num');
+    if(num)num.textContent=String(done);
+    const strong=wrap.closest('.mission-card-progress')?.querySelector('strong');
+    if(strong)strong.textContent=`${done}/10`;
+  });
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key==='kkMissionSteps'||e.key.endsWith('Completed'))syncMissionCardProgress();});
+function go(n){const prevStep=S.step;if(n===12)kkMapClickedInView='';if(n===0||n===3){chimePlayed.delete(11);modalPlayed.delete(11);}if(n===20){chimePlayed.delete(30);modalPlayed.delete(30);}if(n===40){chimePlayed.delete(50);modalPlayed.delete(50);}if(n===60){chimePlayed.delete(70);modalPlayed.delete(70);}if(n===180){chimePlayed.delete(191);modalPlayed.delete(191);}document.body.classList.remove('kk-landing-mode');if(window.KK3D)window.KK3D.pauseHero();S.step=n;const activeId=missionIdForStep(n);const isComp=Boolean(COMPLETION_TRANSITIONS[n]);const stepDone=isComp?10:Math.max(0,stepDisplayNumForStep(n)-1);if(n!==0&&n!==12)saveMissionStepProgress(activeId,stepDone);save();render();scrollTo(0,0);if(isComp&&prevStep!==n){if(COMPLETION_TRANSITIONS[n]===prevStep&&!chimePlayed.has(n)){chimePlayed.add(n);playMissionChime();}if(!modalPlayed.has(n)){modalPlayed.add(n);showMissionCompleteModal(buildExplorerCompletionData(n));}}} function btn(t,n,c="primary"){return `<button class="${c}" onclick="go(${n})">${t}</button>`}
+function missionIdForStep(step){if(step>=180)return'home';if(step>=60&&step<80)return'nature';if(step>=40&&step<60)return'power';if(step>=20&&step<40)return'ocean';return'sky';}
+function getMissionQuickNotes(){try{const raw=localStorage.getItem('kkQuickNotes');return raw?JSON.parse(raw)||{}:{};}catch{return{};}}
+function saveMissionQuickNote(missionId,val){
+  const text=String(val||'').slice(0,160);
+  try{
+    const all=getMissionQuickNotes();
+    if(text.trim())all[missionId]=text;else delete all[missionId];
+    localStorage.setItem('kkQuickNotes',JSON.stringify(all));
+    localStorage.setItem('kkQuickNote_'+missionId,text);
+  }catch{}
+  const statusEl=document.getElementById('kk-qn-status');
+  if(statusEl)statusEl.innerHTML=text.trim()?'<span>✓ Disimpan</span>':'';
+}
+let kkSpeechRec=null;
+function dictateMissionQuickNote(missionId){
+  const inputEl=document.getElementById('kk-qn-input');
+  const micBtn=document.getElementById('kk-qn-mic');
+  const statusEl=document.getElementById('kk-qn-status');
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){
+    if(statusEl)statusEl.innerHTML='<span>Suara tidak disokong — taip refleksi kamu.</span>';
+    if(inputEl)inputEl.focus();
+    return;
+  }
+  if(kkSpeechRec){
+    try{kkSpeechRec.stop();}catch{}
+    kkSpeechRec=null;
+    if(micBtn)micBtn.classList.remove('listening');
+    return;
+  }
+  try{
+    const rec=new SR();
+    kkSpeechRec=rec;
+    const lang=getUiLang();
+    rec.lang=lang==='en'?'en-US':lang==='ar'?'ar-SA':'ms-MY';
+    rec.interimResults=false;
+    rec.maxAlternatives=1;
+    if(micBtn)micBtn.classList.add('listening');
+    if(statusEl)statusEl.innerHTML='<span>🎙️ Mendengar...</span>';
+    rec.onresult=e=>{
+      const spoken=e.results&&e.results[0]&&e.results[0][0]?e.results[0][0].transcript:'';
+      if(spoken&&inputEl){
+        const next=(inputEl.value.trim()?inputEl.value.trim()+' '+spoken:spoken).slice(0,160);
+        inputEl.value=next;
+        saveMissionQuickNote(missionId,next);
+      }
+    };
+    rec.onerror=()=>{if(statusEl)statusEl.innerHTML='<span>Cuba taip refleksi kamu.</span>';};
+    rec.onend=()=>{
+      kkSpeechRec=null;
+      if(micBtn)micBtn.classList.remove('listening');
+    };
+    rec.start();
+  }catch{
+    kkSpeechRec=null;
+    if(micBtn)micBtn.classList.remove('listening');
+    if(statusEl)statusEl.innerHTML='<span>Suara tidak disokong — taip refleksi kamu.</span>';
+    if(inputEl)inputEl.focus();
+  }
+}
+function missionCardProgressHTML(missionId,fallbackDone){
+  const done=getMissionStepProgress(missionId,fallbackDone);
+  const C=100.531;
+  const offset=(C*(1-done/10)).toFixed(2);
+  return `<div class="mission-card-progress"><span class="mission-ring-wrap" data-mission-ring="${missionId}" data-base-done="${Math.min(10,Math.max(0,Math.round(fallbackDone||0)))}" aria-hidden="true"><svg class="mission-ring-svg" viewBox="0 0 42 42"><circle class="mission-ring-track" cx="21" cy="21" r="16"/><circle class="mission-ring-fill" cx="21" cy="21" r="16" stroke-dasharray="${C}" stroke-dashoffset="${offset}"/></svg><span class="mission-ring-num">${done}</span></span><span class="mission-card-progress-text"><strong>${done}/10</strong> <span>langkah selesai</span></span></div>`;
+}
+function missionQuickNoteHTML(missionId){
+  const saved=(getMissionQuickNotes()[missionId]||localStorage.getItem('kkQuickNote_'+missionId)||'');
+  return `<div class="mission-quicknote" data-mission="${missionId}"><div class="mission-quicknote-head"><span class="mission-quicknote-label">📝 Nota Pantas</span><span class="mission-quicknote-status" id="kk-qn-status" role="status" aria-live="polite">${saved.trim()?'<span>✓ Disimpan</span>':''}</span></div><div class="mission-quicknote-row"><input type="text" id="kk-qn-input" class="mission-quicknote-input" maxlength="160" value="${escapeHTML(saved)}" placeholder="Tulis satu ayat refleksi kemajuanmu..." oninput="saveMissionQuickNote('${missionId}',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveMissionQuickNote('${missionId}',this.value);}"><button type="button" class="mission-quicknote-mic" id="kk-qn-mic" title="Rakam suara" aria-label="Rakam suara" onclick="dictateMissionQuickNote('${missionId}')">🎙️</button></div></div>`;
+}
+function missionMeta(){if(S.step>=80)return["❤️","MISI RUMAH","#c5281b"];if(S.step>=60)return["🌱","MISI ALAM","#155a44"];if(S.step>=40)return["⚙","MISI KUASA","#9a6b24"];if(S.step>=20)return["≈","MISI LAUTAN","#256d85"];return["↑","MISI LANGIT","#3e6b89"]}
+function triggerCardMascotJoy(orbEl,mId){
+  if(orbEl){
+    orbEl.classList.remove('is-joy');
+    void orbEl.offsetWidth;
+    orbEl.classList.add('is-joy');
+  }
+  if(window.KK3D&&typeof window.KK3D.triggerMissionJoy==='function')window.KK3D.triggerMissionJoy(mId);
+  kkPlayBounceTone(mId);
+}
+function bindMissionCardMascotEvents(){
+  const card=document.querySelector('.mission-card');
+  if(!card)return;
+  const isCompleteCard=card.classList.contains('is-complete')||card.dataset.missionComplete==='true';
+  if(window.KK3D&&typeof window.KK3D.setMissionPaused==='function')window.KK3D.setMissionPaused(isCompleteCard);
+  const orb=card.querySelector('.mission-orb[data-kk-mascot-trigger]');
+  if(orb){
+    const mId=orb.dataset.kkMascotTrigger||'sky';
+    const onOrbEnter=()=>{
+      if(isCompleteCard)return;
+      orb.classList.add('is-hovering');
+      if(window.KK3D){
+        if(typeof window.KK3D.setMissionMascotHover==='function')window.KK3D.setMissionMascotHover(true);
+        window.KK3D.triggerMissionWiggle();
+      }
+    };
+    const onOrbLeave=()=>{
+      orb.classList.remove('is-hovering');
+      if(window.KK3D&&typeof window.KK3D.setMissionMascotHover==='function')window.KK3D.setMissionMascotHover(false);
+    };
+    orb.addEventListener('pointerenter',onOrbEnter);
+    orb.addEventListener('mouseenter',onOrbEnter);
+    orb.addEventListener('pointerleave',onOrbLeave);
+    orb.addEventListener('mouseleave',onOrbLeave);
+    orb.addEventListener('click',e=>{
+      e.stopPropagation();
+      if(isCompleteCard)return;
+      triggerCardMascotJoy(orb,mId);
+    });
+    orb.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        e.stopPropagation();
+        if(isCompleteCard)return;
+        triggerCardMascotJoy(orb,mId);
+      }
+    });
+  }
+  card.addEventListener('pointerenter',()=>{
+    if(isCompleteCard)return;
+    if(window.KK3D){window.KK3D.setMissionCardHover(true);window.KK3D.triggerMissionWiggle();}
+  });
+  card.addEventListener('pointerleave',()=>{
+    if(window.KK3D){
+      window.KK3D.setMissionCardHover(false);
+      if(typeof window.KK3D.setMissionMascotHover==='function')window.KK3D.setMissionMascotHover(false);
+    }
+  });
+  card.addEventListener('pointerdown',e=>{
+    if(isCompleteCard)return;
+    if(e.target&&e.target.closest&&e.target.closest('.mission-orb'))return;
+    if(window.KK3D)window.KK3D.triggerMissionWiggle();
+  });
+  card.addEventListener('focusin',e=>{
+    if(isCompleteCard)return;
+    if(e.target&&e.target.closest&&e.target.closest('.mission-orb'))return;
+    if(window.KK3D)window.KK3D.triggerMissionWiggle();
+  });
+  card.addEventListener('input',()=>{
+    if(isCompleteCard)return;
+    if(window.KK3D)window.KK3D.triggerMissionWiggle();
+  });
+}
+function shell(n,title,body){const m=missionMeta();const mId=missionIdForStep(S.step);const completedCount=Math.min(9,Math.max(0,Math.round(n)-1));saveMissionStepProgress(mId,completedCount);return `<div class="progress"><i style="width:${n*10}%;background:var(--missionAccent,${m[2]})"></i></div><section class="card mission-card" data-mission="${mId}" style="--missionAccent:${m[2]}"><div class="mission-card-top"><div class="mission-head" style="--accent:${m[2]}"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="${mId}"><div class="mission-orb-3d" data-kk-mascot="${mId}">${m[0]}</div></div><div><div class="micro">${m[1]}</div><b>Langkah ${n} daripada 10</b></div></div>${missionCardProgressHTML(mId,completedCount)}</div><h1>${title}</h1>${body}${missionQuickNoteHTML(mId)}</section>`}
+const KK_WORLD_MISSIONS=[
+  {id:'sky',step:3,tipId:'kk-tip-sky',title:'Misi 01 · Langit',prompt:'Bolehkah manusia terbang?',completedKey:'kkCompleted',alwaysDone:true,difficulty:'Mudah',diffOrder:1,timeGroup:'⚡ Pantas (~15 min)',timeOrder:1,duration:'~15 min',materials:'3 helai kertas terpakai',icon:'<svg viewBox="0 0 64 64"><path d="M12 52 C12 20, 23 10, 32 10 C41 10, 52 20, 52 52 L40 52 C40 34, 36 28, 32 28 C28 28, 24 34, 24 52 Z" fill="#b796d9" stroke="#8f6eb4" stroke-width="2"/><circle cx="28" cy="20" r="2.2" fill="#141414"/><circle cx="36" cy="20" r="2.2" fill="#141414"/></svg>'},
+  {id:'ocean',step:20,tipId:'kk-tip-ocean',title:'Misi 02 · Lautan',prompt:'Bolehkah manusia meneroka di bawah air?',completedKey:'kkOceanCompleted',alwaysDone:false,difficulty:'Mudah',diffOrder:1,timeGroup:'⚡ Pantas (~15 min)',timeOrder:1,duration:'~15 min',materials:'Mangkuk air, cawan lutsinar, tisu',icon:'<svg viewBox="0 0 64 64"><path d="M32 11 C38 11, 54 44, 54 50 C54 54, 46 56, 32 56 C18 56, 10 54, 10 50 C10 44, 26 11, 32 11 Z" fill="#9fb090" stroke="#768966" stroke-width="2"/><circle cx="28" cy="35" r="2.2" fill="#141414"/><circle cx="36" cy="35" r="2.2" fill="#141414"/></svg>'},
+  {id:'power',step:40,tipId:'kk-tip-power',title:'Misi 03 · Kuasa',prompt:'Bagaimana kita mengangkat benda yang terasa berat?',completedKey:'kkPowerCompleted',alwaysDone:false,difficulty:'Sederhana',diffOrder:2,timeGroup:'⚡ Pantas (~15 min)',timeOrder:1,duration:'~15 min',materials:'Pembaris kukuh, pensel bulat, pemadam',icon:'<svg viewBox="0 0 64 64"><path d="M32 9 C38 9, 41 21, 47 22 C55 23, 58 31, 51 37 C46 42, 54 50, 50 56 C46 61, 38 58, 32 54 C26 58, 18 61, 14 56 C10 50, 18 42, 13 37 C6 31, 9 23, 17 22 C23 21, 26 9, 32 9 Z" fill="#f2b82e" stroke="#cf9314" stroke-width="2"/><circle cx="28" cy="32" r="2.2" fill="#141414"/><circle cx="36" cy="32" r="2.2" fill="#141414"/></svg>'},
+  {id:'nature',step:60,tipId:'kk-tip-nature',title:'Misi 04 · Alam',prompt:'Bagaimana tumbuhan boleh mendapat air ketika kita tiada?',completedKey:'kkPlantCompleted',alwaysDone:false,difficulty:'Sederhana',diffOrder:2,timeGroup:'🕰️ Sederhana (20–25 min)',timeOrder:2,duration:'~20 min',materials:'2 cawan, air, tisu dapur / kain kapas',icon:'<svg viewBox="0 0 64 64"><rect x="17" y="9" width="30" height="46" rx="9" fill="#1d4d8f" stroke="#13386b" stroke-width="2"/><rect x="14" y="33" width="36" height="9" rx="4" fill="#2a62ad"/><circle cx="28" cy="23" r="2.2" fill="#101828"/><circle cx="36" cy="23" r="2.2" fill="#101828"/></svg>'},
+  {id:'home',step:180,tipId:'kk-tip-home',title:'Misi 05 · Rumah',prompt:'Cari satu masalah sebenar untuk disiasat.',completedKey:'kkHomeCompleted',alwaysDone:false,difficulty:'Cabaran',diffOrder:3,timeGroup:'🕰️ Sederhana (20–25 min)',timeOrder:2,duration:'~25 min',materials:'Kertas, kadbod, pita kertas, bekas terpakai',icon:'<svg viewBox="0 0 64 64"><path d="M14 55 C10 47, 14 38, 23 36 L19 22 C16 10, 24 5, 33 5 C43 5, 51 13, 47 23 L41 35 C50 38, 55 46, 50 55 Z" fill="#d93326" stroke="#aa2117" stroke-width="2"/><circle cx="33" cy="22" r="9" fill="#141414"/><circle cx="31" cy="20" r="2.4" fill="#5e6573"/></svg>'}
+];
+window.KK_WORLD_MISSIONS=KK_WORLD_MISSIONS;
+let kkMapClickedInView='';
+function renderMissionCardHTML(m){
+  const isDone=m.alwaysDone||localStorage.getItem(m.completedKey)==='1';
+  const isSel=S.selectedWorld===m.id;
+  return `<div class="mission${isSel?' is-selected':''}" data-mission="${m.id}" data-duration="${escapeHTML(m.duration)}" data-materials="${escapeHTML(m.materials)}" role="button" tabindex="0" aria-pressed="${isSel?'true':'false'}" aria-describedby="${m.tipId}" onclick="selectMissionCard('${m.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMissionCard('${m.id}')}"><div class="icon" aria-hidden="true">${m.icon}</div><div><h3>${m.title}</h3><p>${m.prompt}</p><div class="mission-meta"><span>${m.duration}</span><span>·</span><span>${m.difficulty}</span></div></div><div class="mission-right"><span class="status">${isDone?'SELESAI':'MULA →'}</span><span class="mission-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="mission-tooltip" id="${m.tipId}" role="tooltip"><div class="mission-tooltip-row"><span class="mission-tooltip-label">⏱ Tempoh:</span><span>${m.duration}</span></div><div class="mission-tooltip-row"><span class="mission-tooltip-label">🧰 Bahan utama:</span><span>${m.materials}</span></div></div></div>`;
+}
+function renderMissionGroupsHTML(mode){
+  if(mode==='difficulty'){
+    const groups=[
+      {label:'🌱 Mudah',items:KK_WORLD_MISSIONS.filter(m=>m.difficulty==='Mudah')},
+      {label:'⚙️ Sederhana',items:KK_WORLD_MISSIONS.filter(m=>m.difficulty==='Sederhana')},
+      {label:'🚀 Cabaran',items:KK_WORLD_MISSIONS.filter(m=>m.difficulty==='Cabaran')}
+    ];
+    return groups.map(g=>`<div class="mission-group"><div class="mission-group-head"><span>${g.label}</span><span class="mission-group-sub">${g.items.length} misi</span></div><div class="world">${g.items.map(renderMissionCardHTML).join('')}</div></div>`).join('');
+  }
+  if(mode==='time'){
+    const groups=[
+      {label:'⚡ Pantas (~15 min)',items:KK_WORLD_MISSIONS.filter(m=>m.timeOrder===1)},
+      {label:'🕰️ Sederhana (20–25 min)',items:KK_WORLD_MISSIONS.filter(m=>m.timeOrder===2)}
+    ];
+    return groups.map(g=>`<div class="mission-group"><div class="mission-group-head"><span>${g.label}</span><span class="mission-group-sub">${g.items.length} misi</span></div><div class="world">${g.items.map(renderMissionCardHTML).join('')}</div></div>`).join('');
+  }
+  return `<div class="world">${KK_WORLD_MISSIONS.map(renderMissionCardHTML).join('')}</div>`;
+}
+function renderMissionSelectBarHTML(){
+  const sel=KK_WORLD_MISSIONS.find(m=>m.id===S.selectedWorld);
+  if(!sel){
+    return `<div id="kk-mission-selectbar" class="mission-map-selectbar"><div class="mission-map-selectinfo"><div class="mission-map-selectkicker">Pilih Misi Seterusnya</div><div class="mission-map-selecthint">Klik mana-mana kad misi untuk memilih aktiviti seterusnya.</div></div></div>`;
+  }
+  return `<div id="kk-mission-selectbar" class="mission-map-selectbar has-selection"><div class="mission-map-selectinfo"><div class="mission-map-selectkicker">Aktiviti Seterusnya Dipilih</div><div class="mission-map-selecttitle">${sel.title}</div><div class="mission-map-selecthint">Klik sekali lagi pada kad atau tekan butang di sebelah untuk mula.</div></div><button type="button" class="primary mission-map-launch" onclick="launchSelectedMission()">Mulakan Aktiviti →</button></div>`;
+}
+function renderMissionMapInner(){
+  const mode=(S.mapGroup==='difficulty'||S.mapGroup==='time')?S.mapGroup:'all';
+  return `<div class="mission-map-bar"><span class="mission-map-bar-label">Kumpulkan mengikut:</span><div class="mission-map-toggle" role="group" aria-label="Kumpulkan mengikut"><button type="button" class="${mode==='all'?'active':''}" aria-pressed="${mode==='all'}" onclick="setMissionMapGroup('all')">Semua</button><button type="button" class="${mode==='difficulty'?'active':''}" aria-pressed="${mode==='difficulty'}" onclick="setMissionMapGroup('difficulty')">Tahap</button><button type="button" class="${mode==='time'?'active':''}" aria-pressed="${mode==='time'}" onclick="setMissionMapGroup('time')">Masa</button></div></div><div id="kk-mission-map-body">${renderMissionGroupsHTML(mode)}</div>${renderMissionSelectBarHTML()}`;
+}
+function setMissionMapGroup(mode){
+  S.mapGroup=(mode==='difficulty'||mode==='time')?mode:'all';
+  save();
+  const mapEl=document.querySelector('.mission-map');
+  if(mapEl)mapEl.innerHTML=renderMissionMapInner();
+}
+function selectMissionCard(id){
+  const m=KK_WORLD_MISSIONS.find(item=>item.id===id);
+  if(!m)return;
+  if(S.selectedWorld===id&&kkMapClickedInView===id){
+    go(m.step);
+    return;
+  }
+  S.selectedWorld=id;
+  kkMapClickedInView=id;
+  save();
+  document.querySelectorAll('.mission-map .mission').forEach(el=>{
+    const active=el.dataset.mission===id;
+    el.classList.toggle('is-selected',active);
+    el.classList.remove('just-selected');
+    el.setAttribute('aria-pressed',active?'true':'false');
+    if(active){
+      void el.offsetWidth;
+      el.classList.add('just-selected');
+    }
+  });
+  const bar=document.getElementById('kk-mission-selectbar');
+  if(bar)bar.outerHTML=renderMissionSelectBarHTML();
+}
+function launchSelectedMission(){
+  const m=KK_WORLD_MISSIONS.find(item=>item.id===S.selectedWorld);
+  if(m)go(m.step);
+}
 function render(){
 if(S.step===0&&localStorage.kkCompleted==='1'){S.step=12;save();}
 if(S.step===0)app.innerHTML=`<section class="card"><div class="bigemoji">🌍✨</div><div class="micro">Misi untuk dunia sebenar</div><h1>Bayangkan.<br>Tanya. Temui.</h1><p class="lead">Telefon beri kamu <b>misi</b>. Kamu bawa rasa ingin tahu itu ke dunia sebenar.</p><div class="callout">⚡ <b>Kuasa sebenar kamu:</b><br>belajar · mencuba · memperbaiki</div>${btn("Mula pengembaraan →",1)}</section>`;
@@ -196,8 +883,8 @@ if(S.step===85)app.innerHTML=`<section class="card offline"><div class="bigemoji
 if(S.step===86)app.innerHTML=shell(8.8,"Adakah perubahan membantu?",`<p class="lead">Bandingkan dengan percubaan pertama. Apa yang kamu perhatikan?</p><button class="choice" onclick="S.retest='Lebih baik';go(9)">🚀 Lebih baik</button><button class="choice" onclick="S.retest='Hampir sama';go(9)">🤔 Hampir sama</button><button class="choice" onclick="S.retest='Lebih teruk';go(9)">🔍 Lebih teruk</button><p class="note">Semua keputusan berguna. Eksperimen memberi kita maklumat.</p>`);
 if(S.step===9)app.innerHTML=shell(9,"Manusia juga pernah mencuba",`<div class="bigemoji">✈️🚁</div><p class="lead">Manusia tidak memperoleh kuasa ajaib untuk terbang. Melalui pemerhatian, ilmu, percubaan dan penambahbaikan, manusia membangunkan pelbagai teknologi penerbangan.</p><div class="summary">✈️ Kapal terbang · 🚁 Helikopter · 🪂 Payung terjun · 🚀 Roket</div><h2>Imaginasi → soalan → ilmu → ciptaan</h2><p>Imaginasi memberi kita soalan. Pemerhatian dan eksperimen membantu kita menguji idea. Ilmu membantu kita mengetahui apa yang benar-benar boleh dilakukan.</p>${btn("Akhiri misi →",10)}`);
 if(S.step===10)app.innerHTML=shell(10,"Ilmu untuk membantu",`<p class="lead">Teknologi penerbangan boleh digunakan untuk menyelamat, membawa bantuan, penyelidikan dan menghubungkan manusia.</p><h2>Kalau kamu seorang pencipta, siapa yang kamu mahu bantu?</h2><textarea id="help" rows="3" placeholder="Ceritakan idea kamu..."></textarea><button class="primary" onclick="localStorage.kkHelp=document.querySelector('#help').value;localStorage.kkCompleted='1';go(11)">Simpan dalam Pasport 🌟</button>`);
-if(S.step===11)app.innerHTML=`<section class="card"><div class="bigemoji">🌟</div><h1>Misi selesai, ${escapeHTML(S.name)}!</h1><p class="lead">Hari ini kamu bertanya, mencuba, memerhati, memilih sesuatu untuk diperbaiki dan memikirkan bagaimana ilmu boleh membantu orang.</p><div class="summary"><b>Pasport Pencipta #001</b><br>🪽 Misi: Bolehkah Manusia Terbang?<br>🧪 Percubaan pertama: ${escapeHTML(S.result||"direkod")}<br>🔧 Saya ubah: ${escapeHTML(S.improve||"idea saya")}<br>🔁 Selepas ubah: ${escapeHTML(S.retest||"diuji semula")}<br>❤️ Saya fikir bagaimana ilmu boleh memberi manfaat.</div><div class="completion-note"><b>Yang penting bukan “menang”.</b><br>Kamu mempunyai bukti bahawa kamu boleh mencuba, memerhati, mengubah idea dan mencuba semula.</div><h2>Kuasa sebenar kamu: belajar, mencuba dan memperbaiki.</h2><p class="lead">Masalah tidak semestinya mempunyai jawapan mudah. Tetapi setiap masalah memberi kita sesuatu untuk disiasat.</p><button class="primary" onclick="go(12)">Buka Dunia Khalifah →</button><button class="secondary" onclick="localStorage.clear();location.reload()">Ulang prototaip</button></section>`;
-if(S.step===12)app.innerHTML=`<section class="card"><div class="micro">DUNIA KHALIFAH</div><h1>Pengembaraan kamu baru bermula.</h1><p class="lead">Setiap misi bermula dengan sesuatu yang membuat kita tertanya-tanya. Kemudian kita keluar, cuba, belajar dan gunakan ilmu dengan baik.</p><div class="passport"><strong>Pasport ${escapeHTML(S.name||"Pencipta")}</strong><br><span class="note">Rekod apa yang kamu cuba, ubah dan pelajari · disimpan pada peranti ini</span><div class="stamp-row"><span class="stamp">↑</span><span class="stamp ${localStorage.kkOceanCompleted==='1'?'':'off'}">≈</span><span class="stamp ${localStorage.kkPowerCompleted==='1'?'':'off'}">⚙</span><span class="stamp ${localStorage.kkPlantCompleted==='1'?'':'off'}">🌱</span><span class="stamp ${localStorage.kkHomeCompleted==='1'?'':'off'}">♥</span></div><div class="summary">🪽 <b>Bolehkah Manusia Terbang?</b><br>🧪 ${escapeHTML(S.result||"Dicuba")} → 🔧 ${escapeHTML(S.improve||"Dibaiki")} → 🔁 ${escapeHTML(S.retest||"Diuji semula")}</div>${localStorage.kkOceanCompleted==='1'?'<div class="summary">🌊 <b>Bolehkah Manusia Meneroka di Bawah Air?</b><br>🧪 '+(escapeHTML(S.oceanResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.oceanImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.oceanRetest||"Diuji semula"))+'</div>':''}${localStorage.kkPowerCompleted==='1'?'<div class="summary">💪 <b>Bagaimana Kita Mengangkat Benda Berat?</b><br>🧪 '+(escapeHTML(S.powerResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.powerImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.powerRetest||"Diuji semula"))+'</div>':''}${localStorage.kkPlantCompleted==='1'?'<div class="summary">🌱 <b>Bagaimana Tumbuhan Mendapat Air Ketika Kita Tiada?</b><br>🧪 '+(escapeHTML(S.plantResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.plantImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.plantRetest||"Diuji semula"))+'</div>':''}${localStorage.kkHomeCompleted==='1'?'<div class="summary">❤️ <b>Masalah Rumah Saya</b><br>❓ '+(escapeHTML(S.homeProblem||"Masalah ditemui"))+'<br>💡 '+(escapeHTML(S.homeIdea||"Idea dicuba"))+' → 🔁 '+(escapeHTML(S.homeRetest||"Diperbaiki"))+'</div>':''}</div><div class="lab-badge">🧭 PETA PENGEMBARAAN</div><h2>Pilih dunia untuk disiasat</h2><p class="note">Setiap dunia membawa satu persoalan dari imaginasi ke eksperimen sebenar.</p><div class="world"><div class="mission"><div class="icon">🪽</div><div><h3>Misi 01 · Langit</h3><p>Bolehkah manusia terbang?</p></div><span class="status">SELESAI</span></div><div class="mission" onclick="go(20)" style="cursor:pointer"><div class="icon">🌊</div><div><h3>Misi 02 · Lautan</h3><p>Bolehkah manusia meneroka di bawah air?</p></div><span class="status">${localStorage.kkOceanCompleted==='1'?'SELESAI':'MULA →'}</span></div><div class="mission" onclick="go(40)" style="cursor:pointer"><div class="icon">💪</div><div><h3>Misi 03 · Kuasa</h3><p>Bagaimana kita mengangkat benda yang terasa berat?</p></div><span class="status">${localStorage.kkPowerCompleted==='1'?'SELESAI':'MULA →'}</span></div><div class="mission" onclick="go(60)" style="cursor:pointer"><div class="icon">🌱</div><div><h3>Misi 04 · Alam</h3><p>Bagaimana tumbuhan boleh mendapat air ketika kita tiada?</p></div><span class="status">${localStorage.kkPlantCompleted==='1'?'SELESAI':'MULA →'}</span></div><div class="mission" onclick="go(180)" style="cursor:pointer"><div class="icon">❤️</div><div><h3>Misi 05 · Rumah</h3><p>Cari satu masalah sebenar untuk disiasat.</p></div><span class="status">${localStorage.kkHomeCompleted==='1'?'SELESAI':'MULA →'}</span></div></div><div class="callout"><div class="micro" style="color:#f4cf72">JALAN PENCIPTA</div><b>👀 Lihat → ❓ Tanya → 🔍 Cari → 💡 Fikir → 🔨 Buat → 🧪 Cuba → 🔧 Baiki → ❤️ Bantu</b><br><small>Ilmu menjadi lebih bermakna apabila digunakan dengan tanggungjawab dan manfaat.</small></div><button class="secondary" onclick="S.step=3;save();render();scrollTo(0,0)">Ulang Misi Langit</button></section>`;
+if(S.step===11){saveMissionStepProgress('sky',10);app.innerHTML=`<section class="card mission-card is-complete" data-mission="sky" data-mission-complete="true" style="--missionAccent:#3e6b89"><div class="mission-card-top"><div class="mission-head" style="--accent:#3e6b89"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="sky"><div class="mission-orb-3d" data-kk-mascot="sky">↑</div></div><div><div class="micro">MISI LANGIT</div><b>10/10 · Selesai</b></div></div>${missionCardProgressHTML('sky',10)}</div><div class="bigemoji">🌟</div><h1>Misi selesai, ${escapeHTML(S.name)}!</h1><p class="lead">Hari ini kamu bertanya, mencuba, memerhati, memilih sesuatu untuk diperbaiki dan memikirkan bagaimana ilmu boleh membantu orang.</p><div class="summary"><b>Pasport Pencipta #001</b><br>🪽 Misi: Bolehkah Manusia Terbang?<br>🧪 Percubaan pertama: ${escapeHTML(S.result||"direkod")}<br>🔧 Saya ubah: ${escapeHTML(S.improve||"idea saya")}<br>🔁 Selepas ubah: ${escapeHTML(S.retest||"diuji semula")}<br>❤️ Saya fikir bagaimana ilmu boleh memberi manfaat.</div><div class="completion-note"><b>Yang penting bukan “menang”.</b><br>Kamu mempunyai bukti bahawa kamu boleh mencuba, memerhati, mengubah idea dan mencuba semula.</div><h2>Kuasa sebenar kamu: belajar, mencuba dan memperbaiki.</h2><p class="lead">Masalah tidak semestinya mempunyai jawapan mudah. Tetapi setiap masalah memberi kita sesuatu untuk disiasat.</p><button class="primary" onclick="go(12)">Buka Dunia Khalifah →</button><button class="secondary" onclick="showMissionCompleteModal(buildExplorerCompletionData(11))">✨ Ringkasan Misi Selesai</button><button class="secondary" onclick="localStorage.clear();location.reload()">Ulang prototaip</button>${missionQuickNoteHTML('sky')}</section>`;}
+if(S.step===12)app.innerHTML=`<section class="card"><div class="micro">DUNIA KHALIFAH</div><h1>Pengembaraan kamu baru bermula.</h1><p class="lead">Setiap misi bermula dengan sesuatu yang membuat kita tertanya-tanya. Kemudian kita keluar, cuba, belajar dan gunakan ilmu dengan baik.</p><div class="passport"><strong>Pasport ${escapeHTML(S.name||"Pencipta")}</strong><br><span class="note">Rekod apa yang kamu cuba, ubah dan pelajari · disimpan pada peranti ini</span><div class="stamp-row"><span class="stamp">↑</span><span class="stamp ${localStorage.kkOceanCompleted==='1'?'':'off'}">≈</span><span class="stamp ${localStorage.kkPowerCompleted==='1'?'':'off'}">⚙</span><span class="stamp ${localStorage.kkPlantCompleted==='1'?'':'off'}">🌱</span><span class="stamp ${localStorage.kkHomeCompleted==='1'?'':'off'}">♥</span></div><div class="summary">🪽 <b>Bolehkah Manusia Terbang?</b><br>🧪 ${escapeHTML(S.result||"Dicuba")} → 🔧 ${escapeHTML(S.improve||"Dibaiki")} → 🔁 ${escapeHTML(S.retest||"Diuji semula")}</div>${localStorage.kkOceanCompleted==='1'?'<div class="summary">🌊 <b>Bolehkah Manusia Meneroka di Bawah Air?</b><br>🧪 '+(escapeHTML(S.oceanResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.oceanImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.oceanRetest||"Diuji semula"))+'</div>':''}${localStorage.kkPowerCompleted==='1'?'<div class="summary">💪 <b>Bagaimana Kita Mengangkat Benda Berat?</b><br>🧪 '+(escapeHTML(S.powerResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.powerImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.powerRetest||"Diuji semula"))+'</div>':''}${localStorage.kkPlantCompleted==='1'?'<div class="summary">🌱 <b>Bagaimana Tumbuhan Mendapat Air Ketika Kita Tiada?</b><br>🧪 '+(escapeHTML(S.plantResult||"Dicuba"))+' → 🔧 '+(escapeHTML(S.plantImprove||"Dibaiki"))+' → 🔁 '+(escapeHTML(S.plantRetest||"Diuji semula"))+'</div>':''}${localStorage.kkHomeCompleted==='1'?'<div class="summary">❤️ <b>Masalah Rumah Saya</b><br>❓ '+(escapeHTML(S.homeProblem||"Masalah ditemui"))+'<br>💡 '+(escapeHTML(S.homeIdea||"Idea dicuba"))+' → 🔁 '+(escapeHTML(S.homeRetest||"Diperbaiki"))+'</div>':''}<button type="button" class="secondary" onclick="window.kkSharePassport&&window.kkSharePassport(document.getElementById('kk-app-share-status'))">📤 Kongsi Kemajuan Pasport</button><p id="kk-app-share-status" class="note" role="status" aria-live="polite"></p></div><div class="lab-badge">🧭 PETA PENGEMBARAAN</div><h2>Pilih dunia untuk disiasat</h2><p class="note">Setiap dunia membawa satu persoalan dari imaginasi ke eksperimen sebenar. Arahkan tetikus ke kad misi untuk melihat tempoh dan bahan.</p><section class="mission-map" aria-label="Peta Pengembaraan">${renderMissionMapInner()}</section><div class="callout"><div class="micro" style="color:#f7d47c">JALAN PENCIPTA</div><b>👀 Lihat → ❓ Tanya → 🔍 Cari → 💡 Fikir → 🔨 Buat → 🧪 Cuba → 🔧 Baiki → ❤️ Bantu</b><br><small>Ilmu menjadi lebih bermakna apabila digunakan dengan tanggungjawab dan manfaat.</small></div><button class="secondary" onclick="S.step=3;save();render();scrollTo(0,0)">Ulang Misi Langit</button></section>`;
 if(S.step===20)app.innerHTML=shell(1,"Bolehkah manusia hidup di bawah air?",`<div class="bigemoji">🌊🤿</div><p class="lead">Ikan boleh mengambil oksigen daripada air dengan insang. Kita pula bernafas dengan paru-paru.</p><h2>Kalau manusia mahu meneroka lebih lama di bawah air, apa masalah yang perlu kita selesaikan?</h2><button class="choice" onclick="go(21)">💨 Kita perlukan udara untuk bernafas</button><button class="choice" onclick="go(21)">👀 Kita perlu melihat dan bergerak dengan selamat</button><button class="choice" onclick="go(21)">💡 Saya mahu siasat kedua-duanya</button>`);
 if(S.step===21)app.innerHTML=shell(2,"Jangan lihat jawapan dahulu",`<p class="lead">Bayangkan kamu seorang pencipta. Bagaimana kamu boleh membawa <b>udara</b> bersama manusia di bawah air?</p><textarea id="oidea" rows="3" placeholder="Lukis di kertas atau tulis idea ringkas di sini..."></textarea><button class="primary" onclick="localStorage.kkOceanIdea=document.querySelector('#oidea').value;go(22)">Saya ada idea →</button>`);
 if(S.step===22)app.innerHTML=shell(3,"Eksperimen: udara yang tersembunyi",`<p class="lead">Kita tidak akan bernafas di bawah air. Kita cuma mahu <b>melihat bahawa udara boleh terperangkap</b>.</p><div class="summary">Kamu perlukan: 🥣 mangkuk air · 🥤 cawan plastik lutsinar · 🧻 sekeping tisu.<br><br>1. Gumpalkan tisu di dasar dalam cawan supaya tidak jatuh.<br>2. Terbalikkan cawan lurus ke bawah.<br>3. Tekan cawan ke dalam air tanpa mencondongkannya.<br>4. Angkat dan periksa tisu.</div><div class="callout">⚠️ <b>Keselamatan:</b> guna mangkuk kecil di atas meja. Jangan letak muka dalam air. Minta orang dewasa membantu jika perlu.</div><h2>📵 Telefon turun. Makmal bermula.</h2><button class="primary" onclick="go(23)">Saya pergi mencuba →</button>`);
@@ -210,8 +897,8 @@ if(S.step===28)app.innerHTML=shell(9,"Daripada udara terperangkap kepada teknolo
 if(S.step===29)app.innerHTML=shell(10,"Ilmu untuk manfaat",`<p class="lead">Teknologi bawah air membantu penyelidikan laut, operasi menyelamat, pemeriksaan struktur dan memahami hidupan marin.</p><textarea id="ohelp" rows="3" placeholder="Kalau kamu pencipta laut, masalah apa yang kamu mahu bantu selesaikan?"></textarea><button class="primary" onclick="localStorage.kkOceanHelp=document.querySelector('#ohelp').value;localStorage.kkOceanCompleted='1';go(30)">Simpan dalam Pasport 🌟</button>`);
 if(S.step===180)app.innerHTML=shell(1,"Hari ini kami tidak beri masalah",`<div class="bigemoji">🏠🔍</div><p class="lead">Empat misi pertama memberi kamu cabaran. Kali ini, <b>kamu sendiri mesti menemui sesuatu yang boleh diperbaiki.</b></p><div class="callout">👀 <b>Perhatikan, jangan terus membina.</b><br>Masalah yang baik datang daripada melihat apa yang menyusahkan, membazir, bersepah, sukar digunakan atau boleh dijaga dengan lebih baik.</div><button class="primary" onclick="go(181)">📵 Saya akan cari masalah →</button>`);
 if(S.step===181)app.innerHTML=`<section class="card offline"><div class="bigemoji">👀🏠</div><h1>Jelajah rumah selama 5 minit</h1><p class="lead">Lihat sahaja. Tanya orang di rumah jika ada perkara kecil yang menyusahkan mereka.</p><div class="summary">Contoh kategori, bukan jawapan:<br>🧹 sesuatu selalu bersepah<br>💧 sesuatu membazir air<br>📚 sesuatu sukar disusun<br>👐 sesuatu sukar dicapai atau digunakan<br>🌱 sesuatu yang perlu dijaga</div><div class="callout">⚠️ Jangan pilih masalah melibatkan api, elektrik, ubat, bahan kimia, pisau, tingkap/balkoni, jalan raya, mesin, atau mengangkat benda berat. Minta orang dewasa jika kamu tidak pasti.</div><button class="secondary" onclick="go(182)">Saya jumpa sesuatu</button></section>`;
-if(S.step===182)app.innerHTML=shell(3,"Namakan masalah, bukan penyelesaian",`<p class="lead">Ayat yang baik bermula dengan: <b>“Saya perasan…”</b> atau <b>“Susah untuk…”</b></p><textarea id="hproblem" rows="4" placeholder="Contoh: Saya perasan pensel selalu bersepah di meja...">${escapeHTML(S.homeProblem||"")}</textarea><button class="primary" onclick="S.homeProblem=document.querySelector('#hproblem').value.trim();if(!S.homeProblem){alert('Tulis masalah yang kamu jumpa dahulu.');return}go(183)">Itulah masalah saya →</button>`);
-if(S.step===183)app.innerHTML=shell(4,"Fikir sekurang-kurangnya 3 idea",`<p class="lead">Jangan pilih idea pertama terlalu cepat. Pencipta menghasilkan beberapa kemungkinan dahulu.</p><textarea id="hidea" rows="5" placeholder="1. Idea pertama...\n2. Idea kedua...\n3. Idea ketiga..."></textarea><button class="primary" onclick="S.homeIdea=document.querySelector('#hidea').value.trim();if(!S.homeIdea){alert('Catat sekurang-kurangnya 3 idea dahulu.');return}const ideas=S.homeIdea.split(/\n+/).filter(x=>x.trim()).length;if(ideas<3){alert('Cuba catat 3 idea berbeza dahulu.');return}go(184)">Pilih idea paling selamat untuk diuji →</button>`);
+if(S.step===182)app.innerHTML=shell(3,"Namakan masalah, bukan penyelesaian",`<p class="lead">Ayat yang baik bermula dengan: <b>“Saya perasan…”</b> atau <b>“Susah untuk…”</b></p><textarea id="hproblem" rows="4" placeholder="Contoh: Saya perasan pensel selalu bersepah di meja...">${escapeHTML(S.homeProblem||"")}</textarea><div id="h-err-1" class="kk-rw-error" hidden></div><button class="primary" onclick="S.homeProblem=document.querySelector('#hproblem').value.trim();if(!S.homeProblem){const e=document.querySelector('#h-err-1');e.textContent='Tulis masalah yang kamu jumpa dahulu.';e.hidden=false;return}go(183)">Itulah masalah saya →</button>`);
+if(S.step===183)app.innerHTML=shell(4,"Fikir sekurang-kurangnya 3 idea",`<p class="lead">Jangan pilih idea pertama terlalu cepat. Pencipta menghasilkan beberapa kemungkinan dahulu.</p><textarea id="hidea" rows="5" placeholder="1. Idea pertama...\n2. Idea kedua...\n3. Idea ketiga..."></textarea><div id="h-err-2" class="kk-rw-error" hidden></div><button class="primary" onclick="S.homeIdea=document.querySelector('#hidea').value.trim();const e=document.querySelector('#h-err-2');if(!S.homeIdea){e.textContent='Catat sekurang-kurangnya 3 idea dahulu.';e.hidden=false;return}const ideas=S.homeIdea.split(/\n+/).filter(x=>x.trim()).length;if(ideas<3){e.textContent='Cuba catat 3 idea berbeza dahulu.';e.hidden=false;return}go(184)">Pilih idea paling selamat untuk diuji →</button>`);
 if(S.step===184)app.innerHTML=shell(5,"Buat prototaip kecil",`<p class="lead">Gunakan bahan mudah seperti kertas, kadbod, pita kertas, bekas kosong atau blok binaan. Prototaip tidak perlu cantik.</p><div class="callout">🛡️ <b>Semakan keselamatan:</b> jika idea memerlukan elektrik, api, alat tajam, bahan kimia, ubat, memanjat, mesin, atau mengubah barang penting rumah — jangan uji sendiri. Pilih idea lain atau minta orang dewasa.</div><h2>📵 Telefon turun. Bina versi kecil.</h2><button class="primary" onclick="go(185)">Saya pergi membina →</button>`);
 if(S.step===185)app.innerHTML=`<section class="card offline"><div class="bigemoji">🔨💡</div><h1>Bina → cuba → perhatikan</h1><p class="lead">Jangan cuba membuktikan idea kamu betul. Cuba cari apa yang sebenarnya berlaku.</p><button class="secondary" onclick="go(186)">Saya sudah menguji</button></section>`;
 if(S.step===186)app.innerHTML=shell(7,"Apa hasilnya?",`<button class="choice" onclick="S.homeResult='Membantu masalah';go(187)">✨ Idea membantu</button><button class="choice" onclick="S.homeResult='Membantu sedikit';go(187)">🤏 Membantu sedikit</button><button class="choice" onclick="S.homeResult='Belum membantu';go(187)">🔍 Belum membantu</button><p class="note">“Belum membantu” ialah hasil eksperimen, bukan kegagalan diri.</p>`);
@@ -219,7 +906,7 @@ if(S.step===187)app.innerHTML=shell(8,"Tanya: kenapa?",`<p class="lead">Pilih <b
 if(S.step===188)app.innerHTML=`<section class="card offline"><div class="bigemoji">🔧🧪</div><div class="micro" style="color:#f4cf72">VERSI 2</div><h1>Ubah satu perkara sahaja</h1><p class="lead">Kemudian cuba dalam keadaan yang hampir sama supaya perbandingan lebih berguna.</p><button class="secondary" onclick="go(189)">Saya sudah uji semula</button></section>`;
 if(S.step===189)app.innerHTML=shell(10,"Adakah versi 2 berubah?",`<button class="choice" onclick="S.homeRetest='Versi 2 lebih membantu';go(190)">🚀 Lebih membantu</button><button class="choice" onclick="S.homeRetest='Versi 2 hampir sama';go(190)">🤔 Hampir sama</button><button class="choice" onclick="S.homeRetest='Versi 2 kurang membantu';go(190)">🔍 Kurang membantu</button><p class="note">Semua tiga jawapan memberi maklumat untuk versi seterusnya.</p>`);
 if(S.step===190)app.innerHTML=shell(11,"Sekarang tanya manusia",`<div class="bigemoji">❤️🗣️</div><p class="lead">Jika penyelesaian kamu bertujuan membantu seseorang di rumah, tunjukkan prototaip dengan izin dan tanya:</p><div class="summary">“Adakah ini membantu?”<br>“Apa yang masih menyusahkan?”<br>“Apa satu perkara yang patut saya ubah?”</div><p class="note">Pencipta tidak hanya bertanya “adakah ciptaan saya hebat?” Mereka mendengar orang yang menggunakannya.</p><button class="primary" onclick="localStorage.kkHomeCompleted='1';go(191)">Saya faham →</button>`);
-if(S.step===191)app.innerHTML=`<section class="card"><div class="bigemoji">❤️🌟</div><h1>Kamu sudah memindahkan kemahiran.</h1><p class="lead">Kali ini tiada arahan eksperimen khusus. <b>Kamu melihat dunia, menemui masalah, menghasilkan idea, menguji dan memperbaiki.</b></p><div class="passport"><strong>Pasport Pencipta #005</strong><div class="summary">❓ ${escapeHTML(S.homeProblem||"Masalah rumah ditemui")}<br>💡 Idea: ${escapeHTML(S.homeIdea||"Beberapa idea dihasilkan")}<br>🧪 Ujian 1: ${escapeHTML(S.homeResult||"Diuji")}<br>🔧 Perubahan: ${escapeHTML(S.homeImprove||"Dibaiki")}<br>🔁 Ujian 2: ${escapeHTML(S.homeRetest||"Diuji semula")}</div></div><div class="callout">🌍 <b>Sekarang dunia sebenar boleh menjadi makmal kamu.</b><br>Lihat → Tanya → Cari → Fikir → Buat → Cuba → Baiki → Bantu.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button></section>`;
+if(S.step===191){saveMissionStepProgress('home',10);app.innerHTML=`<section class="card mission-card is-complete" data-mission="home" data-mission-complete="true" style="--missionAccent:#c5281b"><div class="mission-card-top"><div class="mission-head" style="--accent:#c5281b"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="home"><div class="mission-orb-3d" data-kk-mascot="home">❤️</div></div><div><div class="micro">MISI RUMAH</div><b>10/10 · Selesai</b></div></div>${missionCardProgressHTML('home',10)}</div><div class="bigemoji">❤️🌟</div><h1>Kamu sudah memindahkan kemahiran.</h1><p class="lead">Kali ini tiada arahan eksperimen khusus. <b>Kamu melihat dunia, menemui masalah, menghasilkan idea, menguji dan memperbaiki.</b></p><div class="passport"><strong>Pasport Pencipta #005</strong><div class="summary">❓ ${escapeHTML(S.homeProblem||"Masalah rumah ditemui")}<br>💡 Idea: ${escapeHTML(S.homeIdea||"Beberapa idea dihasilkan")}<br>🧪 Ujian 1: ${escapeHTML(S.homeResult||"Diuji")}<br>🔧 Perubahan: ${escapeHTML(S.homeImprove||"Dibaiki")}<br>🔁 Ujian 2: ${escapeHTML(S.homeRetest||"Diuji semula")}</div></div><div class="callout">🌍 <b>Sekarang dunia sebenar boleh menjadi makmal kamu.</b><br>Lihat → Tanya → Cari → Fikir → Buat → Cuba → Baiki → Bantu.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button><button class="secondary" onclick="showMissionCompleteModal(buildExplorerCompletionData(191))">✨ Ringkasan Misi Selesai</button>${missionQuickNoteHTML('home')}</section>`;}
 if(S.step===60)app.innerHTML=shell(1,"Masalah sebenar, bukan kuasa ajaib",`<div class="bigemoji">🌱💧</div><p class="lead">Bayangkan keluarga kamu keluar seharian. Pokok kecil di rumah masih memerlukan air.</p><h2>Bolehkah kita membuat air bergerak perlahan-lahan ke arah tumbuhan tanpa menuang terus?</h2><button class="primary" onclick="go(61)">Saya mahu cipta penyelesaian →</button>`);
 if(S.step===61)app.innerHTML=shell(2,"Fikir sebelum melihat cara",`<p class="lead">Kamu ada dua cawan, air dan sehelai tisu dapur atau jalur kain kapas. Bagaimana kamu boleh membuat air bergerak dari satu cawan ke cawan yang lain?</p><textarea id="plidea" rows="3" placeholder="Lukis di kertas atau tulis idea kamu..."></textarea><button class="primary" onclick="localStorage.kkPlantIdea=document.querySelector('#plidea').value;go(62)">Simpan idea →</button>`);
 if(S.step===62)app.innerHTML=shell(3,"Bina jambatan air",`<p class="lead">Mari uji satu sistem kecil dahulu sebelum melibatkan tumbuhan sebenar.</p><div class="summary">Perlu: 🥛 2 cawan · 💧 air · 🧻 tisu dapur dilipat memanjang atau jalur kain kapas.<br><br>1. Isi satu cawan separuh dengan air.<br>2. Biarkan cawan kedua kosong.<br>3. Letak satu hujung tisu/kain dalam air dan hujung lain dalam cawan kosong.<br>4. Pastikan kedua-dua hujung menyentuh bahagian dalam cawan.</div><div class="callout">⚠️ <b>Keselamatan:</b> guna air biasa sahaja dan lap tumpahan segera supaya lantai/meja tidak licin.</div><h2>📵 Telefon turun. Bina sistem kamu.</h2><button class="primary" onclick="go(63)">Pergi mencuba →</button>`);
@@ -230,7 +917,7 @@ if(S.step===66)app.innerHTML=`<section class="card offline"><div class="bigemoji
 if(S.step===67)app.innerHTML=shell(8,"Apa hasil ujian kedua?",`<button class="choice" onclick="S.plantRetest='Air nampak bergerak lebih baik';go(68)">✨ Nampak bergerak lebih baik</button><button class="choice" onclick="S.plantRetest='Hampir sama';go(68)">🤔 Hampir sama</button><button class="choice" onclick="S.plantRetest='Masih belum bergerak';go(68)">🔍 Masih belum nampak</button><p class="note">Kita rekod apa yang berlaku, bukan apa yang kita harap berlaku.</p>`);
 if(S.step===68)app.innerHTML=shell(9,"Bagaimana air boleh bergerak?",`<div class="bigemoji">💧🌿</div><p class="lead">Air boleh bergerak melalui ruang-ruang kecil dalam bahan seperti tisu atau kain kerana interaksi antara air dan permukaan bahan. Fenomena ini sering diterangkan sebagai <b>tindakan kapilari</b>. Graviti dan susunan sistem juga boleh mempengaruhi apa yang kamu lihat.</p><div class="summary">🌱 Prinsip pergerakan air melalui bahan berliang boleh digunakan dalam sistem sumbu untuk membantu membekalkan air secara perlahan.<br>💧 Sistem penyiraman sebenar perlu disesuaikan dengan jenis tumbuhan, tanah, bekas, cuaca dan tempoh masa.</div><p class="note">Jangan anggap satu eksperimen cawan menjamin tumbuhan akan menerima jumlah air yang betul. Uji sistem sebelum bergantung kepadanya.</p><button class="primary" onclick="go(69)">Daripada eksperimen kepada manfaat →</button>`);
 if(S.step===69)app.innerHTML=shell(10,"Cipta untuk menjaga",`<p class="lead">Sekarang soalan kita bukan lagi “bolehkah saya mempunyai kuasa?” tetapi “bolehkah ilmu membantu saya menjaga sesuatu dengan lebih baik?”</p><textarea id="plhelp" rows="3" placeholder="Apa lagi masalah air, tumbuhan atau alam di rumah yang kamu mahu siasat?"></textarea><button class="primary" onclick="localStorage.kkPlantHelp=document.querySelector('#plhelp').value;localStorage.kkPlantCompleted='1';go(70)">Simpan dalam Pasport 🌟</button>`);
-if(S.step===70)app.innerHTML=`<section class="card"><div class="bigemoji">🌱🌟</div><h1>Misi Alam selesai!</h1><p class="lead">Kamu bermula dengan masalah harian, membina model, memerhati air, mengubah satu perkara dan menguji semula.</p><div class="passport"><strong>Pasport Pencipta #004</strong><div class="summary">🌱 Misi: Bagaimana tumbuhan mendapat air ketika kita tiada?<br>🧪 ${escapeHTML(S.plantResult||"Sistem diuji")}<br>🔧 ${escapeHTML(S.plantImprove||"Susunan diubah")}<br>🔁 ${escapeHTML(S.plantRetest||"Hasil dibandingkan")}</div></div><div class="callout">❤️ <b>Ilmu bukan hanya untuk melakukan perkara hebat.</b><br>Ilmu juga membantu kita menjaga.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button></section>`;
+if(S.step===70){saveMissionStepProgress('nature',10);app.innerHTML=`<section class="card mission-card is-complete" data-mission="nature" data-mission-complete="true" style="--missionAccent:#155a44"><div class="mission-card-top"><div class="mission-head" style="--accent:#155a44"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="nature"><div class="mission-orb-3d" data-kk-mascot="nature">🌱</div></div><div><div class="micro">MISI ALAM</div><b>10/10 · Selesai</b></div></div>${missionCardProgressHTML('nature',10)}</div><div class="bigemoji">🌱🌟</div><h1>Misi Alam selesai!</h1><p class="lead">Kamu bermula dengan masalah harian, membina model, memerhati air, mengubah satu perkara dan menguji semula.</p><div class="passport"><strong>Pasport Pencipta #004</strong><div class="summary">🌱 Misi: Bagaimana tumbuhan mendapat air ketika kita tiada?<br>🧪 ${escapeHTML(S.plantResult||"Sistem diuji")}<br>🔧 ${escapeHTML(S.plantImprove||"Susunan diubah")}<br>🔁 ${escapeHTML(S.plantRetest||"Hasil dibandingkan")}</div></div><div class="callout">❤️ <b>Ilmu bukan hanya untuk melakukan perkara hebat.</b><br>Ilmu juga membantu kita menjaga.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button><button class="secondary" onclick="showMissionCompleteModal(buildExplorerCompletionData(70))">✨ Ringkasan Misi Selesai</button>${missionQuickNoteHTML('nature')}</section>`;}
 if(S.step===40)app.innerHTML=shell(1,"Kalau kamu sangat kuat...",`<div class="bigemoji">💪🏗️</div><p class="lead">Bayangkan kamu mahu mengangkat sesuatu yang terasa berat. Adakah satu-satunya jawapan ialah mempunyai otot yang lebih kuat?</p><h2>Atau bolehkah kita mengubah <em>cara</em> kita menggunakan daya?</h2><button class="primary" onclick="go(41)">Saya mahu siasat 🔍</button>`);
 if(S.step===41)app.innerHTML=shell(2,"Fikir seperti pencipta",`<p class="lead">Kamu ada pembaris kukuh, pensel bulat dan objek ringan seperti pemadam. Bagaimana kamu boleh menggunakan pembaris untuk membantu mengangkat pemadam?</p><textarea id="pidea" rows="3" placeholder="Tulis idea atau lukis dahulu di kertas..."></textarea><button class="primary" onclick="localStorage.kkPowerIdea=document.querySelector('#pidea').value;go(42)">Simpan idea →</button>`);
 if(S.step===42)app.innerHTML=shell(3,"Bina mesin paling ringkas",`<p class="lead">Kita akan bina <b>tuas</b>. Pembaris ialah palang. Pensel menjadi titik sokongan, atau <b>fulkrum</b>.</p><div class="summary">Perlu: 📏 pembaris kukuh · ✏️ pensel bulat · 🧽 pemadam atau objek kecil ringan.<br><br>1. Letak pensel di bawah pembaris.<br>2. Letak pemadam berhampiran satu hujung.<br>3. Tekan hujung yang satu lagi perlahan-lahan.<br>4. Perhatikan pemadam terangkat.</div><div class="callout">⚠️ <b>Keselamatan:</b> guna objek kecil dan ringan sahaja. Jangan cuba perabot, orang, benda pecah, tajam atau berat. Jangan letakkan jari di bawah beban.</div><h2>📵 Telefon turun. Bina dan cuba.</h2><button class="primary" onclick="go(43)">Pergi ke makmal →</button>`);
@@ -241,9 +928,14 @@ if(S.step===46)app.innerHTML=`<section class="card offline"><div class="bigemoji
 if(S.step===47)app.innerHTML=shell(8,"Apa yang kamu rasa?",`<button class="choice" onclick="S.powerRetest='Terasa lebih mudah';go(48)">✨ Terasa lebih mudah</button><button class="choice" onclick="S.powerRetest='Hampir sama';go(48)">🤔 Hampir sama</button><button class="choice" onclick="S.powerRetest='Lebih sukar';go(48)">🔍 Lebih sukar</button><p class="note">Keputusan boleh berbeza mengikut kedudukan, geseran dan cara kamu menekan. Pencipta merekod apa yang benar-benar berlaku.</p>`);
 if(S.step===48)app.innerHTML=shell(9,"Kuasa tanpa kuasa ajaib",`<div class="bigemoji">🏗️⚙️</div><p class="lead">Tuas boleh memberi <b>kelebihan mekanikal</b>: susunan jarak dan titik sokongan boleh mengubah berapa banyak daya yang diperlukan, dengan pertukaran pada jarak pergerakan.</p><div class="summary">🔧 Crowbar menggunakan prinsip tuas.<br>✂️ Gunting menggabungkan tuas dengan mata pemotong.<br>🛒 Kereta sorong menggunakan roda dan gandar bersama prinsip tuas.<br>🏗️ Mesin sebenar seperti kren menggunakan sistem yang jauh lebih kompleks untuk mengendalikan beban.</div><p class="note">Eksperimen pembaris ialah model asas sahaja. Ia bukan cara selamat untuk mengangkat benda berat sebenar.</p><button class="primary" onclick="go(49)">Siapa boleh dibantu? →</button>`);
 if(S.step===49)app.innerHTML=shell(10,"Ilmu mengurangkan kesukaran",`<p class="lead">Kejuruteraan boleh membantu manusia mengangkat, memindahkan dan membina dengan lebih selamat dan cekap.</p><textarea id="phelp" rows="3" placeholder="Apa yang kamu mahu cipta supaya kerja seseorang menjadi lebih mudah atau selamat?"></textarea><button class="primary" onclick="localStorage.kkPowerHelp=document.querySelector('#phelp').value;localStorage.kkPowerCompleted='1';go(50)">Simpan dalam Pasport 🌟</button>`);
-if(S.step===50)app.innerHTML=`<section class="card"><div class="bigemoji">💪🌟</div><h1>Misi Kuasa selesai!</h1><p class="lead">Kamu tidak menjadi lebih kuat secara ajaib. Kamu belajar bahawa manusia boleh menggunakan ilmu dan mesin untuk mengubah cara daya digunakan.</p><div class="passport"><strong>Pasport Pencipta #003</strong><div class="summary">💪 Misi: Bagaimana kita mengangkat benda yang terasa berat?<br>🧪 ${escapeHTML(S.powerResult||"Tuas dicuba")}<br>🔧 ${escapeHTML(S.powerImprove||"Fulkrum diubah")}<br>🔁 ${escapeHTML(S.powerRetest||"Hasil dibandingkan")}</div></div><div class="callout">⚡ <b>Super strength?</b><br>Manusia membina alat yang membuat daya kita lebih berguna.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button></section>`;
-if(S.step===30)app.innerHTML=`<section class="card"><div class="bigemoji">🌊🌟</div><h1>Misi Lautan selesai!</h1><p class="lead">Kamu fikir dahulu, menguji udara yang terperangkap, mengubah satu perkara dan memerhati apa yang berlaku.</p><div class="passport"><strong>Pasport Pencipta #002</strong><div class="summary">🌊 Misi: Bolehkah manusia meneroka di bawah air?<br>🧪 ${escapeHTML(S.oceanResult||"Eksperimen dibuat")}<br>🔧 ${escapeHTML(S.oceanImprove||"Satu perubahan diuji")}<br>🔁 ${escapeHTML(S.oceanRetest||"Hasil diperhatikan")}</div></div><div class="callout">🧠 <b>Jangan iri kuasa khayalan.</b><br>Siasat masalah sebenar.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button></section>`;
+if(S.step===50){saveMissionStepProgress('power',10);app.innerHTML=`<section class="card mission-card is-complete" data-mission="power" data-mission-complete="true" style="--missionAccent:#9a6b24"><div class="mission-card-top"><div class="mission-head" style="--accent:#9a6b24"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="power"><div class="mission-orb-3d" data-kk-mascot="power">⚙</div></div><div><div class="micro">MISI KUASA</div><b>10/10 · Selesai</b></div></div>${missionCardProgressHTML('power',10)}</div><div class="bigemoji">💪🌟</div><h1>Misi Kuasa selesai!</h1><p class="lead">Kamu tidak menjadi lebih kuat secara ajaib. Kamu belajar bahawa manusia boleh menggunakan ilmu dan mesin untuk mengubah cara daya digunakan.</p><div class="passport"><strong>Pasport Pencipta #003</strong><div class="summary">💪 Misi: Bagaimana kita mengangkat benda yang terasa berat?<br>🧪 ${escapeHTML(S.powerResult||"Tuas dicuba")}<br>🔧 ${escapeHTML(S.powerImprove||"Fulkrum diubah")}<br>🔁 ${escapeHTML(S.powerRetest||"Hasil dibandingkan")}</div></div><div class="callout">⚡ <b>Super strength?</b><br>Manusia membina alat yang membuat daya kita lebih berguna.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button><button class="secondary" onclick="showMissionCompleteModal(buildExplorerCompletionData(50))">✨ Ringkasan Misi Selesai</button>${missionQuickNoteHTML('power')}</section>`;}
+if(S.step===30){saveMissionStepProgress('ocean',10);app.innerHTML=`<section class="card mission-card is-complete" data-mission="ocean" data-mission-complete="true" style="--missionAccent:#256d85"><div class="mission-card-top"><div class="mission-head" style="--accent:#256d85"><div class="mission-orb" role="button" tabindex="0" aria-label="Klik watak 3D" title="Klik watak 3D" data-kk-mascot-trigger="ocean"><div class="mission-orb-3d" data-kk-mascot="ocean">≈</div></div><div><div class="micro">MISI LAUTAN</div><b>10/10 · Selesai</b></div></div>${missionCardProgressHTML('ocean',10)}</div><div class="bigemoji">🌊🌟</div><h1>Misi Lautan selesai!</h1><p class="lead">Kamu fikir dahulu, menguji udara yang terperangkap, mengubah satu perkara dan memerhati apa yang berlaku.</p><div class="passport"><strong>Pasport Pencipta #002</strong><div class="summary">🌊 Misi: Bolehkah manusia meneroka di bawah air?<br>🧪 ${escapeHTML(S.oceanResult||"Eksperimen dibuat")}<br>🔧 ${escapeHTML(S.oceanImprove||"Satu perubahan diuji")}<br>🔁 ${escapeHTML(S.oceanRetest||"Hasil diperhatikan")}</div></div><div class="callout">🧠 <b>Jangan iri kuasa khayalan.</b><br>Siasat masalah sebenar.</div><button class="primary" onclick="go(12)">Kembali ke Dunia Khalifah →</button><button class="secondary" onclick="showMissionCompleteModal(buildExplorerCompletionData(30))">✨ Ringkasan Misi Selesai</button>${missionQuickNoteHTML('ocean')}</section>`;}
+const orb3d=document.querySelector('.mission-orb-3d[data-kk-mascot]');
+const isCompleteCard=Boolean(orb3d&&orb3d.closest('.mission-card.is-complete, .mission-card[data-mission-complete="true"]'));
+if(window.KK3D&&!document.body.classList.contains('kk-landing-mode')){if(orb3d)window.KK3D.mountMissionMascot(orb3d,orb3d.dataset.kkMascot||'sky',{paused:isCompleteCard});else window.KK3D.pauseMissionMascot();}
+bindMissionCardMascotEvents();
+syncMissionCardProgress();
 }
 render(); updateKhalifahPassport(); if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js");
-</script><script src="/khalifah-i18n.js?v=1"></script><script src="/kindness-missions.js?v=1" defer></script><script src="/tgpu-feedback.js?v=2" data-app="khalifah" data-version="khalifah-feedback-v1"></script>
+</script><script type="module" src="/kk-3d-characters.js?v=1"></script><script src="/realworld-missions.js?v=1"></script><script src="/realworld-platform.js?v=1"></script><script src="/khalifah-i18n.js?v=1"></script><script src="/kindness-missions.js?v=1" defer></script><script src="/tgpu-feedback.js?v=2" data-app="khalifah" data-version="khalifah-feedback-v1"></script>
 </body></html>
