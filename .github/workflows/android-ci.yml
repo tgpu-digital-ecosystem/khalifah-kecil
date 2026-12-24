@@ -112,6 +112,14 @@ jobs:
           sudo chmod a+rw /dev/kvm
           "$SDKMANAGER" --install "system-images;android-35;google_apis;x86_64"
           printf 'no\n' | "$AVDMANAGER" create avd --name khalifa_guardian_qa --package "system-images;android-35;google_apis;x86_64" --force
+          # Standard public Ubuntu runner is missing QEMU's PulseAudio runtime.
+          if ! ldconfig -p | grep -q 'libpulse.so.0'; then
+            sudo apt-get update -q
+            sudo apt-get install -y --no-install-recommends libpulse0
+          fi
+          QEMU="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
+          ldd "$QEMU" | tee /tmp/khalifa-qemu-deps.txt
+          if grep -q 'not found' /tmp/khalifa-qemu-deps.txt; then echo "::error::QEMU runtime dependencies still missing"; exit 1; fi
           "$ANDROID_HOME/emulator/emulator" -version
           "$ANDROID_HOME/emulator/emulator" -accel-check
           adb start-server
