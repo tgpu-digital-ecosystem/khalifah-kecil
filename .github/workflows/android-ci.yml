@@ -117,9 +117,10 @@ jobs:
             sudo apt-get update -q
             sudo apt-get install -y --no-install-recommends libpulse0
           fi
-          QEMU="$ANDROID_HOME/emulator/qemu/linux-x86_64/qemu-system-x86_64"
-          ldd "$QEMU" | tee /tmp/khalifa-qemu-deps.txt
-          if grep -q 'not found' /tmp/khalifa-qemu-deps.txt; then echo "::error::QEMU runtime dependencies still missing"; exit 1; fi
+          # Use the official emulator launcher; raw ldd on qemu does not inherit
+          # the launcher's bundled Qt/lib64 search paths and falsely flags SDK libraries.
+          ldconfig -p | grep 'libpulse.so.0' > /tmp/khalifa-pulse-check.txt
+          cat /tmp/khalifa-pulse-check.txt
           "$ANDROID_HOME/emulator/emulator" -version
           "$ANDROID_HOME/emulator/emulator" -accel-check
           adb start-server
