@@ -112,13 +112,19 @@ jobs:
           sudo chmod a+rw /dev/kvm
           "$SDKMANAGER" --install "system-images;android-35;google_apis;x86_64"
           printf 'no\n' | "$AVDMANAGER" create avd --name khalifa_guardian_qa --package "system-images;android-35;google_apis;x86_64" --force
-          "$ANDROID_HOME/emulator/emulator" -avd khalifa_guardian_qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/khalifa-emulator.log 2>&1 &
-          timeout 240 adb wait-for-device
-          for i in $(seq 1 90); do
-            if [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]; then break; fi
-            sleep 3
+          "$ANDROID_HOME/emulator/emulator" -version
+          "$ANDROID_HOME/emulator/emulator" -accel-check
+          adb start-server
+          "$ANDROID_HOME/emulator/emulator" -avd khalifa_guardian_qa -port 5554 -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -verbose > /tmp/khalifa-emulator.log 2>&1 &
+          EMULATOR_PID=$!
+          trap 'tail -120 /tmp/khalifa-emulator.log || true; adb devices -l || true; kill "$EMULATOR_PID" 2>/dev/null || true' EXIT
+          export ANDROID_SERIAL=emulator-5554
+          for i in $(seq 1 100); do
+            if ! kill -0 "$EMULATOR_PID" 2>/dev/null; then echo "::error::Emulator exited before Android boot"; exit 1; fi
+            if [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)" = 1 ]; then break; fi
+            sleep 5
           done
-          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1
+          test "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 || { echo "::error::Emulator boot did not complete"; exit 1; }
           adb shell input keyevent 82
           adb install app/build/outputs/apk/debug/app-debug.apk
           PKG=com.aistudio.khalifaworld.khtgpu
