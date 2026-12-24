@@ -102,13 +102,16 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          command -v sdkmanager
-          command -v avdmanager
-          command -v adb
-          test -c /dev/kvm
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -type f -path '*/bin/sdkmanager' | sort -V | tail -1)
+          if [ -z "$SDKMANAGER" ] || [ ! -x "$SDKMANAGER" ]; then echo "::error::Android SDK command-line tools unavailable"; exit 1; fi
+          AVDMANAGER="$(dirname "$SDKMANAGER")/avdmanager"
+          test -x "$AVDMANAGER" || { echo "::error::avdmanager unavailable"; exit 1; }
+          export PATH="$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$(dirname "$SDKMANAGER"):$PATH"
+          command -v adb || { echo "::error::adb unavailable"; exit 1; }
+          test -c /dev/kvm || { echo "::error::KVM unavailable on standard runner"; exit 1; }
           sudo chmod a+rw /dev/kvm
-          sdkmanager --install "system-images;android-35;google_apis;x86_64"
-          printf 'no\n' | avdmanager create avd --name khalifa_guardian_qa --package "system-images;android-35;google_apis;x86_64" --force
+          "$SDKMANAGER" --install "system-images;android-35;google_apis;x86_64"
+          printf 'no\n' | "$AVDMANAGER" create avd --name khalifa_guardian_qa --package "system-images;android-35;google_apis;x86_64" --force
           "$ANDROID_HOME/emulator/emulator" -avd khalifa_guardian_qa -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > /tmp/khalifa-emulator.log 2>&1 &
           timeout 240 adb wait-for-device
           for i in $(seq 1 90); do
