@@ -10,45 +10,80 @@ import java.io.File
 
 /**
  * Fully offline-first atomic JSON repository stored strictly in app-private filesDir.
- * Zero network requests, zero advertising IDs, zero cloud leakage, supports parent export & full delete.
+ * Zero network requests, zero advertising IDs, zero cloud leakage, supports full local deletion.
  */
 class LocalGameRepository(private val context: Context) {
 
     private val stateFile: File
         get() = File(context.filesDir, "khalifa_world_state_v3.json")
 
-    suspend fun loadState(): KhalifaAppState = withContext(Dispatchers.IO) {
-        if (!stateFile.exists()) return@withContext KhalifaAppState()
+    private val deletionMarkerFile: File
+        get() = File(context.filesDir, "khalifa_world_delete_pending_v1")
+
+    private fun atomicRemnants(file: File): List<File> =
+        listOf(file, File(file.path + ".bak"), File(file.path + ".new"))
+
+    private fun anyAtomicRemnants(file: File): Boolean = atomicRemnants(file).any { it.exists() }
+
+    private fun eraseAtomicFile(file: File) {
+        AtomicFile(file).delete()
+        atomicRemnants(file).forEach { if (it.exists()) it.delete() }
+        check(!anyAtomicRemnants(file)) { "Atomic file cleanup incomplete" }
+    }
+
+    private fun commitDeletionMarker() {
+        val atomic = AtomicFile(deletionMarkerFile)
+        val out = atomic.startWrite()
+        val expected = "guardian-erase-pending-v1".toByteArray(Charsets.UTF_8)
         try {
-            val atomic = AtomicFile(stateFile)
-            val json = atomic.readFully().toString(Charsets.UTF_8)
-            decodeState(JSONObject(json))
-        } catch (_: Exception) {
-            KhalifaAppState()
+            out.write(expected)
+            atomic.finishWrite(out)
+        } catch (error: Exception) {
+            atomic.failWrite(out)
+            throw error
+        }
+        // Android AtomicFile may log a failure internally; read back committed bytes.
+        check(deletionMarkerFile.exists() && atomic.readFully().contentEquals(expected)) {
+            "Deletion marker could not be verified"
         }
     }
 
+    private val deletionJournal = DeletionJournal(
+        markerExists = { anyAtomicRemnants(deletionMarkerFile) },
+        commitMarker = ::commitDeletionMarker,
+        eraseState = { eraseAtomicFile(stateFile) },
+        stateExists = { anyAtomicRemnants(stateFile) },
+        clearMarker = { eraseAtomicFile(deletionMarkerFile) }
+    )
+
+    suspend fun loadState(): KhalifaAppState = withContext(Dispatchers.IO) {
+        // Recover a previously guardian-authorized erase before reading any child record.
+        // A failed retry propagates, so the UI remains locked and no records are exposed.
+        if (deletionJournal.resumeIfPending()) return@withContext KhalifaAppState()
+        if (!anyAtomicRemnants(stateFile)) return@withContext KhalifaAppState()
+        val atomic = AtomicFile(stateFile)
+        val json = atomic.readFully().toString(Charsets.UTF_8)
+        // Failed/corrupt reads must not become a new record that overwrites the original.
+        decodeState(JSONObject(json))
+    }
+
     suspend fun saveState(state: KhalifaAppState) = withContext(Dispatchers.IO) {
+        check(!deletionJournal.isPending()) { "Deletion pending; new writes blocked" }
+        check(state.parentConsentGiven) { "Guardian consent required before persistence" }
         val atomic = AtomicFile(stateFile)
         val out = atomic.startWrite()
         try {
             val bytes = encodeState(state).toString(2).toByteArray(Charsets.UTF_8)
             out.write(bytes)
             atomic.finishWrite(out)
-        } catch (_: Exception) {
+        } catch (error: Exception) {
             atomic.failWrite(out)
+            throw error
         }
-    }
-
-    suspend fun exportJson(state: KhalifaAppState): String = withContext(Dispatchers.Default) {
-        encodeState(state).toString(2)
     }
 
     suspend fun deleteAllData(): KhalifaAppState = withContext(Dispatchers.IO) {
-        try {
-            if (stateFile.exists()) stateFile.delete()
-        } catch (_: Exception) {
-        }
+        deletionJournal.erase()
         KhalifaAppState()
     }
 
@@ -59,6 +94,7 @@ class LocalGameRepository(private val context: Context) {
         root.put("hasEnteredWorld", state.hasEnteredWorld)
         root.put("activeProfileId", state.activeProfileId)
         root.put("parentConsentGiven", state.parentConsentGiven)
+        root.put("guardianCredentialConsentVersion", 1)
 
         val audio = JSONObject()
         audio.put("sfxEnabled", state.audioSettings.sfxEnabled)
@@ -171,7 +207,7 @@ class LocalGameRepository(private val context: Context) {
         val lang = AppLanguage.fromCode(root.optString("language", "en"))
         val hasEntered = root.optBoolean("hasEnteredWorld", false)
         val activeId = root.optString("activeProfileId", "p-default")
-        val consent = root.optBoolean("parentConsentGiven", false)
+        val consent = root.optBoolean("parentConsentGiven", false) && root.optInt("guardianCredentialConsentVersion", 0) == 1
 
         val ao = root.optJSONObject("audioSettings")
         val audio = if (ao != null) {

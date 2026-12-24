@@ -3,6 +3,13 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+// Release signing is opt-in, using an existing authorized upload key in a private environment.
+val uploadKeyNames = listOf("KHALIFA_UPLOAD_KEYSTORE", "KHALIFA_UPLOAD_STORE_PASSWORD", "KHALIFA_UPLOAD_KEY_ALIAS", "KHALIFA_UPLOAD_KEY_PASSWORD")
+val uploadKeyValues = uploadKeyNames.associateWith { System.getenv(it) }
+val uploadKeyPresent = uploadKeyValues.values.any { !it.isNullOrBlank() }
+val uploadKeyComplete = uploadKeyValues.values.all { !it.isNullOrBlank() }
+require(!uploadKeyPresent || uploadKeyComplete) { "Incomplete Khalifa release signing configuration" }
+
 android {
     namespace = "com.example"
     compileSdk = 36
@@ -18,6 +25,14 @@ android {
     }
 
     signingConfigs {
+        if (uploadKeyComplete) {
+            create("uploadRelease") {
+                storeFile = file(requireNotNull(uploadKeyValues["KHALIFA_UPLOAD_KEYSTORE"]))
+                storePassword = uploadKeyValues["KHALIFA_UPLOAD_STORE_PASSWORD"]
+                keyAlias = uploadKeyValues["KHALIFA_UPLOAD_KEY_ALIAS"]
+                keyPassword = uploadKeyValues["KHALIFA_UPLOAD_KEY_PASSWORD"]
+            }
+        }
         create("debugConfig") {
             storeFile = file("${rootDir}/debug.keystore")
             storePassword = "android"
@@ -36,7 +51,8 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            signingConfig = signingConfigs.getByName("debugConfig")
+            // An unsigned build is suitable only for isolated release-candidate QA, not publication.
+            signingConfig = if (uploadKeyComplete) signingConfigs.getByName("uploadRelease") else null
         }
     }
 
@@ -58,6 +74,7 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.runtime.compose)
