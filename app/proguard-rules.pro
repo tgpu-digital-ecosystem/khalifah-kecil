@@ -1,0 +1,1 @@
+# Khalifa World ProGuard rules

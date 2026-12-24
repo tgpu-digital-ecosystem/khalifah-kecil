@@ -1,0 +1,6 @@
+{
+  "name": "Khalifa World",
+  "description": "Build a Better World — An offline-first international Islamic creative adventure and village-building game for children aged 6–10 in English, Bahasa Melayu, and Arabic (RTL).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

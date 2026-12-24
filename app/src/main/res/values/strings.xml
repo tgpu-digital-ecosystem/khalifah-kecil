@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">Khalifa World</string>
+    <string name="app_tagline">Build a Better World.</string>
+    <string name="app_subtagline">Play. Create. Explore. Grow with Faith.</string>
+    <string name="cd_app_logo">Khalifa World official logo</string>
+    <string name="cd_village_hero">Cozy sunlit Khalifa Village illustration</string>
+    <string name="cd_souq_banner">Colorful Souq of Honesty market illustration</string>
+    <string name="cd_knowledge_banner">City of Knowledge courtyard library illustration</string>
+</resources>
