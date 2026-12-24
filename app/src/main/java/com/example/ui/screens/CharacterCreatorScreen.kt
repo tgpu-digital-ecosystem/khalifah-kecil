@@ -273,7 +273,7 @@ fun CharacterCreatorScreen(
         }
 
         Button(
-            onClick = { onSave(config, name); onBack() },
+            onClick = { onSave(config, name) },
             shape = RoundedCornerShape(999.dp),
             colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
             modifier = Modifier.fillMaxWidth().height(54.dp).testTag("save_character_button")

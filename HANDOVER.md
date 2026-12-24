@@ -97,3 +97,50 @@
 - Note: `debug.keystore.base64` exists in the template root (standard debug preview key only). **Never commit a production release upload keystore or signing passwords to a public repository.**
 - Recommend keeping unreleased character source/design docs protected via a private GitHub branch/repo before public expansion; do not change repository visibility without founder approval.
 - Keep `khalifah.tgpu.my` legacy web hosting intact from its working historical commit until separately retired.
+
+
+---
+
+## Final Polish, Stabilization & Mandatory Arabic Typography Standard (Latest Build)
+
+### Critical Typography Fix — Genuine Google Fonts `Noto Kufi Arabic`
+- **Root Cause Found**: The previously bundled `app/src/main/res/font/noto_kufi_arabic.ttf` (20,948 bytes, 211 glyphs) contained **zero** Arabic codepoints (`U+0600–U+06FF = 0`) and only Regular 400 weight, causing Arabic text to silently fall back to the system font.
+- **Note on Attached ZIP**: No `Noto_Kufi_Arabic` ZIP attachment was present in this container workspace; the genuine variable TTF was downloaded directly from the official Google Fonts repository URL specified by the founder:
+  - Source: `https://raw.githubusercontent.com/google/fonts/main/ofl/notokufiarabic/NotoKufiArabic%5Bwght%5D.ttf`
+  - Bundled at: `app/src/main/res/font/noto_kufi_arabic_variable.ttf` (`434,204` bytes, SHA-256 `494f6b61469d7a02a2d63f0fc4930bb007388d8cfe551de5eb98354e100889f3`, `1,706` glyphs, `wght` axis `100.0..900.0`, `arabic_06xx=256`, `arabic_ext=144`, `latin=58`, `digits=10`, `GDEF/GPOS/GSUB=True`).
+- **API 24–25 Static Fallbacks** (since variable font `FontVariation` requires API 26+): Official `notofonts/noto-fonts` static TTFs (`regular` 400, `medium` 500, `semibold` 600, `bold` 700; 849 glyphs each; `GDEF/GPOS/GSUB=True`) bundled alongside in `app/src/main/res/font/`.
+- **Old Broken Subset Removed**: Deleted the 20 KB Latin-only `noto_kufi_arabic.ttf`.
+- **SIL OFL 1.1 License**: Official `OFL.txt` (`4,382` bytes) from `google/fonts/ofl/notokufiarabic/OFL.txt` bundled inside the APK at `app/src/main/assets/fonts/OFL.txt` and placed at repo root `OFL.txt`.
+- **Compose Typography Hierarchy (`Type.kt`)**:
+  - Uses `NotoKufiArabicFamily` exclusively across every typography slot when Arabic is active (menus, navigation, headings, buttons, forms, dialogs, mini-games, notifications), binding weights **100–900** via `FontVariation.Settings(FontVariation.weight(...))` on API 26+.
+  - Hierarchy: Body text `Regular 400`, Buttons & labels `Medium 500`, Section headings `SemiBold 600`, Main headings `Bold 700`.
+  - Zero letter-spacing on Arabic (`0.sp`) to preserve connected shaping; generous Arabic `lineHeight` (`1.45×–1.65×`), `includeFontPadding = true`, and `lineHeight = 68.sp` on the `44.sp` Arabic Treasure Hunt word card to prevent diacritic clipping.
+  - Preserves `FredokaDisplayFamily` for English & Bahasa Melayu display titles.
+  - **100% offline**: Zero `ui-text-google-fonts`, zero `INTERNET` permission, zero external font requests.
+
+### Final Polish & Stabilization Changes
+- **Character Quality (`CharacterRig.kt`)**: Vertical foot lift during `WALK`, gold hijab side pin with specular gleam, robe/tunic hem embroidery, fringed scarf sway, shoe highlights, enhanced 4 facial expressions (dynamic blush, brow lift, iris size, smile highlights), and real heart/4-point sparkle `Path` particles.
+- **Playable Village Quality & Space (`VillageScreen.kt`)**: Dominant `448.dp` village canvas, tighter chrome spacing, translucent `48.dp` emote buttons tucked inside bottom-end corner, NPC walk-to + wave interaction, placement-gated celebration, Walk-mode selected tile highlight, narrow/RTL top-bar overflow fix, harmonized palette/details with mini-game banners (geometric courtyard inlay, rounded cobbles, wildflowers, birds, footbridge, lotus, striped bakery awning, olive fruits, hanging lantern arch, tabby kitten).
+- **Accessibility, Navigation & Safety**:
+  - Fixed double-navigation on save in `CharacterCreatorScreen.kt`.
+  - Enforced `48.dp` touch targets on `LanguageSwitcherRow` (`SharedComponents.kt`), `ModePill` (`VillageScreen.kt`), and `InventorLabScreen.kt` brush swatches.
+  - Wrapped `Intent.createChooser` `ACTION_SEND` launches in `runCatching` (`PassportScreen.kt`, `ParentWorkspaceScreen.kt`).
+- **CI Workflow (`.github/workflows/android-ci.yml`)**: Added `debug.keystore` bootstrap step (decodes `debug.keystore.base64` if present, otherwise generates an ephemeral CI debug keystore) before `./gradlew :app:assembleDebug --no-daemon`.
+  - **CI Run `#51636123322` Disclosure**: Live GitHub Actions logs for run `#51636123322` are **not accessible** from this container (and no public indexed log exists), so we do not claim a confirmed remote log cause. Missing `debug.keystore` is a verified local CI gap fixed proactively.
+
+### Latest Verified Build & Checksum
+- **Package ID (unchanged)**: `com.aistudio.khalifaworld.khtgpu` (`namespace = "com.example"`, `3.0.0-p0`, `versionCode = 1`)
+- **APK File**: `app/build/outputs/apk/debug/app-debug.apk`
+- **APK Size**: `22,854,809` bytes
+- **APK SHA-256**: `2a44aea0453d4899a19e4c46bd3294c0928cc1fc1432ea2a5c94fe440ced08a2`
+- **Git Commit SHA**: Not available in container (`.git` absent); push and tag from synced GitHub workspace.
+- **Unit Test Suite**: `./gradlew :app:testDebugUnitTest --no-daemon` succeeded with `NO-SOURCE` (0 unit tests exist yet).
+- **Additional Expenditure**: **RM0.**
+
+### Remaining Blockers (Development Paused for Independent Verification)
+1. **Runtime Rendering & Gameplay QA (Dot / ChatGPT / Device)**: No emulator, AVD, or `adb` exists in this container. Visually verify rendered `Noto Kufi Arabic` weights (400/500/600/700), connected Arabic shaping, harakat clearance, and portrait/landscape phone + tablet RTL layouts on a real device/AVD.
+2. **GitHub Push & CI Run `#51636123322`**: Push changes from the synced Git repository and verify live Android CI passes.
+3. **Formal Scholar Review**: `Journey of Faith` missions remain `SCHOLAR_REVIEW_REQUIRED`.
+4. **Play Console Reconciliation**: Reconcile `applicationId` and production release upload keystore on `moesaffin@gmail.com` before any Google Play upload.
+5. **Web Asset Note**: This workspace is the native Android project only; legacy web assets (`khalifah.tgpu.my`) remain preserved separately in the original GitHub commit baseline.
+

@@ -220,6 +220,8 @@ fun ArabicTreasureHuntScreen(
                         text = activeWord.arabic,
                         fontFamily = NotoKufiArabicFamily,
                         fontSize = 44.sp,
+                        lineHeight = 68.sp,
+                        letterSpacing = 0.sp,
                         fontWeight = FontWeight.Bold,
                         color = EmeraldDeep,
                         textAlign = TextAlign.Center

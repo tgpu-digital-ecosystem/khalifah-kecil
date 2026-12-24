@@ -434,7 +434,9 @@ fun PassportScreen(
                                 putExtra(Intent.EXTRA_SUBJECT, UiStrings.passportTitle(language))
                                 putExtra(Intent.EXTRA_TEXT, summaryText)
                             }
-                            context.startActivity(Intent.createChooser(sendIntent, UiStrings.passportTitle(language)))
+                            runCatching {
+                                context.startActivity(Intent.createChooser(sendIntent, UiStrings.passportTitle(language)))
+                            }
                         } else {
                             gateError = true
                             gateInput = ""

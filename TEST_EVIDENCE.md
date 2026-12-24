@@ -44,3 +44,30 @@
 - **Manifest Permission Audit**: `PERMISSION_AUDIT_PASS` (0 dangerous/network/advertising permissions).
 - **Village Visual & Link Polish**: Viewport elevated to `408.dp` with rolling pastel hills + direct building-to-minigame jump shortcuts (`BAKERY_STALL` → *Honest Shopkeeper*, `GARDEN_BED`/`FLOWER_PATCH` → *Garden Guardian*, `LIBRARY_NOOK`/`LANTERN_ARCH` → *Arabic Treasure Hunt*).
 - **Runtime / Virtual-Device Testing**: Still **NOT executed** in this container (no emulator, AVD, or `adb` available). No screenshots, screen recordings, or FPS measurements are claimed.
+
+
+---
+
+## Final Polish, Stabilization & Genuine `Noto Kufi Arabic` Verification Record
+- **Compile Result**: `compile_applet` **PASSED** (clean build after adding `@file:OptIn(ExperimentalTextApi::class)` for Compose `FontVariation`).
+- **Unit Test Task**: `./gradlew :app:testDebugUnitTest --no-daemon` → `BUILD SUCCESSFUL` (**`NO-SOURCE`**: 0 unit test files exist yet; no test passes are fabricated).
+- **APK Path**: `app/build/outputs/apk/debug/app-debug.apk`
+- **APK Size**: `22,854,809` bytes
+- **APK SHA-256**: `2a44aea0453d4899a19e4c46bd3294c0928cc1fc1432ea2a5c94fe440ced08a2`
+- **Manifest Safety Audit**: `Forbidden permissions found: []`, `allowBackup=false`, `supportsRtl=true`.
+- **Packaged Font & License Audit (Verified Directly Inside APK ZIP)**:
+  - `res/font/noto_kufi_arabic_variable.ttf`: `434,204` bytes, SHA-256 `494f6b61469d7a02...` (full `494f6b61469d7a02a2d63f0fc4930bb007388d8cfe551de5eb98354e100889f3`), `1,706` glyphs, `wght` `100.0..900.0`, `arabic_06xx=256`, `arabic_ext=144`, `latin=58`, `digits=10`, `GDEF/GPOS/GSUB=True`.
+  - `res/font/noto_kufi_arabic_regular.ttf` (400): `198,872` bytes (`sha256=3866bf19fb27fcea...`).
+  - `res/font/noto_kufi_arabic_medium.ttf` (500): `201,592` bytes (`sha256=f76b19aae6f62abd...`).
+  - `res/font/noto_kufi_arabic_semibold.ttf` (600): `204,296` bytes (`sha256=aa30cd2663f1eb1c...`).
+  - `res/font/noto_kufi_arabic_bold.ttf` (700): `203,640` bytes (`sha256=adf2db4764c81494...`).
+  - `res/font/fredoka.ttf`: `35,724` bytes (EN/BM display titles only).
+  - `assets/fonts/OFL.txt`: SIL Open Font License 1.1 (`4,382` bytes).
+- **CI Run `#51636123322`**: Logs inaccessible from container; `.github/workflows/android-ci.yml` proactively patched to decode `debug.keystore.base64` (or generate CI debug keystore) before `assembleDebug`.
+- **Runtime / Visual Rendering Disclosure**: Because no Android Emulator or physical device is available in this container, **visual font rendering on screen has NOT been screenshot-verified inside this environment**. Dot/ChatGPT must complete the checklist below on AVD / device:
+  - [ ] Switch to Arabic (`ar`) and visually confirm **Noto Kufi Arabic** glyphs (NOT system fallback) across welcome, navigation bar/rail, village dialogue/badges, forms, mini-games, Arabic Treasure Hunt (`44.sp` / `68.sp` line height with unclipped harakat), Passport, dialogs, and Parent Workspace.
+  - [ ] Confirm visible weight hierarchy in Arabic: Body `400`, Buttons/labels `500`, Section headings `600`, Main headings `700`.
+  - [ ] Confirm EN/BM retain `Fredoka` display headings and crisp Latin body text with RTL disabled.
+  - [ ] Verify mobile portrait/landscape and tablet portrait/landscape layouts for zero clipping or overlap.
+  - [ ] Confirm airplane-mode offline rendering with zero network errors.
+

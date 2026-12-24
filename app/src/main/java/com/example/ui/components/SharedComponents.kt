@@ -26,6 +26,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -111,6 +112,7 @@ fun LanguageSwitcherRow(
             val selected = lang == current
             Box(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
                     .height(40.dp)
                     .clip(RoundedCornerShape(999.dp))
                     .background(if (selected) EmeraldDeep else Color.Transparent)

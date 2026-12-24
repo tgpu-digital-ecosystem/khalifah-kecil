@@ -148,28 +148,41 @@ fun InventorLabScreen(
                         Text(
                             text = LocalizedText("Prototype Sketchpad", "Papan Lakar Prototaip", "لوحة رسم النموذج").get(language),
                             style = MaterialTheme.typography.titleSmall,
-                            color = InkDark
+                            color = InkDark,
+                            modifier = Modifier.weight(1f)
                         )
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            brushColors.forEach { color ->
-                                val active = color == selectedColor
+                        IconButton(
+                            onClick = {
+                                strokes.clear()
+                                activePoints = emptyList()
+                            },
+                            modifier = Modifier.testTag("inventor_clear_sketch_btn")
+                        ) {
+                            Icon(Icons.Rounded.DeleteOutline, contentDescription = LocalizedText("Clear sketch", "Padam lakaran", "مسح الرسم").get(language), tint = InkMuted)
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        brushColors.forEachIndexed { idx, color ->
+                            val active = color == selectedColor
+                            Box(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clip(CircleShape)
+                                    .clickable { selectedColor = color }
+                                    .testTag("inventor_color_$idx"),
+                                contentAlignment = Alignment.Center
+                            ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(32.dp)
+                                        .size(30.dp)
                                         .clip(CircleShape)
                                         .background(color)
                                         .border(if (active) 3.dp else 1.dp, if (active) GoldWarm else CreamBorder, CircleShape)
-                                        .clickable { selectedColor = color }
                                 )
-                            }
-                            IconButton(
-                                onClick = {
-                                    strokes.clear()
-                                    activePoints = emptyList()
-                                },
-                                modifier = Modifier.testTag("inventor_clear_sketch_btn")
-                            ) {
-                                Icon(Icons.Rounded.DeleteOutline, contentDescription = LocalizedText("Clear sketch", "Padam lakaran", "مسح الرسم").get(language), tint = InkMuted)
                             }
                         }
                     }

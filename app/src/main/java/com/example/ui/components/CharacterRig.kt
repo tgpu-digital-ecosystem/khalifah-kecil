@@ -181,15 +181,17 @@ fun DrawScope.drawStylizedCharacter(
             )
         }
 
-        // Legs & articulated shoes (subtle back-leg darkening for 3D depth)
+        // Legs & articulated shoes (subtle back-leg darkening + natural foot lift on swing)
         val legW = h * 0.095f
         val legLen = h * 0.26f
         val backLegX = centerX - torsoW * 0.23f
         val frontLegX = centerX + torsoW * 0.20f
+        val backLift = if (animState == CharacterAnimState.WALK) (-walkStride).coerceAtLeast(0f) * h * 0.024f else 0f
+        val frontLift = if (animState == CharacterAnimState.WALK) walkStride.coerceAtLeast(0f) * h * 0.024f else 0f
 
         drawArticulatedLeg(
-            pivot = Offset(backLegX, hipY),
-            length = legLen,
+            pivot = Offset(backLegX, hipY - backLift * 0.35f),
+            length = legLen - backLift,
             width = legW,
             angleDeg = -legSwing,
             pantsColor = trouserShadow,
@@ -198,8 +200,8 @@ fun DrawScope.drawStylizedCharacter(
             hideUpper = isModestRobe
         )
         drawArticulatedLeg(
-            pivot = Offset(frontLegX, hipY),
-            length = legLen,
+            pivot = Offset(frontLegX, hipY - frontLift * 0.35f),
+            length = legLen - frontLift,
             width = legW,
             angleDeg = legSwing,
             pantsColor = trouserColor,
@@ -278,6 +280,14 @@ fun DrawScope.drawStylizedCharacter(
                         strokeWidth = h * 0.018f,
                         cap = StrokeCap.Round
                     )
+                    // Delicate robe embroidery dots along hem
+                    for (dot in -2..2) {
+                        drawCircle(
+                            Color(0xFFFFF2C8),
+                            h * 0.008f,
+                            Offset(centerX + dot * torsoW * 0.21f, feetY - h * 0.128f + bodyLift)
+                        )
+                    }
                 }
                 else -> {
                     val tunicHeight = if (isKurta) h * 0.34f else h * 0.285f
@@ -289,6 +299,14 @@ fun DrawScope.drawStylizedCharacter(
                         close()
                     }
                     drawPath(tunicPath, brush = torsoBrush)
+                    // Subtle tailored hem trim
+                    drawLine(
+                        color = outfitHighlight.copy(alpha = 0.65f),
+                        start = Offset(centerX - torsoW * 0.48f, shoulderY + tunicHeight - h * 0.014f),
+                        end = Offset(centerX + torsoW * 0.48f, shoulderY + tunicHeight - h * 0.014f),
+                        strokeWidth = h * 0.010f,
+                        cap = StrokeCap.Round
+                    )
 
                     // Waist belt / sash detail
                     drawRoundRect(
@@ -375,8 +393,9 @@ fun DrawScope.drawStylizedCharacter(
                 style = Stroke(width = h * 0.018f, cap = StrokeCap.Round)
             )
 
-            // Scarf accessory
+            // Scarf accessory with gentle fringed ends
             if (config.accessoryIndex == 1) {
+                val scarfSway = if (animState == CharacterAnimState.WALK) walkStride * h * 0.015f else sin(t * 2.1f) * h * 0.008f
                 drawRoundRect(
                     brush = Brush.horizontalGradient(listOf(Color(0xFFD79B2A), Color(0xFFF3C65F), Color(0xFFD79B2A))),
                     topLeft = Offset(centerX - torsoW * 0.44f, shoulderY - h * 0.025f),
@@ -385,10 +404,20 @@ fun DrawScope.drawStylizedCharacter(
                 )
                 drawRoundRect(
                     color = Color(0xFFE5B342),
-                    topLeft = Offset(centerX + torsoW * 0.10f, shoulderY + h * 0.01f),
+                    topLeft = Offset(centerX + torsoW * 0.10f + scarfSway * 0.3f, shoulderY + h * 0.01f),
                     size = Size(h * 0.055f, h * 0.13f),
                     cornerRadius = CornerRadius(h * 0.02f)
                 )
+                for (f in 0..2) {
+                    val fx = centerX + torsoW * 0.10f + scarfSway * 0.3f + h * (0.012f + f * 0.016f)
+                    drawLine(
+                        color = Color(0xFFFDF2CA),
+                        start = Offset(fx, shoulderY + h * 0.136f),
+                        end = Offset(fx + scarfSway * 0.5f, shoulderY + h * 0.158f),
+                        strokeWidth = h * 0.007f,
+                        cap = StrokeCap.Round
+                    )
+                }
             }
 
             // Role badge dot (optional subtle indicator for scripted NPCs)
@@ -473,6 +502,9 @@ fun DrawScope.drawStylizedCharacter(
                         size = Size(headR * 1.70f, headR * 1.10f),
                         style = Stroke(width = headR * 0.08f, cap = StrokeCap.Round)
                     )
+                    // Delicate gold hijab pin on side drape
+                    drawCircle(Color(0xFFF3C65F), headR * 0.085f, Offset(centerX - headR * 0.82f, headCenterY + headR * 0.56f))
+                    drawCircle(Color(0xFFFFF8E2), headR * 0.035f, Offset(centerX - headR * 0.84f, headCenterY + headR * 0.53f))
                 } else {
                     // Natural styled hair crown with fringe
                     val hairPath = Path().apply {
@@ -557,14 +589,15 @@ fun DrawScope.drawStylizedCharacter(
                     drawCircle(Color(0xFFD85B45), headR * 0.09f, Offset(fx, fy))
                 }
 
-                // Soft cheek warmth
+                // Soft cheek warmth (extra rosy during joyful laugh / celebrate)
+                val blushAlpha = if (config.expressionIndex == 2 || animState == CharacterAnimState.CELEBRATE) 0.44f else 0.22f
                 drawOval(
-                    color = Color(0x2CD85B45),
+                    color = Color(0xFFD85B45).copy(alpha = blushAlpha),
                     topLeft = Offset(centerX - headR * 0.56f, headCenterY + headR * 0.18f),
                     size = Size(headR * 0.34f, headR * 0.20f)
                 )
                 drawOval(
-                    color = Color(0x2CD85B45),
+                    color = Color(0xFFD85B45).copy(alpha = blushAlpha),
                     topLeft = Offset(centerX + headR * 0.36f, headCenterY + headR * 0.18f),
                     size = Size(headR * 0.30f, headR * 0.20f)
                 )
@@ -574,6 +607,12 @@ fun DrawScope.drawStylizedCharacter(
                 val eyeY = headCenterY + headR * 0.02f
                 val eyeSpacing = headR * 0.34f
                 val browColor = darken(hair, 0.08f)
+                val browLift = when (config.expressionIndex) {
+                    1 -> -headR * 0.08f // curious raised brows
+                    2 -> -headR * 0.04f // joyful laugh
+                    3 -> headR * 0.02f  // calm gentle
+                    else -> 0f
+                }
 
                 // Soft curved eyebrows
                 drawArc(
@@ -581,7 +620,7 @@ fun DrawScope.drawStylizedCharacter(
                     startAngle = 200f,
                     sweepAngle = 140f,
                     useCenter = false,
-                    topLeft = Offset(centerX + eyeShiftX - eyeSpacing - headR * 0.16f, eyeY - headR * 0.32f),
+                    topLeft = Offset(centerX + eyeShiftX - eyeSpacing - headR * 0.16f, eyeY - headR * 0.32f + browLift),
                     size = Size(headR * 0.32f, headR * 0.16f),
                     style = Stroke(width = headR * 0.06f, cap = StrokeCap.Round)
                 )
@@ -590,7 +629,7 @@ fun DrawScope.drawStylizedCharacter(
                     startAngle = 200f,
                     sweepAngle = 140f,
                     useCenter = false,
-                    topLeft = Offset(centerX + eyeShiftX + eyeSpacing - headR * 0.14f, eyeY - headR * 0.32f),
+                    topLeft = Offset(centerX + eyeShiftX + eyeSpacing - headR * 0.14f, eyeY - headR * 0.32f + browLift),
                     size = Size(headR * 0.28f, headR * 0.16f),
                     style = Stroke(width = headR * 0.06f, cap = StrokeCap.Round)
                 )
@@ -610,8 +649,9 @@ fun DrawScope.drawStylizedCharacter(
                         style = Stroke(headR * 0.065f, cap = StrokeCap.Round)
                     )
                 } else {
-                    drawLayeredEye(Offset(centerX + eyeShiftX - eyeSpacing, eyeY), headR * 0.155f)
-                    drawLayeredEye(Offset(centerX + eyeShiftX + eyeSpacing, eyeY), headR * 0.142f)
+                    val eyeScale = if (config.expressionIndex == 1) 1.12f else 1.0f
+                    drawLayeredEye(Offset(centerX + eyeShiftX - eyeSpacing, eyeY), headR * 0.155f * eyeScale)
+                    drawLayeredEye(Offset(centerX + eyeShiftX + eyeSpacing, eyeY), headR * 0.142f * eyeScale)
                 }
 
                 // Subtle human nose hint
@@ -625,7 +665,7 @@ fun DrawScope.drawStylizedCharacter(
                     style = Stroke(width = headR * 0.042f, cap = StrokeCap.Round)
                 )
 
-                // Friendly mouth
+                // Friendly mouth with expressive storybook detail
                 val mouthColor = Color(0xFF6B352D)
                 val smilePath = Path().apply {
                     when (config.expressionIndex) {
@@ -640,8 +680,18 @@ fun DrawScope.drawStylizedCharacter(
                         }
                     }
                 }
-                if (config.expressionIndex == 0 || animState == CharacterAnimState.CELEBRATE) {
+                if (config.expressionIndex == 0 || config.expressionIndex == 2 || animState == CharacterAnimState.CELEBRATE) {
                     drawPath(smilePath, color = Color(0xFFC96B5E))
+                    // Subtle joyful smile highlight arc
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.86f),
+                        start = Offset(centerX + eyeShiftX - headR * 0.14f, headCenterY + headR * 0.42f),
+                        end = Offset(centerX + eyeShiftX + headR * 0.14f, headCenterY + headR * 0.42f),
+                        strokeWidth = headR * 0.036f,
+                        cap = StrokeCap.Round
+                    )
+                } else if (config.expressionIndex == 1) {
+                    drawPath(smilePath, color = Color(0xFF9F4B42))
                 }
                 drawPath(smilePath, color = mouthColor, style = Stroke(headR * 0.055f, cap = StrokeCap.Round, join = StrokeJoin.Round))
 
@@ -678,20 +728,76 @@ fun DrawScope.drawStylizedCharacter(
             )
         }
 
-        // Emote FX particles for CARE & CELEBRATE (lightweight geometric circles/stars)
+        // Emote FX particles: cute heart path for CARE & crisp 4-point sparkles for CELEBRATE
         if (animState == CharacterAnimState.CARE) {
-            val lift = (t * 0.9f) % 1f
+            val lift = (t * 0.85f) % 1f
             val heartAlpha = (1f - lift).coerceIn(0f, 1f)
-            drawCircle(Color(0xFFD85B45).copy(alpha = heartAlpha), h * 0.028f, Offset(centerX + h * 0.16f, headCenterY - headR * 0.8f - lift * h * 0.18f))
-            drawCircle(Color(0xFFF3C65F).copy(alpha = heartAlpha), h * 0.020f, Offset(centerX + h * 0.26f, headCenterY - headR * 0.4f - lift * h * 0.22f))
+            drawMiniHeart(
+                center = Offset(centerX + h * 0.20f, headCenterY - headR * 0.72f - lift * h * 0.18f),
+                sizePx = h * 0.072f,
+                color = Color(0xFFD85B45).copy(alpha = heartAlpha)
+            )
+            drawSparkleStar(
+                center = Offset(centerX + h * 0.30f, headCenterY - headR * 0.36f - lift * h * 0.20f),
+                radius = h * 0.032f,
+                color = Color(0xFFF3C65F).copy(alpha = heartAlpha)
+            )
         } else if (animState == CharacterAnimState.CELEBRATE) {
-            val burst = (t * 1.4f) % 1f
+            val burst = (t * 1.35f) % 1f
             val a = (1f - burst * 0.85f).coerceIn(0f, 1f)
-            drawCircle(Color(0xFFF3C65F).copy(alpha = a), h * 0.028f, Offset(centerX - h * 0.28f - burst * h * 0.08f, headCenterY - headR * 0.9f - burst * h * 0.12f))
-            drawCircle(Color(0xFF219690).copy(alpha = a), h * 0.024f, Offset(centerX + h * 0.30f + burst * h * 0.08f, headCenterY - headR * 0.8f - burst * h * 0.16f))
-            drawCircle(Color(0xFFD85B45).copy(alpha = a), h * 0.020f, Offset(centerX + h * 0.04f, headCenterY - headR * 1.45f - burst * h * 0.10f))
+            drawSparkleStar(
+                center = Offset(centerX - h * 0.30f - burst * h * 0.08f, headCenterY - headR * 0.85f - burst * h * 0.14f),
+                radius = h * 0.048f,
+                color = Color(0xFFF3C65F).copy(alpha = a)
+            )
+            drawSparkleStar(
+                center = Offset(centerX + h * 0.32f + burst * h * 0.08f, headCenterY - headR * 0.78f - burst * h * 0.16f),
+                radius = h * 0.042f,
+                color = Color(0xFF219690).copy(alpha = a)
+            )
+            drawSparkleStar(
+                center = Offset(centerX + h * 0.04f, headCenterY - headR * 1.48f - burst * h * 0.10f),
+                radius = h * 0.038f,
+                color = Color(0xFFD85B45).copy(alpha = a)
+            )
         }
     }
+}
+
+private fun DrawScope.drawMiniHeart(center: Offset, sizePx: Float, color: Color) {
+    val s = sizePx
+    val p = Path().apply {
+        moveTo(center.x, center.y + s * 0.42f)
+        cubicTo(
+            center.x - s * 0.65f, center.y - s * 0.05f,
+            center.x - s * 0.50f, center.y - s * 0.55f,
+            center.x, center.y - s * 0.18f
+        )
+        cubicTo(
+            center.x + s * 0.50f, center.y - s * 0.55f,
+            center.x + s * 0.65f, center.y - s * 0.05f,
+            center.x, center.y + s * 0.42f
+        )
+        close()
+    }
+    drawPath(p, color)
+}
+
+private fun DrawScope.drawSparkleStar(center: Offset, radius: Float, color: Color) {
+    val r = radius
+    val inner = r * 0.30f
+    val p = Path().apply {
+        moveTo(center.x, center.y - r)
+        lineTo(center.x + inner, center.y - inner)
+        lineTo(center.x + r, center.y)
+        lineTo(center.x + inner, center.y + inner)
+        lineTo(center.x, center.y + r)
+        lineTo(center.x - inner, center.y + inner)
+        lineTo(center.x - r, center.y)
+        lineTo(center.x - inner, center.y - inner)
+        close()
+    }
+    drawPath(p, color)
 }
 
 private fun DrawScope.drawLayeredEye(center: Offset, radius: Float) {
@@ -751,7 +857,7 @@ private fun DrawScope.drawArticulatedLeg(
                 cornerRadius = CornerRadius(width * 0.42f)
             )
         }
-        // Two-tone rounded sneaker/shoe with sole
+        // Two-tone rounded sneaker/shoe with toe cap highlight & sole
         val shoeTop = pivot.y + length * 0.80f
         val shoeH = length * 0.24f
         val shoeW = width * 1.48f
@@ -766,6 +872,14 @@ private fun DrawScope.drawArticulatedLeg(
             topLeft = Offset(pivot.x - width * 0.56f, shoeTop + shoeH * 0.68f),
             size = Size(shoeW, shoeH * 0.34f),
             cornerRadius = CornerRadius(shoeH * 0.20f)
+        )
+        // Small warm lace tick & toe cap gleam
+        drawLine(
+            color = soleColor.copy(alpha = 0.85f),
+            start = Offset(pivot.x + width * 0.02f, shoeTop + shoeH * 0.26f),
+            end = Offset(pivot.x + width * 0.28f, shoeTop + shoeH * 0.26f),
+            strokeWidth = shoeH * 0.12f,
+            cap = StrokeCap.Round
         )
     }
 }

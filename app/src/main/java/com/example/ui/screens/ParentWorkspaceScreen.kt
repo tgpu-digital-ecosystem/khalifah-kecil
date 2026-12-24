@@ -418,7 +418,9 @@ fun ParentWorkspaceScreen(
                                     putExtra(Intent.EXTRA_SUBJECT, "khalifa-world-backup.json")
                                     putExtra(Intent.EXTRA_TEXT, json)
                                 }
-                                context.startActivity(Intent.createChooser(sendIntent, "Export Khalifa World JSON"))
+                                runCatching {
+                                    context.startActivity(Intent.createChooser(sendIntent, "Export Khalifa World JSON"))
+                                }
                             }
                         },
                         shape = RoundedCornerShape(999.dp),
