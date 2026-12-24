@@ -263,7 +263,8 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                                 onWaterPlot = vm::waterPlot,
                                 onHarvestPlot = vm::harvestPlot,
                                 onCareAnimal = vm::careForAnimal,
-                                onOpenMiniGames = { vm.navigate(AppScreen.MINI_GAMES) }
+                                onOpenMiniGames = { vm.navigate(AppScreen.MINI_GAMES) },
+                                onOpenSpecificGame = vm::navigate
                             )
 
                             AppScreen.CHARACTER -> CharacterCreatorScreen(

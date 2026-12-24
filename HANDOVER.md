@@ -61,3 +61,39 @@
   3. Play Console `applicationId` & production release keystore reconciliation.
   4. Replace/split legacy web GitHub Actions workflows without breaking web hosting.
   5. Additional expenditure: **RM0**.
+
+
+---
+
+## Master Mandate Audit & Verified Release Evidence (Latest Build)
+
+### Accounts & Ownership
+- **Development Account**: `Maadyjack` (continues development; zero forced workspace transfers).
+- **Canonical Google Play Console Account**: `moesaffin@gmail.com` (required only for Play publishing, Play App Signing, and approved production administration).
+- **Corporate Operating Account**: `mamduh@tgpu.my`.
+- **Ownership Changes**: **None.**
+- **Additional Expenditure**: **RM0.**
+
+### Latest Verified Local Build & Signing Identity
+- **Package Name (temporary)**: `com.aistudio.khalifaworld.khtgpu` (`namespace = "com.example"`)
+- **Version**: `3.0.0-p0` (`versionCode = 1`)
+- **APK File**: `app/build/outputs/apk/debug/app-debug.apk` (`22,411,957` bytes)
+- **APK SHA-256**: `5398115f4d4a47809d4bee13beb33e452766bf0af16d6cf8854e00ac04683c0c`
+- **Signing Key Type**: Development debug key (`debug.keystore`) — **NOT** a Google Play release upload key.
+  - DN: `CN=Android Debug, O=Android, C=US`
+  - Cert SHA-256: `e9c1a535bbdeb2b9e070d2cb0c9f657077b3fe5ce95067677c505d40880c8b25`
+  - Cert SHA-1: `363bde4f662783e5faae55d0fec9669163a5aaf2`
+  - Cert MD5: `9d189a75217a9c61d150a61b78699939`
+- **Local Git State**: Build workspace is not a Git repository (`.git` absent); exact commit push and live GitHub Actions execution must be performed by Dot/founder from the synced repo.
+
+### GitHub CI Conflict Resolution (Ready in `.github/workflows/`)
+- Root cause of failed run `51634661012`: `azure-static-web-apps.yml` ran unconditionally on `push` to `main` expecting `index.html` at `/`.
+- **Fix applied locally** (zero-cost):
+  - `.github/workflows/azure-static-web-apps.yml`: Added legacy web `paths:` filter + step-level `test -f index.html` guard before deploy.
+  - `.github/workflows/verify-family-navigation.yml`: Added legacy web `paths:` filter + step-level `test -f index.html` guard on both steps.
+  - `.github/workflows/android-ci.yml`: Added native Android Gradle CI (JDK 17, child-safety forbidden-permissions check, `./gradlew :app:assembleDebug`, SHA-256 checksum, 14-day artifact upload).
+
+### Public Repository & IP Exposure Audit
+- Note: `debug.keystore.base64` exists in the template root (standard debug preview key only). **Never commit a production release upload keystore or signing passwords to a public repository.**
+- Recommend keeping unreleased character source/design docs protected via a private GitHub branch/repo before public expansion; do not change repository visibility without founder approval.
+- Keep `khalifah.tgpu.my` legacy web hosting intact from its working historical commit until separately retired.

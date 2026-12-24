@@ -31,3 +31,16 @@
 - [ ] **Emotes & Evening Glow**: Tap `Wave`, `Water`, `Cheer` emote buttons; cycle sky light to Evening mode and verify glowing home window & lantern arch halo.
 - [ ] **Passport Parental Share Gate**: Confirm tapping `Share Summary` opens parental math gate dialog, rejects wrong answer, and launches `Intent.ACTION_SEND` only after correct multiplication.
 - [ ] **Reduced Motion**: Enable Reduced Motion in Parent Space and confirm character bobbing, cloud drift, tree sway, and walking loop oscillations pause smoothly.
+
+
+---
+
+## Latest Build & Static Verification Record
+- **Compile Result**: `compile_applet` **PASSED** (incremental build succeeded in ~21s).
+- **APK Path**: `app/build/outputs/apk/debug/app-debug.apk`
+- **APK Size**: `22,411,957` bytes
+- **APK SHA-256**: `5398115f4d4a47809d4bee13beb33e452766bf0af16d6cf8854e00ac04683c0c`
+- **apksigner Verification**: `CN=Android Debug, O=Android, C=US` (`SHA-256: e9c1a535bbdeb2b9e070d2cb0c9f657077b3fe5ce95067677c505d40880c8b25`, `SHA-1: 363bde4f662783e5faae55d0fec9669163a5aaf2`)
+- **Manifest Permission Audit**: `PERMISSION_AUDIT_PASS` (0 dangerous/network/advertising permissions).
+- **Village Visual & Link Polish**: Viewport elevated to `408.dp` with rolling pastel hills + direct building-to-minigame jump shortcuts (`BAKERY_STALL` → *Honest Shopkeeper*, `GARDEN_BED`/`FLOWER_PATCH` → *Garden Guardian*, `LIBRARY_NOOK`/`LANTERN_ARCH` → *Arabic Treasure Hunt*).
+- **Runtime / Virtual-Device Testing**: Still **NOT executed** in this container (no emulator, AVD, or `adb` available). No screenshots, screen recordings, or FPS measurements are claimed.

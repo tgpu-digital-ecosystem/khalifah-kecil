@@ -23,3 +23,12 @@
 - Independent **SFX**, **Ambient (default OFF)**, **Narration**, and **Reduced Motion** toggles.
 - **JSON Backup Export** via Android system share sheet (`Intent.ACTION_SEND`).
 - **Two-Step Confirmed Full Local Data Deletion**.
+
+
+---
+
+## Parental Gate Assessment & Permission Verification Audit
+- **Permission Audit Executed (`PERMISSION_AUDIT_PASS`)**: Verified `app/src/main/AndroidManifest.xml` contains zero occurrences of `CAMERA`, `RECORD_AUDIO`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`, `AD_ID`, or `INTERNET`.
+- **Passport External Share Gate**: `PassportScreen.kt` **Share Summary** (`Intent.ACTION_SEND`) is gated behind a randomized multiplication check (`4..9 × 3..7`).
+- **Honest Gate Limitation**: A multiplication prompt is a **basic child-barrier** suitable for blocking accidental taps by younger children (6–8). It does **NOT** verify adult identity and may be solved by older children (9–10+). Do not claim legal/cryptographic adult identity verification based on this gate alone.
+- **Recommended P1 Hardening** (if external sharing or cloud sync is ever approved): Parent-set PIN stored locally (hashed with Android Keystore / salt) or device biometric prompt strictly for the parent (`BiometricPrompt`) without collecting any child biometrics.

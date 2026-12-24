@@ -2,6 +2,11 @@ name: Verify Khalifah footer
 on:
   pull_request:
     branches: [main]
+    paths:
+      - 'index.html'
+      - 'kindness-missions.js'
+      - 'sw.js'
+      - '.github/workflows/verify-family-navigation.yml'
 permissions:
   contents: read
 jobs:
@@ -9,7 +14,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Check legacy web entrypoint exists
+        id: web_check
+        run: |
+          if [ -f index.html ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping legacy web QA: index.html not present."
+          fi
       - name: Check site footer and family links
+        if: steps.web_check.outputs.present == 'true'
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -26,6 +41,7 @@ jobs:
           PY
 
       - name: Verify child-safety and no-cost kindness helper
+        if: steps.web_check.outputs.present == 'true'
         run: |
           node --check kindness-missions.js
           node - <<'JS'

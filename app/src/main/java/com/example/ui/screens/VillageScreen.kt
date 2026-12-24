@@ -188,6 +188,7 @@ fun VillageScreen(
     onHarvestPlot: (index: Int) -> Unit,
     onCareAnimal: (animalId: String) -> Unit,
     onOpenMiniGames: () -> Unit,
+    onOpenSpecificGame: (com.example.data.AppScreen) -> Unit = { onOpenMiniGames() },
     modifier: Modifier = Modifier
 ) {
     var exploreMode by remember { mutableStateOf(true) }
@@ -294,7 +295,7 @@ fun VillageScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(344.dp)
+                        .height(408.dp)
                         .background(Brush.verticalGradient(listOf(skyTop, skyMid, meadowColor.copy(alpha = 0.25f))))
                         .pointerInput(profile.buildings, selectedType, exploreMode) {
                             detectTapGestures { offset ->
@@ -386,6 +387,32 @@ fun VillageScreen(
                             drawCircle(Color(0x33F6D072), 42f, Offset(w * 0.86f, h * 0.18f))
                             drawCircle(Color(0xFFF6D072).copy(alpha = 0.92f), 24f, Offset(w * 0.86f, h * 0.18f))
                         }
+
+                        // Distant rolling pastel hills matching illustrated world warmth
+                        val hillBack = if (isEvening) Color(0xFF395958) else Color(0xFFB5DBC8)
+                        val hillFront = if (isEvening) Color(0xFF2D4D4A) else Color(0xFF9ACFA8)
+                        drawPath(
+                            Path().apply {
+                                moveTo(0f, h * 0.56f)
+                                quadraticTo(w * 0.22f, h * 0.30f, w * 0.50f, h * 0.44f)
+                                quadraticTo(w * 0.78f, h * 0.26f, w, h * 0.48f)
+                                lineTo(w, h)
+                                lineTo(0f, h)
+                                close()
+                            },
+                            hillBack.copy(alpha = 0.65f)
+                        )
+                        drawPath(
+                            Path().apply {
+                                moveTo(0f, h * 0.64f)
+                                quadraticTo(w * 0.30f, h * 0.44f, w * 0.62f, h * 0.56f)
+                                quadraticTo(w * 0.85f, h * 0.42f, w, h * 0.60f)
+                                lineTo(w, h)
+                                lineTo(0f, h)
+                                close()
+                            },
+                            hillFront.copy(alpha = 0.55f)
+                        )
 
                         // Base island plinth with warm soil strata
                         val islandDepth = 30f
@@ -698,7 +725,33 @@ fun VillageScreen(
                                 color = InkMuted
                             )
                         }
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            val linkedGame = when (existingOnTile.type) {
+                                BuildingType.BAKERY_STALL -> com.example.data.AppScreen.GAME_SOUQ to LocalizedText("Play Souq", "Main Pasar", "العب السوق")
+                                BuildingType.GARDEN_BED, BuildingType.FLOWER_PATCH -> com.example.data.AppScreen.GAME_GARDEN to LocalizedText("Garden Game", "Main Taman", "لعبة الحديقة")
+                                BuildingType.LIBRARY_NOOK, BuildingType.LANTERN_ARCH -> com.example.data.AppScreen.GAME_ARABIC to LocalizedText("Arabic Hunt", "Khazanah Arab", "كنز العربية")
+                                else -> null
+                            }
+                            if (linkedGame != null) {
+                                Surface(
+                                    modifier = Modifier
+                                        .height(48.dp)
+                                        .clickable { onOpenSpecificGame(linkedGame.first) }
+                                        .testTag("tile_play_linked_game"),
+                                    shape = RoundedCornerShape(14.dp),
+                                    color = GoldSoft,
+                                    border = BorderStroke(1.dp, GoldWarm)
+                                ) {
+                                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 10.dp)) {
+                                        Text(
+                                            text = "▶ ${linkedGame.second.get(language)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = InkDark,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                    }
+                                }
+                            }
                             Surface(
                                 modifier = Modifier
                                     .height(48.dp)
