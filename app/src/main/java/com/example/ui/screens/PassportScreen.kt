@@ -19,12 +19,16 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -44,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
@@ -80,6 +85,11 @@ fun PassportScreen(
         mutableStateOf(profile.quickNotes["passport_goal"] ?: "")
     }
     var noteSaved by remember { mutableStateOf(false) }
+    var showShareGate by remember { mutableStateOf(false) }
+    var gateInput by remember { mutableStateOf("") }
+    var gateError by remember { mutableStateOf(false) }
+    val gateA = remember(showShareGate) { (4..9).random() }
+    val gateB = remember(showShareGate) { (3..7).random() }
 
     Column(
         modifier = modifier
@@ -148,12 +158,9 @@ fun PassportScreen(
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             onClick = {
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "text/plain"
-                                    putExtra(Intent.EXTRA_SUBJECT, UiStrings.passportTitle(language))
-                                    putExtra(Intent.EXTRA_TEXT, summaryText)
-                                }
-                                context.startActivity(Intent.createChooser(sendIntent, UiStrings.passportTitle(language)))
+                                gateInput = ""
+                                gateError = false
+                                showShareGate = true
                             },
                             shape = RoundedCornerShape(999.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = GoldWarm, contentColor = InkDark),
@@ -372,6 +379,79 @@ fun PassportScreen(
             }
             Spacer(Modifier.height(12.dp))
         }
+    }
+
+    if (showShareGate) {
+        val correct = gateA * gateB
+        AlertDialog(
+            onDismissRequest = { showShareGate = false },
+            containerColor = CreamSurface,
+            icon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = GoldWarm) },
+            title = { Text(UiStrings.parentGateTitle(language), color = EmeraldDeep) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        LocalizedText(
+                            "A parent or guardian must confirm before sharing this summary outside the app: $gateA × $gateB = ?",
+                            "Ibu bapa atau penjaga mesti mengesahkan sebelum berkongsi ringkasan ini: $gateA × $gateB = ?",
+                            "يجب أن يؤكد ولي الأمر قبل مشاركة هذا الملخص خارج التطبيق: $gateA × $gateB = ؟"
+                        ).get(language),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = InkDark
+                    )
+                    OutlinedTextField(
+                        value = gateInput,
+                        onValueChange = {
+                            if (it.length <= 4 && it.all { ch -> ch.isDigit() }) {
+                                gateInput = it
+                                gateError = false
+                            }
+                        },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        placeholder = { Text("?") },
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("passport_share_gate_input")
+                    )
+                    if (gateError) {
+                        Text(
+                            text = UiStrings.wrongAnswer(language),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = com.example.ui.theme.CoralJoy
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = {
+                        if (gateInput.trim().toIntOrNull() == correct) {
+                            showShareGate = false
+                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_SUBJECT, UiStrings.passportTitle(language))
+                                putExtra(Intent.EXTRA_TEXT, summaryText)
+                            }
+                            context.startActivity(Intent.createChooser(sendIntent, UiStrings.passportTitle(language)))
+                        } else {
+                            gateError = true
+                            gateInput = ""
+                        }
+                    },
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                    modifier = Modifier.testTag("passport_share_gate_confirm")
+                ) {
+                    Text(LocalizedText("Authorize & Share", "Sahkan & Kongsi", "تأكيد ومشاركة").get(language), color = Color.White)
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showShareGate = false }) {
+                    Text(LocalizedText("Cancel", "Batal", "إلغاء").get(language))
+                }
+            }
+        )
     }
 }
 

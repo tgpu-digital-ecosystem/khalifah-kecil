@@ -4,8 +4,8 @@
 - **Container Limitation**: No Android Emulator, physical device, or `adb` is available inside this cloud build environment.
 - **Screenshots / Video**: **Not generated** inside the container because no runtime emulator is accessible.
 - **Verification Scope Executed**:
-  1. Gradle Kotlin DSL compilation & resource packaging via `compile_applet`: **PASSED** (`app/build/outputs/apk/debug/app-debug.apk`, `21 MB`).
-  2. Debug APK SHA-256 checksum: `0491f144d357557ad725e49de3aad3d38568ccb81d7ba972687b06354e7e3a27`.
+  1. Gradle Kotlin DSL compilation & resource packaging via `compile_applet`: **PASSED** (`app/build/outputs/apk/debug/app-debug.apk`, `22 MB`).
+  2. Debug APK SHA-256 checksum: `c342c07dc52a4173489539dd11eba5f9708ab907e05016c1dc8361b9d95f0664`.
 
 ## Manual Device / Emulator QA Checklist (To Execute on Honor Pad 10 / Pixel AVD)
 - [ ] **First Launch & Onboarding**: App launches cleanly edge-to-edge; switching EN → BM → AR immediately switches typography (`Noto Kufi Arabic`) and mirrors layout to **RTL**.
@@ -19,3 +19,15 @@
 - [ ] **Parent & Guardian Workspace**: Confirm math gate blocks wrong answer and unlocks on correct multiplication; add/switch sibling profile; adjust playtime slider; toggle SFX/ambient/reduced motion; test chime; save adult observation; trigger JSON export; test two-step Delete All Local Data reset.
 - [ ] **Persistence & Cold Restart**: Force-close app and reopen; verify language, child profile, village buildings, crops, completed missions, and inventions persist intact offline.
 - [ ] **Accessibility**: Verify all touch targets >= 48dp, TalkBack reads key icons/buttons, font scaling at 130% does not clip primary text, adaptive `NavigationRail` renders on tablet landscape (>= 680dp width).
+
+
+---
+
+## Amendment QA Additions (Character Realism & Living Village)
+- [ ] **Articulated Character Rig**: Verify stylized 1:3.6 proportions, soft shading, blinking, eyes, shoes, backpack straps, modest robe/kurta/vest, hijab/kufi/sun hat in HUD, Creator, Passport, and Village.
+- [ ] **Creator Live Animation Preview**: Test `Idle`, `Walk`, `Wave`, `Water`, `Cheer`, and Facing Flip chips on `CharacterCreatorScreen`.
+- [ ] **Walkable Village Tap-to-Move**: Confirm default `Walk` mode moves avatar smoothly with `WALK` limb swing, ripple ring, automatic facing flip, and painter's-order depth sorting behind/in front of buildings.
+- [ ] **Scripted NPCs & Critter**: Tap *Baker Hakim* and *Auntie Aminah* to trigger localized non-AI speech bubbles (EN/BM/AR); tap strolling kitten to walk over and care for it.
+- [ ] **Emotes & Evening Glow**: Tap `Wave`, `Water`, `Cheer` emote buttons; cycle sky light to Evening mode and verify glowing home window & lantern arch halo.
+- [ ] **Passport Parental Share Gate**: Confirm tapping `Share Summary` opens parental math gate dialog, rejects wrong answer, and launches `Intent.ACTION_SEND` only after correct multiplication.
+- [ ] **Reduced Motion**: Enable Reduced Motion in Parent Space and confirm character bobbing, cloud drift, tree sway, and walking loop oscillations pause smoothly.

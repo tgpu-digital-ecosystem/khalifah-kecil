@@ -46,3 +46,18 @@
 4. **Notion & Google Drive Inaccessible**: Documentation is committed directly inside this repository as markdown files.
 5. **CI Workflows**: Legacy web workflows under `.github/workflows/` target the previous static web app and should be updated or replaced with Android Gradle CI after merging.
 6. **iOS**: Native Android Kotlin/Compose project only; iOS is not built in this container.
+
+
+---
+
+## Amendment Status — Character Realism & Living Village
+- **Stage A Delivered**: Reusable articulated human character (`CharacterRig.kt`), live animation preview in `CharacterCreatorScreen.kt` (`Idle`, `Walk`, `Wave`, `Water`, `Celebrate`, Facing Flip), genuine tap-to-move walking inside `VillageScreen.kt` with painter's-order depth sorting, interactive watering/care/emote triggers, and animal companion interaction.
+- **Stage B Preview Delivered**: Walkable courtyard stone pathways, swaying olive trees, drifting clouds, rippling stream, evening crescent moon + glowing home windows/lanterns, two scripted localized NPCs (*Baker Hakim* & *Auntie Aminah*), and animated village kitten.
+- **Child Safety Audit Fix**: `PassportScreen.kt` **Share Summary** (`Intent.ACTION_SEND`) is now gated behind a randomized multiplication parental authorization dialog before leaving the app.
+- **Legacy Web Baseline Audit Note**: The imported repository baseline (`0091db077080bbe3f3e074d26910445371ea1a77`) originally hosted a static web/Express/Three.js app. In this local build workspace, web files were retired after the Android build compiled; the GitHub repository history itself was **not modified or pushed** from this container (no Git push credentials). Separate the native Android branch/folder from the legacy web deployment before merging CI workflows so existing web deployments are never disrupted.
+- **Remaining Blockers**:
+  1. Runtime emulator / Honor Pad 10 gameplay acceptance & screen recording (unavailable in cloud container).
+  2. Formal scholar review sign-off for `Journey of Faith` (`SCHOLAR_REVIEW_REQUIRED`).
+  3. Play Console `applicationId` & production release keystore reconciliation.
+  4. Replace/split legacy web GitHub Actions workflows without breaking web hosting.
+  5. Additional expenditure: **RM0**.

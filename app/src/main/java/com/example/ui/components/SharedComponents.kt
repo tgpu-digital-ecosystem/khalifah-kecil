@@ -246,230 +246,45 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawOctagram(
 }
 
 /**
- * Original rounded storybook character rendered on Canvas.
- * Supports skin tone, hair, modest/cultural clothing, hijab/kufi/hat, backpack, expression & accessories.
+ * Original stylized human character rendered via the reusable layered [drawStylizedCharacter] rig.
+ * Supports skin tone, hair, modest/cultural clothing, hijab/kufi/sun hat, backpack, expression,
+ * accessories, and live animation states while honoring reduced-motion preferences.
  */
 @Composable
 fun CharacterAvatarCanvas(
     config: CharacterConfig,
     size: Dp,
     animate: Boolean = true,
+    animState: CharacterAnimState = CharacterAnimState.IDLE,
+    facingRight: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    val bounceY = if (animate) {
-        val inf = rememberInfiniteTransition(label = "avatar_bounce")
+    val phase = if (animate) {
+        val inf = rememberInfiniteTransition(label = "character_phase")
         val v by inf.animateFloat(
             initialValue = 0f,
-            targetValue = -3.5f,
+            targetValue = 15.2f, // ~4 blink cycles smoothly looping
             animationSpec = infiniteRepeatable(
-                animation = tween(1600, easing = FastOutSlowInEasing),
-                repeatMode = RepeatMode.Reverse
+                animation = tween(durationMillis = 15200, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = RepeatMode.Restart
             ),
-            label = "bounce"
+            label = "phase"
         )
         v
     } else 0f
 
-    val skin = skinTones[config.skinIndex.mod(skinTones.size)]
-    val hair = hairColors[config.hairIndex.mod(hairColors.size)]
-    val outfit = outfitColors[config.outfitColorIndex.mod(outfitColors.size)]
-    val pack = backpackColors[config.backpackIndex.mod(backpackColors.size)]
-
     Box(modifier = modifier.size(size), contentAlignment = Alignment.Center) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val w = this.size.width
-            val h = this.size.height
-            val cx = w / 2f
-            val dy = bounceY * (h / 120f)
-
-            // Soft ground shadow
-            drawOval(
-                color = Color(0x220F4C3A),
-                topLeft = Offset(cx - w * 0.24f, h * 0.87f),
-                size = Size(w * 0.48f, h * 0.08f)
+            drawStylizedCharacter(
+                config = config,
+                centerX = this.size.width / 2f,
+                feetY = this.size.height * 0.92f,
+                heightPx = this.size.height * 0.86f,
+                animState = if (animate) animState else CharacterAnimState.IDLE,
+                phase = phase,
+                facingRight = facingRight,
+                showGroundShadow = true
             )
-
-            // Backpack behind body
-            if (config.backpackIndex > 0) {
-                drawRoundRect(
-                    color = pack,
-                    topLeft = Offset(cx - w * 0.26f, h * 0.50f + dy),
-                    size = Size(w * 0.52f, h * 0.30f),
-                    cornerRadius = CornerRadius(w * 0.12f, w * 0.12f)
-                )
-            }
-
-            // Shoes / feet
-            drawOval(Color(0xFF4B372B), Offset(cx - w * 0.19f, h * 0.81f + dy), Size(w * 0.15f, h * 0.08f))
-            drawOval(Color(0xFF4B372B), Offset(cx + w * 0.04f, h * 0.81f + dy), Size(w * 0.15f, h * 0.08f))
-
-            // Body / Outfit styles
-            val bodyWidth = if (config.outfitStyleIndex == 1) w * 0.48f else w * 0.40f
-            val bodyHeight = if (config.outfitStyleIndex == 1) h * 0.37f else h * 0.32f
-            drawRoundRect(
-                color = outfit,
-                topLeft = Offset(cx - bodyWidth / 2f, h * 0.49f + dy),
-                size = Size(bodyWidth, bodyHeight),
-                cornerRadius = CornerRadius(w * 0.14f, w * 0.14f)
-            )
-
-            // Outfit trim / vest / traditional collar
-            when (config.outfitStyleIndex) {
-                2 -> { // Explorer vest
-                    drawRoundRect(
-                        color = Color(0xFFF3E4C6),
-                        topLeft = Offset(cx - w * 0.10f, h * 0.50f + dy),
-                        size = Size(w * 0.20f, h * 0.28f),
-                        cornerRadius = CornerRadius(w * 0.05f, w * 0.05f)
-                    )
-                }
-                3 -> { // Traditional gold trim collar
-                    drawLine(
-                        color = Color(0xFFF3C65F),
-                        start = Offset(cx, h * 0.50f + dy),
-                        end = Offset(cx, h * 0.68f + dy),
-                        strokeWidth = w * 0.03f,
-                        cap = StrokeCap.Round
-                    )
-                }
-                1 -> { // Modest robe subtle gold hem
-                    drawLine(
-                        color = Color(0xFFF3C65F),
-                        start = Offset(cx - bodyWidth * 0.36f, h * 0.81f + dy),
-                        end = Offset(cx + bodyWidth * 0.36f, h * 0.81f + dy),
-                        strokeWidth = w * 0.025f,
-                        cap = StrokeCap.Round
-                    )
-                }
-            }
-
-            // Arms
-            drawRoundRect(outfit, Offset(cx - w * 0.27f, h * 0.52f + dy), Size(w * 0.11f, h * 0.21f), CornerRadius(w * 0.06f))
-            drawRoundRect(outfit, Offset(cx + w * 0.16f, h * 0.52f + dy), Size(w * 0.11f, h * 0.21f), CornerRadius(w * 0.06f))
-            // Hands
-            drawCircle(skin, w * 0.045f, Offset(cx - w * 0.215f, h * 0.74f + dy))
-            drawCircle(skin, w * 0.045f, Offset(cx + w * 0.215f, h * 0.74f + dy))
-
-            // Scarf accessory
-            if (config.accessoryIndex == 1) {
-                drawRoundRect(
-                    color = Color(0xFFF3C65F),
-                    topLeft = Offset(cx - w * 0.17f, h * 0.47f + dy),
-                    size = Size(w * 0.34f, h * 0.075f),
-                    cornerRadius = CornerRadius(w * 0.04f)
-                )
-            }
-
-            // Hijab drape behind head
-            if (config.headwearIndex == 1) {
-                val hijabColor = outfit.copy(alpha = 0.92f)
-                drawOval(
-                    color = hijabColor,
-                    topLeft = Offset(cx - w * 0.28f, h * 0.14f + dy),
-                    size = Size(w * 0.56f, h * 0.48f)
-                )
-            }
-
-            // Head
-            val headR = w * 0.21f
-            val headCy = h * 0.33f + dy
-            drawCircle(color = skin, radius = headR, center = Offset(cx, headCy))
-
-            // Hair (when not wearing hijab)
-            if (config.headwearIndex != 1) {
-                val hairPath = Path().apply {
-                    moveTo(cx - headR * 1.02f, headCy)
-                    cubicTo(cx - headR * 1.05f, headCy - headR * 1.25f, cx + headR * 1.05f, headCy - headR * 1.25f, cx + headR * 1.02f, headCy)
-                    quadraticTo(cx, headCy - headR * 0.55f, cx - headR * 1.02f, headCy)
-                    close()
-                }
-                drawPath(hairPath, color = hair)
-                if (config.hairIndex == 2) { // Side curls
-                    drawCircle(hair, headR * 0.32f, Offset(cx - headR * 0.95f, headCy + headR * 0.15f))
-                    drawCircle(hair, headR * 0.32f, Offset(cx + headR * 0.95f, headCy + headR * 0.15f))
-                } else if (config.hairIndex == 3) { // Little puff/ponytail
-                    drawCircle(hair, headR * 0.38f, Offset(cx + headR * 0.85f, headCy - headR * 0.65f))
-                }
-            }
-
-            // Headwear overlays
-            when (config.headwearIndex) {
-                2 -> { // Kufi / Songkok cap
-                    drawRoundRect(
-                        color = Color(0xFF0F4C3A),
-                        topLeft = Offset(cx - headR * 0.96f, headCy - headR * 1.18f),
-                        size = Size(headR * 1.92f, headR * 0.66f),
-                        cornerRadius = CornerRadius(w * 0.06f)
-                    )
-                    drawLine(
-                        color = Color(0xFFF3C65F),
-                        start = Offset(cx - headR * 0.88f, headCy - headR * 0.62f),
-                        end = Offset(cx + headR * 0.88f, headCy - headR * 0.62f),
-                        strokeWidth = w * 0.025f
-                    )
-                }
-                3 -> { // Cozy explorer sun hat
-                    drawOval(
-                        color = Color(0xFFD79B2A),
-                        topLeft = Offset(cx - headR * 1.32f, headCy - headR * 0.85f),
-                        size = Size(headR * 2.64f, headR * 0.42f)
-                    )
-                    drawRoundRect(
-                        color = Color(0xFFE6B54C),
-                        topLeft = Offset(cx - headR * 0.78f, headCy - headR * 1.28f),
-                        size = Size(headR * 1.56f, headR * 0.60f),
-                        cornerRadius = CornerRadius(w * 0.10f)
-                    )
-                }
-            }
-
-            // Flower pin accessory
-            if (config.accessoryIndex == 2) {
-                drawCircle(Color(0xFFF3C65F), w * 0.045f, Offset(cx + headR * 0.78f, headCy - headR * 0.55f))
-                drawCircle(Color(0xFFD85B45), w * 0.02f, Offset(cx + headR * 0.78f, headCy - headR * 0.55f))
-            }
-
-            // Rosy cheeks
-            drawCircle(Color(0x33D85B45), w * 0.04f, Offset(cx - headR * 0.56f, headCy + headR * 0.22f))
-            drawCircle(Color(0x33D85B45), w * 0.04f, Offset(cx + headR * 0.56f, headCy + headR * 0.22f))
-
-            // Eyes & Expressions
-            val eyeColor = Color(0xFF182420)
-            val eyeY = headCy + headR * 0.02f
-            if (config.expressionIndex == 2) { // Joyful closed arc eyes
-                drawArc(eyeColor, 180f, 180f, false, Offset(cx - headR * 0.52f, eyeY - headR * 0.10f), Size(headR * 0.30f, headR * 0.24f), style = Stroke(w * 0.026f, cap = StrokeCap.Round))
-                drawArc(eyeColor, 180f, 180f, false, Offset(cx + headR * 0.22f, eyeY - headR * 0.10f), Size(headR * 0.30f, headR * 0.24f), style = Stroke(w * 0.026f, cap = StrokeCap.Round))
-            } else {
-                drawCircle(eyeColor, w * 0.028f, Offset(cx - headR * 0.36f, eyeY))
-                drawCircle(eyeColor, w * 0.028f, Offset(cx + headR * 0.36f, eyeY))
-                drawCircle(Color.White, w * 0.01f, Offset(cx - headR * 0.38f, eyeY - w * 0.01f))
-                drawCircle(Color.White, w * 0.01f, Offset(cx + headR * 0.34f, eyeY - w * 0.01f))
-            }
-
-            // Smile
-            val smilePath = Path().apply {
-                when (config.expressionIndex) {
-                    1 -> { // Curious tiny 'o' smile
-                        addOval(androidx.compose.ui.geometry.Rect(cx - headR * 0.12f, headCy + headR * 0.26f, cx + headR * 0.12f, headCy + headR * 0.44f))
-                    }
-                    3 -> { // Calm gentle smile
-                        moveTo(cx - headR * 0.22f, headCy + headR * 0.34f)
-                        quadraticTo(cx, headCy + headR * 0.44f, cx + headR * 0.22f, headCy + headR * 0.34f)
-                    }
-                    else -> { // Big happy smile
-                        moveTo(cx - headR * 0.28f, headCy + headR * 0.28f)
-                        quadraticTo(cx, headCy + headR * 0.56f, cx + headR * 0.28f, headCy + headR * 0.28f)
-                    }
-                }
-            }
-            drawPath(smilePath, color = eyeColor, style = Stroke(w * 0.026f, cap = StrokeCap.Round))
-
-            // Glasses accessory
-            if (config.accessoryIndex == 3) {
-                drawCircle(EmeraldDeep, headR * 0.28f, Offset(cx - headR * 0.36f, eyeY), style = Stroke(w * 0.018f))
-                drawCircle(EmeraldDeep, headR * 0.28f, Offset(cx + headR * 0.36f, eyeY), style = Stroke(w * 0.018f))
-                drawLine(EmeraldDeep, Offset(cx - headR * 0.08f, eyeY), Offset(cx + headR * 0.08f, eyeY), strokeWidth = w * 0.018f)
-            }
         }
     }
 }

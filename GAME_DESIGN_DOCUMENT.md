@@ -35,3 +35,25 @@
 | Journey of Faith | P0 Draft (Scholar Review Required) | Adab, Shukr, Sabr, Ihsan |
 | Ramadan Village | P1 Planned Preview | Seasonal lanterns, sharing, gratitude |
 | World of Cultures | P2 Planned Preview | Communities, crafts, heritage |
+
+
+---
+
+## Amendment: Character Realism, Animation & Living Village (Stage A + Stage B Preview)
+
+### Design Principles Studied (Zero IP Copied)
+Benchmarked structural play values from cozy creative simulation games (character attachment, free spatial roaming, gentle environmental motion, instant visual feedback, and non-punishing creativity) while strictly excluding dark patterns, compulsory streaks, artificial scarcity, loot boxes, paid randomized rewards, or social stranger risk.
+
+### Technical Rendering & Animation Decision
+| Dimension | Decision & Rationale |
+| --- | --- |
+| **Rendering Engine** | **Stay on native Jetpack Compose `Canvas`** (single engine; no Godot/Unity migration). Delivers 60fps vector/gradient 2.5D rendering with crisp scaling at any DPI and zero competing engines. |
+| **Character Rig (`CharacterRig.kt`)** | Reusable layered articulated human character (~`1 : 3.6` head-to-body stylized proportions for ages 6–10) with radial/linear 3D shading gradients, periodic blinking, layered eyes with iris gradient + specular catchlights, articulated arms/legs, two-tone shoes, backpack straps, flowing hijab/kufi/sun hat, and outfit folds. |
+| **Animation System** | Frame-timed kinematics via `withFrameNanos` inside the village (`dt` clamped to `<= 0.05s`) + `rememberInfiniteTransition` inside UI previews. Genuine gameplay states: `IDLE`, `WALK`, `WAVE`, `WATER` (with watering can & droplet arc), `CARE` (with gentle floating hearts), `CELEBRATE` (hop + sparkles). Honors `reducedMotion`. |
+| **Controls** | **Walk / Build mode toggle** + intuitive **tap-to-move** across the continuous 4×4 isometric grid + automatic facing flip + walk-target ripple ring + quick emote buttons (`Wave`, `Water`, `Cheer`). |
+| **Living World & NPCs** | True painter's-order depth sorting (`buildings + scripted NPCs + animated village cat + player avatar`). Scripted non-AI localized NPCs (*Baker Hakim* & *Auntie Aminah*) share the exact same `CharacterRig` architecture. Evening sky theme illuminates glowing home windows & lantern arches. Animals never suffer or disappear during breaks. |
+| **Asset Licensing** | **100% original procedural Kotlin/Compose vector code** — zero third-party sprite sheets, zero trademarked assets, RM0 licensing cost. |
+| **Performance** | Zero bitmap decoding overhead for characters/animations, lightweight Canvas draw calls, zero memory spikes on low-RAM Android devices. |
+| **Android / Future iOS Portability** | Core rig math and `CharacterConfig` are pure vector coordinates with no Android-only graphics APIs — directly portable to **Compose Multiplatform / iOS** or SwiftUI Canvas in the future. |
+| **Offline & Migration** | **100% offline**, zero extra permissions. Existing `CharacterConfig` JSON schema (`khalifa_world_state_v3.json`) is unchanged — **zero progress loss**. |
+| **Maintenance Complexity** | Low: single Kotlin codebase (`CharacterRig.kt` shared across HUD, Creator, Passport, NPCs, and Village). |

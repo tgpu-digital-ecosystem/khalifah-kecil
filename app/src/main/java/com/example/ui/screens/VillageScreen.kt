@@ -1,10 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,33 +29,41 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material.icons.rounded.DirectionsWalk
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,14 +71,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
 import com.example.data.BuildingType
+import com.example.data.CharacterConfig
 import com.example.data.ChildProfile
 import com.example.data.CropType
 import com.example.data.GameCatalog
 import com.example.data.LocalizedText
 import com.example.data.PlacedBuilding
 import com.example.data.UiStrings
-import com.example.ui.components.CharacterAvatarCanvas
+import com.example.data.WorldRegion
+import com.example.ui.components.CharacterAnimState
 import com.example.ui.components.ResourceHudBar
+import com.example.ui.components.drawStylizedCharacter
 import com.example.ui.theme.CoralJoy
 import com.example.ui.theme.CreamBorder
 import com.example.ui.theme.CreamCanvas
@@ -81,9 +96,10 @@ import com.example.ui.theme.InkDark
 import com.example.ui.theme.InkMuted
 import com.example.ui.theme.SageLeaf
 import com.example.ui.theme.SageSoft
-import com.example.ui.theme.SkyPastel
 import com.example.ui.theme.TurquoiseAccent
 import com.example.ui.theme.TurquoiseSoft
+import kotlin.math.hypot
+import kotlin.math.sin
 
 private val buildingTints = listOf(
     Color(0xFF156E55), // Emerald
@@ -91,6 +107,69 @@ private val buildingTints = listOf(
     Color(0xFFD79B2A), // Warm Gold
     Color(0xFFD85B45), // Coral
     Color(0xFF6F539A)  // Soft Lavender
+)
+
+private data class VillageNpc(
+    val id: String,
+    val name: LocalizedText,
+    val role: LocalizedText,
+    val gridX: Float,
+    val gridY: Float,
+    val config: CharacterConfig,
+    val defaultAnim: CharacterAnimState,
+    val badgeColor: Color,
+    val line: LocalizedText
+)
+
+private val scriptedNpcs = listOf(
+    VillageNpc(
+        id = "npc_baker",
+        name = LocalizedText("Baker Hakim", "Pak Hakim", "الخبّاز حكيم"),
+        role = LocalizedText("Village Baker", "Pembuat Roti", "خبّاز القرية"),
+        gridX = 0.48f,
+        gridY = 3.22f,
+        config = CharacterConfig(
+            skinIndex = 2,
+            hairIndex = 0,
+            expressionIndex = 0,
+            outfitColorIndex = 2,
+            outfitStyleIndex = 3,
+            headwearIndex = 2,
+            backpackIndex = 0,
+            accessoryIndex = 0
+        ),
+        defaultAnim = CharacterAnimState.WAVE,
+        badgeColor = Color(0xFFD79B2A),
+        line = LocalizedText(
+            "As-salamu alaykum! Warm bread tastes even better when shared honestly with neighbours.",
+            "Assalamualaikum! Roti hangat lebih sedap apabila dikongsi dengan jujur bersama jiran.",
+            "السلام عليكم! طعم الخبز الدافئ أجمل عندما نشاركه بصدق مع الجيران."
+        )
+    ),
+    VillageNpc(
+        id = "npc_aminah",
+        name = LocalizedText("Auntie Aminah", "Mak Cik Aminah", "الخالة أمينة"),
+        role = LocalizedText("Garden Keeper", "Penjaga Taman", "حارسة الحديقة"),
+        gridX = 3.20f,
+        gridY = 2.65f,
+        config = CharacterConfig(
+            skinIndex = 3,
+            hairIndex = 1,
+            expressionIndex = 3,
+            outfitColorIndex = 1,
+            outfitStyleIndex = 1,
+            headwearIndex = 1,
+            backpackIndex = 0,
+            accessoryIndex = 2
+        ),
+        defaultAnim = CharacterAnimState.WATER,
+        badgeColor = Color(0xFF219690),
+        line = LocalizedText(
+            "Every small drop of water helps our garden bloom. Thank you for caring for creation!",
+            "Setiap titisan air membantu taman kita mekar. Terima kasih kerana menjaga alam!",
+            "كل قطرة ماء تساعد حديقتنا على الازدهار. شكرًا لاهتمامك بالطبيعة!"
+        )
+    )
 )
 
 @Composable
@@ -111,21 +190,80 @@ fun VillageScreen(
     onOpenMiniGames: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var exploreMode by remember { mutableStateOf(true) }
     var selectedType by remember { mutableStateOf(BuildingType.FLOWER_PATCH) }
     var selectedTile by remember { mutableStateOf(Pair(2, 1)) }
     var selectedCrop by remember { mutableStateOf(CropType.TOMATO) }
 
+    // Genuine playable character movement state in continuous isometric grid space (0.15..3.85)
+    var playerX by remember { mutableFloatStateOf(1.6f) }
+    var playerY by remember { mutableFloatStateOf(2.6f) }
+    var targetX by remember { mutableFloatStateOf(1.6f) }
+    var targetY by remember { mutableFloatStateOf(2.6f) }
+    var facingRight by remember { mutableStateOf(true) }
+    var playerAnim by remember { mutableStateOf(CharacterAnimState.IDLE) }
+    var emoteTimer by remember { mutableFloatStateOf(0f) }
+    var worldPhase by remember { mutableFloatStateOf(0f) }
+    var activeNpcDialogue by remember { mutableStateOf<VillageNpc?>(null) }
+    var pendingAnimalCareId by remember { mutableStateOf<String?>(null) }
+
+    // Lightweight 60fps simulation loop running strictly inside VillageScreen (zero React/engine bloat)
+    LaunchedEffect(reducedMotion) {
+        var lastNanos = 0L
+        while (true) {
+            withFrameNanos { nanos ->
+                val rawDt = if (lastNanos == 0L) 0.016f else (nanos - lastNanos) / 1_000_000_000f
+                lastNanos = nanos
+                val dt = rawDt.coerceIn(0f, 0.05f)
+
+                if (!reducedMotion) {
+                    worldPhase += dt
+                }
+
+                // Walk player smoothly toward tapped point
+                val dx = targetX - playerX
+                val dy = targetY - playerY
+                val dist = hypot(dx, dy)
+                if (dist > 0.06f) {
+                    val speed = 1.65f // cozy walking speed in tiles/second
+                    val step = (speed * dt).coerceAtMost(dist)
+                    val nx = dx / dist
+                    val ny = dy / dist
+                    playerX += nx * step
+                    playerY += ny * step
+                    // Isometric horizontal screen direction: gx - gy
+                    val isoDx = nx - ny
+                    if (isoDx > 0.05f) facingRight = true
+                    else if (isoDx < -0.05f) facingRight = false
+                    playerAnim = CharacterAnimState.WALK
+                } else {
+                    playerX = targetX
+                    playerY = targetY
+                    if (pendingAnimalCareId != null) {
+                        val animalId = pendingAnimalCareId!!
+                        pendingAnimalCareId = null
+                        onCareAnimal(animalId)
+                        playerAnim = CharacterAnimState.CARE
+                        emoteTimer = 2.0f
+                    } else if (emoteTimer > 0f) {
+                        emoteTimer -= dt
+                        if (emoteTimer <= 0f) {
+                            playerAnim = CharacterAnimState.IDLE
+                        }
+                    } else if (playerAnim == CharacterAnimState.WALK) {
+                        playerAnim = CharacterAnimState.IDLE
+                    }
+                }
+            }
+        }
+    }
+
     val existingOnTile = profile.buildings.firstOrNull { it.gridX == selectedTile.first && it.gridY == selectedTile.second }
 
-    val skyTop = when (profile.worldThemeTint) {
-        1 -> Color(0xFFFFE7C2) // Golden sunset
-        2 -> Color(0xFFD2ECF7) // Morning breeze
-        else -> Color(0xFFDCF3E8) // Sunlit meadow
-    }
-    val meadowColor = when (profile.worldThemeTint) {
-        1 -> Color(0xFF9AC068)
-        2 -> Color(0xFF83C58F)
-        else -> Color(0xFF8EC56B)
+    val (skyTop, skyMid, meadowColor, isEvening) = when (profile.worldThemeTint) {
+        1 -> QuadTheme(Color(0xFF284359), Color(0xFF9C7B63), Color(0xFF6B935E), true) // Cozy golden evening
+        2 -> QuadTheme(Color(0xFFCDEAF8), Color(0xFFF3F8F5), Color(0xFF83C58F), false) // Morning breeze
+        else -> QuadTheme(Color(0xFFD7F2E6), Color(0xFFF6F2E5), Color(0xFF8EC56B), false) // Sunlit meadow
     }
 
     Column(
@@ -144,7 +282,7 @@ fun VillageScreen(
             onOpenCharacter = onOpenCharacter
         )
 
-        // Interactive 2.5D Isometric Village Canvas Card
+        // Interactive Living 2.5D Village Canvas Card
         Surface(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(28.dp),
@@ -156,29 +294,69 @@ fun VillageScreen(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(296.dp)
-                        .background(
-                            Brush.verticalGradient(
-                                listOf(skyTop, Color(0xFFF6F2E5), Color(0xFFE0F0D5))
-                            )
-                        )
-                        .pointerInput(profile.buildings, selectedType) {
+                        .height(344.dp)
+                        .background(Brush.verticalGradient(listOf(skyTop, skyMid, meadowColor.copy(alpha = 0.25f))))
+                        .pointerInput(profile.buildings, selectedType, exploreMode) {
                             detectTapGestures { offset ->
                                 val w = size.width.toFloat()
                                 val h = size.height.toFloat()
                                 val originX = w / 2f
-                                val originY = h * 0.25f
-                                val tileW = (w * 0.20f).coerceAtMost(132f)
+                                val originY = h * 0.27f
+                                val tileW = (w * 0.21f).coerceAtMost(140f)
                                 val tileH = tileW * 0.50f
                                 val dx = offset.x - originX
                                 val dy = offset.y - originY
-                                val gx = ((dx / (tileW / 2f) + dy / (tileH / 2f)) / 2f).toInt()
-                                val gy = ((dy / (tileH / 2f) - dx / (tileW / 2f)) / 2f).toInt()
-                                if (gx in 0..3 && gy in 0..3) {
-                                    selectedTile = Pair(gx, gy)
-                                    val occupied = profile.buildings.any { it.gridX == gx && it.gridY == gy }
-                                    if (!occupied) {
-                                        onPlaceBuilding(gx, gy, selectedType)
+                                val rawGx = (dx / (tileW / 2f) + dy / (tileH / 2f)) / 2f
+                                val rawGy = (dy / (tileH / 2f) - dx / (tileW / 2f)) / 2f
+                                val gxClamped = rawGx.coerceIn(0.25f, 3.75f)
+                                val gyClamped = rawGy.coerceIn(0.25f, 3.75f)
+                                val gx = rawGx.toInt()
+                                val gy = rawGy.toInt()
+
+                                if (exploreMode) {
+                                    // Check if child tapped a scripted NPC
+                                    val tappedNpc = scriptedNpcs.firstOrNull { npc ->
+                                        hypot(rawGx - npc.gridX, rawGy - npc.gridY) < 0.58f
+                                    }
+                                    if (tappedNpc != null) {
+                                        targetX = (tappedNpc.gridX + 0.45f).coerceIn(0.3f, 3.7f)
+                                        targetY = tappedNpc.gridY.coerceIn(0.3f, 3.7f)
+                                        activeNpcDialogue = tappedNpc
+                                        pendingAnimalCareId = null
+                                        emoteTimer = 1.4f
+                                        return@detectTapGestures
+                                    }
+
+                                    // Check if child tapped the village kitten strolling near (2.6, 3.2)
+                                    val catPos = animalIsoPosition("cat", worldPhase, reducedMotion)
+                                    if (hypot(rawGx - catPos.first, rawGy - catPos.second) < 0.55f) {
+                                        targetX = (catPos.first - 0.35f).coerceIn(0.3f, 3.7f)
+                                        targetY = catPos.second.coerceIn(0.3f, 3.7f)
+                                        pendingAnimalCareId = "cat"
+                                        activeNpcDialogue = null
+                                        return@detectTapGestures
+                                    }
+
+                                    // Free walkable tap-to-move anywhere on the village island!
+                                    targetX = gxClamped
+                                    targetY = gyClamped
+                                    activeNpcDialogue = null
+                                    pendingAnimalCareId = null
+                                    if (gx in 0..3 && gy in 0..3) {
+                                        selectedTile = Pair(gx, gy)
+                                    }
+                                } else {
+                                    if (gx in 0..3 && gy in 0..3) {
+                                        selectedTile = Pair(gx, gy)
+                                        val occupied = profile.buildings.any { it.gridX == gx && it.gridY == gy }
+                                        if (!occupied) {
+                                            onPlaceBuilding(gx, gy, selectedType)
+                                            // Player walks happily near new build & celebrates!
+                                            targetX = (gx + 0.3f).coerceIn(0.3f, 3.7f)
+                                            targetY = (gy + 0.65f).coerceIn(0.3f, 3.7f)
+                                            playerAnim = CharacterAnimState.CELEBRATE
+                                            emoteTimer = 1.8f
+                                        }
                                     }
                                 }
                             }
@@ -189,123 +367,315 @@ fun VillageScreen(
                         val w = size.width
                         val h = size.height
                         val originX = w / 2f
-                        val originY = h * 0.25f
-                        val tileW = (w * 0.20f).coerceAtMost(132f)
+                        val originY = h * 0.27f
+                        val tileW = (w * 0.21f).coerceAtMost(140f)
                         val tileH = tileW * 0.50f
+                        val charHeight = (tileW * 0.88f).coerceIn(82f, 114f)
 
-                        // Soft clouds
-                        drawCircle(Color.White.copy(alpha = 0.72f), 28f, Offset(w * 0.16f, h * 0.16f))
-                        drawCircle(Color.White.copy(alpha = 0.72f), 20f, Offset(w * 0.22f, h * 0.18f))
-                        drawCircle(Color.White.copy(alpha = 0.65f), 24f, Offset(w * 0.82f, h * 0.14f))
-                        // Soft Sun
-                        drawCircle(Color(0xFFF6D072).copy(alpha = 0.85f), 26f, Offset(w * 0.86f, h * 0.18f))
+                        // Soft drifting clouds
+                        val drift = if (reducedMotion) 0f else sin(worldPhase * 0.18f) * 20f
+                        drawCloud(Offset(w * 0.17f + drift, h * 0.16f), 26f, if (isEvening) Color(0x55FFE6C8) else Color(0xBBFFFFFF))
+                        drawCloud(Offset(w * 0.78f - drift * 0.7f, h * 0.14f), 22f, if (isEvening) Color(0x48FFD3A0) else Color(0xAAFFFFFF))
 
-                        // Base island plinth
-                        val islandDepth = 26f
-                        val top = Offset(originX, originY - 12f)
-                        val right = Offset(originX + tileW * 2.12f, originY + tileH * 2.0f)
-                        val bottom = Offset(originX, originY + tileH * 4.12f)
-                        val left = Offset(originX - tileW * 2.12f, originY + tileH * 2.0f)
-
-                        val sideLeft = Path().apply {
-                            moveTo(left.x, left.y)
-                            lineTo(bottom.x, bottom.y)
-                            lineTo(bottom.x, bottom.y + islandDepth)
-                            lineTo(left.x, left.y + islandDepth)
-                            close()
+                        // Sun or gentle crescent moon
+                        if (isEvening) {
+                            drawCircle(Color(0x33FFE08A), 38f, Offset(w * 0.86f, h * 0.19f))
+                            drawCircle(Color(0xFFFBE6A2), 20f, Offset(w * 0.86f, h * 0.19f))
+                            drawCircle(skyTop, 17f, Offset(w * 0.835f, h * 0.17f))
+                        } else {
+                            drawCircle(Color(0x33F6D072), 42f, Offset(w * 0.86f, h * 0.18f))
+                            drawCircle(Color(0xFFF6D072).copy(alpha = 0.92f), 24f, Offset(w * 0.86f, h * 0.18f))
                         }
-                        drawPath(sideLeft, Color(0xFFB58C5E))
 
-                        val sideRight = Path().apply {
-                            moveTo(right.x, right.y)
-                            lineTo(bottom.x, bottom.y)
-                            lineTo(bottom.x, bottom.y + islandDepth)
-                            lineTo(right.x, right.y + islandDepth)
-                            close()
-                        }
-                        drawPath(sideRight, Color(0xFF936E46))
+                        // Base island plinth with warm soil strata
+                        val islandDepth = 30f
+                        val right = Offset(originX + tileW * 2.15f, originY + tileH * 2.0f)
+                        val bottom = Offset(originX, originY + tileH * 4.15f)
+                        val left = Offset(originX - tileW * 2.15f, originY + tileH * 2.0f)
 
-                        // Gentle winding stream accent
                         drawPath(
                             Path().apply {
-                                moveTo(originX - tileW * 0.9f, originY + tileH * 0.45f)
-                                quadraticTo(originX + tileW * 0.2f, originY + tileH * 1.6f, originX + tileW * 1.2f, originY + tileH * 3.1f)
+                                moveTo(left.x, left.y)
+                                lineTo(bottom.x, bottom.y)
+                                lineTo(bottom.x, bottom.y + islandDepth)
+                                lineTo(left.x, left.y + islandDepth)
+                                close()
                             },
-                            color = Color(0xFF6BC7D6).copy(alpha = 0.45f),
-                            style = Stroke(width = 16f)
+                            Color(0xFFB58C5E)
+                        )
+                        drawPath(
+                            Path().apply {
+                                moveTo(right.x, right.y)
+                                lineTo(bottom.x, bottom.y)
+                                lineTo(bottom.x, bottom.y + islandDepth)
+                                lineTo(right.x, right.y + islandDepth)
+                                close()
+                            },
+                            Color(0xFF8C663F)
                         )
 
-                        // Draw 4x4 diamond tiles in painter's order (back to front)
+                        // Draw 4x4 diamond tiles with soft stone courtyard path
                         for (gx in 0..3) {
                             for (gy in 0..3) {
                                 val cx = originX + (gx - gy) * (tileW / 2f)
                                 val cy = originY + (gx + gy) * (tileH / 2f)
                                 val isSelected = selectedTile.first == gx && selectedTile.second == gy
+                                val isPathTile = (gx == 1 && gy in 1..3) || (gy == 2 && gx in 0..3)
                                 val altGrass = (gx + gy) % 2 == 0
-                                val fill = if (altGrass) meadowColor else meadowColor.copy(red = (meadowColor.red - 0.05f).coerceAtLeast(0f))
-                                drawIsoDiamond(cx, cy, tileW, tileH, fill, isSelected)
-
-                                // Draw placed building if present
-                                val building = profile.buildings.firstOrNull { it.gridX == gx && it.gridY == gy }
-                                if (building != null) {
-                                    drawIsoBuilding(cx, cy + tileH / 2f, tileW, tileH, building)
+                                val fill = when {
+                                    isPathTile -> Color(0xFFEBDAC0)
+                                    altGrass -> meadowColor
+                                    else -> meadowColor.copy(red = (meadowColor.red - 0.05f).coerceAtLeast(0f))
+                                }
+                                drawIsoDiamond(cx, cy, tileW, tileH, fill, isSelected && !exploreMode)
+                                if (isPathTile) {
+                                    drawOval(Color(0x44B59A73), Offset(cx - 10f, cy + tileH * 0.36f), Size(20f, 10f))
                                 }
                             }
                         }
 
-                        // Small subtle shadow/border ring under island
-                        drawLine(Color.Transparent, top, top)
-                    }
-
-                    // Character standing gracefully near the front courtyard
-                    Box(
-                        modifier = Modifier
-                            .align(Alignment.BottomStart)
-                            .padding(start = 16.dp, bottom = 12.dp)
-                            .clickable(onClick = onOpenCharacter)
-                    ) {
-                        CharacterAvatarCanvas(
-                            config = profile.character,
-                            size = 64.dp,
-                            animate = !reducedMotion
+                        // Gentle shimmering stream along outer corner
+                        val shimmer = if (reducedMotion) 0f else sin(worldPhase * 3.0f) * 3f
+                        drawPath(
+                            Path().apply {
+                                moveTo(originX - tileW * 0.92f, originY + tileH * 0.45f)
+                                quadraticTo(originX + tileW * 0.18f + shimmer, originY + tileH * 1.55f, originX + tileW * 1.18f, originY + tileH * 3.05f)
+                            },
+                            color = Color(0xFF5DC4D4).copy(alpha = if (isEvening) 0.40f else 0.56f),
+                            style = Stroke(width = 14f, cap = StrokeCap.Round)
                         )
+
+                        // Animated walk-target ripple ring when walking
+                        val walkDist = hypot(targetX - playerX, targetY - playerY)
+                        if (walkDist > 0.08f) {
+                            val tx = originX + (targetX - targetY) * (tileW / 2f)
+                            val ty = originY + (targetX + targetY) * (tileH / 2f) + tileH * 0.35f
+                            val ringR = 12f + (sin(worldPhase * 8f) + 1f) * 5f
+                            drawOval(
+                                color = Color(0xFFF3C65F).copy(alpha = 0.85f),
+                                topLeft = Offset(tx - ringR, ty - ringR * 0.5f),
+                                size = Size(ringR * 2f, ringR),
+                                style = Stroke(width = 3f)
+                            )
+                        }
+
+                        // Build painter's-order depth list: buildings + NPCs + roaming animals + player avatar!
+                        data class DepthDrawable(val depth: Float, val draw: DrawScope.() -> Unit)
+                        val drawList = mutableListOf<DepthDrawable>()
+
+                        profile.buildings.forEach { b ->
+                            val cx = originX + (b.gridX - b.gridY) * (tileW / 2f)
+                            val cy = originY + (b.gridX + b.gridY) * (tileH / 2f)
+                            drawList.add(
+                                DepthDrawable(depth = (b.gridX + b.gridY + 0.5f)) {
+                                    drawIsoBuilding(cx, cy + tileH / 2f, tileW, tileH, b, worldPhase, isEvening, reducedMotion)
+                                }
+                            )
+                        }
+
+                        // Scripted living NPCs using the SAME articulated CharacterRig
+                        scriptedNpcs.forEach { npc ->
+                            val nx = originX + (npc.gridX - npc.gridY) * (tileW / 2f)
+                            val ny = originY + (npc.gridX + npc.gridY) * (tileH / 2f) + tileH * 0.45f
+                            drawList.add(
+                                DepthDrawable(depth = npc.gridX + npc.gridY) {
+                                    drawStylizedCharacter(
+                                        config = npc.config,
+                                        centerX = nx,
+                                        feetY = ny,
+                                        heightPx = charHeight * 0.90f,
+                                        animState = if (reducedMotion) CharacterAnimState.IDLE else npc.defaultAnim,
+                                        phase = worldPhase + npc.id.length * 0.7f,
+                                        facingRight = npc.gridX < 2f,
+                                        showGroundShadow = true,
+                                        drawRoleBadgeColor = npc.badgeColor
+                                    )
+                                }
+                            )
+                        }
+
+                        // Friendly animated village animals walking/breathing directly in the world
+                        val catPos = animalIsoPosition("cat", worldPhase, reducedMotion)
+                        val catScreenX = originX + (catPos.first - catPos.second) * (tileW / 2f)
+                        val catScreenY = originY + (catPos.first + catPos.second) * (tileH / 2f) + tileH * 0.42f
+                        drawList.add(
+                            DepthDrawable(depth = catPos.first + catPos.second) {
+                                drawVillageCritter(
+                                    center = Offset(catScreenX, catScreenY),
+                                    bodyColor = Color(0xFFD99A52),
+                                    isHappy = profile.caredAnimals.contains("cat"),
+                                    phase = worldPhase,
+                                    reducedMotion = reducedMotion
+                                )
+                            }
+                        )
+
+                        // Player's customized articulated character!
+                        val px = originX + (playerX - playerY) * (tileW / 2f)
+                        val py = originY + (playerX + playerY) * (tileH / 2f) + tileH * 0.45f
+                        drawList.add(
+                            DepthDrawable(depth = playerX + playerY) {
+                                // Subtle warm spotlight halo under player avatar so kids always spot themselves
+                                drawOval(
+                                    color = Color(0x45F3C65F),
+                                    topLeft = Offset(px - 22f, py - 9f),
+                                    size = Size(44f, 18f)
+                                )
+                                drawStylizedCharacter(
+                                    config = profile.character,
+                                    centerX = px,
+                                    feetY = py,
+                                    heightPx = charHeight,
+                                    animState = if (reducedMotion && playerAnim != CharacterAnimState.WALK) CharacterAnimState.IDLE else playerAnim,
+                                    phase = worldPhase,
+                                    facingRight = facingRight,
+                                    showGroundShadow = true
+                                )
+                            }
+                        )
+
+                        drawList.sortedBy { it.depth }.forEach { it.draw(this) }
                     }
 
-                    // Day/Mood lighting button
-                    Surface(
+                    // Top bar: Region chip + Explore/Build mode toggle + Sky lighting toggle
+                    Row(
                         modifier = Modifier
-                            .align(Alignment.TopEnd)
-                            .padding(10.dp)
-                            .size(48.dp)
-                            .clickable(onClick = onCycleTheme)
-                            .testTag("village_theme_toggle"),
-                        shape = CircleShape,
-                        color = CreamSurface.copy(alpha = 0.9f),
-                        border = BorderStroke(1.dp, CreamBorder)
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .padding(10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(Icons.Rounded.WbSunny, contentDescription = "Sky light", tint = GoldWarm, modifier = Modifier.size(22.dp))
+                        Surface(
+                            shape = RoundedCornerShape(999.dp),
+                            color = EmeraldDeep.copy(alpha = 0.88f)
+                        ) {
+                            Text(
+                                text = "🏡 ${GameCatalog.regionNames[WorldRegion.MY_VILLAGE]?.get(language)}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = GoldSoft,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
+
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Surface(
+                                shape = RoundedCornerShape(999.dp),
+                                color = CreamSurface.copy(alpha = 0.94f),
+                                border = BorderStroke(1.dp, CreamBorder)
+                            ) {
+                                Row(modifier = Modifier.padding(3.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    ModePill(
+                                        selected = exploreMode,
+                                        icon = Icons.Rounded.DirectionsWalk,
+                                        label = LocalizedText("Walk", "Jalan", "مشي").get(language),
+                                        tag = "village_mode_explore",
+                                        onClick = { exploreMode = true }
+                                    )
+                                    ModePill(
+                                        selected = !exploreMode,
+                                        icon = Icons.Rounded.Build,
+                                        label = LocalizedText("Build", "Bina", "بناء").get(language),
+                                        tag = "village_mode_build",
+                                        onClick = { exploreMode = false; activeNpcDialogue = null }
+                                    )
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .clickable(onClick = onCycleTheme)
+                                    .testTag("village_theme_toggle"),
+                                shape = CircleShape,
+                                color = CreamSurface.copy(alpha = 0.92f),
+                                border = BorderStroke(1.dp, CreamBorder)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(Icons.Rounded.WbSunny, contentDescription = "Sky light", tint = if (isEvening) Color(0xFFF3C65F) else GoldWarm, modifier = Modifier.size(20.dp))
+                                }
+                            }
                         }
                     }
 
-                    // Title badge
-                    Surface(
+                    // Scripted NPC speech bubble overlay (non-AI, warm localized dialogue)
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = activeNpcDialogue != null,
+                        enter = fadeIn(),
+                        exit = fadeOut(),
                         modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .padding(10.dp),
-                        shape = RoundedCornerShape(999.dp),
-                        color = EmeraldDeep.copy(alpha = 0.88f)
+                            .align(Alignment.BottomCenter)
+                            .padding(horizontal = 12.dp, vertical = 10.dp)
                     ) {
-                        Text(
-                            text = "🏡 ${GameCatalog.regionNames[com.example.data.WorldRegion.MY_VILLAGE]?.get(language)}",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = GoldSoft,
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                        )
+                        activeNpcDialogue?.let { npc ->
+                            Surface(
+                                shape = RoundedCornerShape(20.dp),
+                                color = CreamSurface,
+                                border = BorderStroke(1.5.dp, npc.badgeColor),
+                                shadowElevation = 6.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                        Text(
+                                            text = "${npc.name.get(language)} · ${npc.role.get(language)}",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = EmeraldDeep
+                                        )
+                                        Text(
+                                            text = npc.line.get(language),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = InkDark
+                                        )
+                                    }
+                                    IconButton(
+                                        onClick = { activeNpcDialogue = null },
+                                        modifier = Modifier.testTag("npc_dialogue_close")
+                                    ) {
+                                        Icon(Icons.Rounded.Close, contentDescription = UiStrings.back(language), tint = InkMuted, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Selected tile action bar
+                // Emote & Animation control ribbon (genuine role-play joy!)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(CreamCardAlt.copy(alpha = 0.65f))
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = if (exploreMode)
+                            LocalizedText("Tap ground, cat or neighbour:", "Ketuk tanah, kucing atau jiran:", "انقر للمشي أو التحية:").get(language)
+                        else
+                            LocalizedText("Build mode:", "Mod bina:", "وضع البناء:").get(language),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = InkMuted,
+                        modifier = Modifier.weight(1f),
+                        maxLines = 1
+                    )
+                    EmoteButton("👋", LocalizedText("Wave", "Lambai", "تحية").get(language), "emote_wave_btn") {
+                        playerAnim = CharacterAnimState.WAVE
+                        emoteTimer = 2.0f
+                    }
+                    EmoteButton("💧", LocalizedText("Water", "Siram", "سقي").get(language), "emote_water_btn") {
+                        playerAnim = CharacterAnimState.WATER
+                        emoteTimer = 2.2f
+                    }
+                    EmoteButton("✨", LocalizedText("Cheer", "Ceria", "فرح").get(language), "emote_cheer_btn") {
+                        playerAnim = CharacterAnimState.CELEBRATE
+                        emoteTimer = 2.0f
+                    }
+                }
+
+                // Selected tile action bar (preserves full building/recolor/remove flows)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -405,7 +775,10 @@ fun VillageScreen(
                     Surface(
                         modifier = Modifier
                             .width(126.dp)
-                            .clickable { selectedType = type }
+                            .clickable {
+                                selectedType = type
+                                exploreMode = false
+                            }
                             .testTag("build_item_${type.id}"),
                         shape = RoundedCornerShape(20.dp),
                         color = if (active) EmeraldSoft else CreamSurface,
@@ -460,7 +833,6 @@ fun VillageScreen(
                     )
                 }
 
-                // Crop selector chips
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -493,7 +865,6 @@ fun VillageScreen(
                     }
                 }
 
-                // 4 interactive farm beds
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     profile.plots.forEach { plot ->
                         val plotBg = when {
@@ -507,9 +878,21 @@ fun VillageScreen(
                                 .height(104.dp)
                                 .clickable {
                                     when {
-                                        plot.cropType == null -> onPlantPlot(plot.index, selectedCrop)
-                                        plot.stage < 3 -> onWaterPlot(plot.index)
-                                        else -> onHarvestPlot(plot.index)
+                                        plot.cropType == null -> {
+                                            onPlantPlot(plot.index, selectedCrop)
+                                            playerAnim = CharacterAnimState.CARE
+                                            emoteTimer = 1.6f
+                                        }
+                                        plot.stage < 3 -> {
+                                            onWaterPlot(plot.index)
+                                            playerAnim = CharacterAnimState.WATER
+                                            emoteTimer = 1.8f
+                                        }
+                                        else -> {
+                                            onHarvestPlot(plot.index)
+                                            playerAnim = CharacterAnimState.CELEBRATE
+                                            emoteTimer = 2.0f
+                                        }
                                     }
                                 }
                                 .testTag("farm_plot_${plot.index}"),
@@ -600,7 +983,11 @@ fun VillageScreen(
                             Text("💚", fontSize = 20.sp, modifier = Modifier.padding(horizontal = 8.dp))
                         } else {
                             OutlinedButton(
-                                onClick = { onCareAnimal(animal.id) },
+                                onClick = {
+                                    onCareAnimal(animal.id)
+                                    playerAnim = CharacterAnimState.CARE
+                                    emoteTimer = 1.8f
+                                },
                                 shape = RoundedCornerShape(999.dp),
                                 border = BorderStroke(1.dp, TurquoiseAccent),
                                 contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
@@ -614,7 +1001,6 @@ fun VillageScreen(
             }
         }
 
-        // Gentle non-monetary disclaimer
         Text(
             text = UiStrings.fictionalNotice(language),
             style = MaterialTheme.typography.bodySmall,
@@ -624,6 +1010,61 @@ fun VillageScreen(
                 .fillMaxWidth()
                 .padding(bottom = 10.dp)
         )
+    }
+}
+
+private data class QuadTheme(val top: Color, val mid: Color, val meadow: Color, val evening: Boolean)
+
+private fun animalIsoPosition(id: String, phase: Float, reducedMotion: Boolean): Pair<Float, Float> {
+    if (reducedMotion) return 2.55f to 3.15f
+    val swayX = sin(phase * 0.55f) * 0.35f
+    val swayY = sin(phase * 0.35f + 1f) * 0.20f
+    return (2.55f + swayX) to (3.15f + swayY)
+}
+
+@Composable
+private fun ModePill(
+    selected: Boolean,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    tag: String,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .height(40.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(if (selected) EmeraldDeep else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp)
+            .testTag(tag),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Icon(icon, contentDescription = null, tint = if (selected) GoldSoft else InkMuted, modifier = Modifier.size(16.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (selected) CreamSurface else InkDark,
+            fontWeight = FontWeight.Bold
+        )
+    }
+}
+
+@Composable
+private fun EmoteButton(emoji: String, contentDesc: String, tag: String, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier
+            .size(48.dp)
+            .clickable(onClick = onClick)
+            .testTag(tag),
+        shape = CircleShape,
+        color = CreamSurface,
+        border = BorderStroke(1.dp, CreamBorder)
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Text(emoji, fontSize = 20.sp)
+        }
     }
 }
 
@@ -658,6 +1099,47 @@ private fun QuickActionPill(
     }
 }
 
+private fun DrawScope.drawCloud(center: Offset, r: Float, color: Color) {
+    drawCircle(color, r, center)
+    drawCircle(color, r * 0.72f, Offset(center.x + r * 0.85f, center.y + r * 0.16f))
+    drawCircle(color, r * 0.65f, Offset(center.x - r * 0.78f, center.y + r * 0.22f))
+}
+
+private fun DrawScope.drawVillageCritter(
+    center: Offset,
+    bodyColor: Color,
+    isHappy: Boolean,
+    phase: Float,
+    reducedMotion: Boolean
+) {
+    val hop = if (reducedMotion) 0f else kotlin.math.abs(sin(phase * 3.8f)) * -4f
+    val y = center.y + hop
+    // Ground contact shadow
+    drawOval(Color(0x330F382B), Offset(center.x - 14f, center.y - 4f), Size(28f, 9f))
+    // Tail wag
+    val tailWag = if (reducedMotion) 0f else sin(phase * 6f) * 5f
+    drawLine(bodyColor, Offset(center.x - 10f, y - 10f), Offset(center.x - 20f, y - 20f + tailWag), strokeWidth = 5f, cap = StrokeCap.Round)
+    // Body
+    drawOval(bodyColor, Offset(center.x - 12f, y - 17f), Size(24f, 15f))
+    // Head
+    drawCircle(bodyColor, 10f, Offset(center.x + 10f, y - 18f))
+    // Ears
+    drawPath(Path().apply {
+        moveTo(center.x + 4f, y - 25f); lineTo(center.x + 6f, y - 34f); lineTo(center.x + 12f, y - 27f); close()
+    }, bodyColor)
+    drawPath(Path().apply {
+        moveTo(center.x + 12f, y - 27f); lineTo(center.x + 17f, y - 34f); lineTo(center.x + 19f, y - 24f); close()
+    }, bodyColor)
+    // Eyes
+    drawCircle(Color(0xFF1F2421), 1.8f, Offset(center.x + 8f, y - 19f))
+    drawCircle(Color(0xFF1F2421), 1.8f, Offset(center.x + 14f, y - 19f))
+    // Floating kindness indicator when happy
+    if (isHappy) {
+        val rise = if (reducedMotion) 0f else (phase * 12f) % 14f
+        drawCircle(Color(0xFFD85B45).copy(alpha = 0.85f), 4f, Offset(center.x + 12f, y - 40f - rise))
+    }
+}
+
 private fun DrawScope.drawIsoDiamond(
     cx: Float,
     cy: Float,
@@ -686,75 +1168,65 @@ private fun DrawScope.drawIsoBuilding(
     cy: Float,
     tileW: Float,
     tileH: Float,
-    building: PlacedBuilding
+    building: PlacedBuilding,
+    worldPhase: Float,
+    isEvening: Boolean,
+    reducedMotion: Boolean
 ) {
     val accent = buildingTints[building.tintIndex.mod(buildingTints.size)]
     val wallLeft = Color(0xFFFAF3E3)
-    val wallRight = Color(0xFFE9DEC7)
+    val wallRight = Color(0xFFE5D9BF)
 
     when (building.type) {
         BuildingType.HOME, BuildingType.LIBRARY_NOOK, BuildingType.WORKSHOP, BuildingType.PAVILION -> {
             val bw = tileW * 0.46f
-            val bh = if (building.type == BuildingType.HOME) tileH * 0.95f else tileH * 0.80f
-            // Left wall
-            drawPath(
-                Path().apply {
-                    moveTo(cx - bw, cy)
-                    lineTo(cx, cy + tileH * 0.25f)
-                    lineTo(cx, cy + tileH * 0.25f - bh)
-                    lineTo(cx - bw, cy - bh)
-                    close()
-                },
-                wallLeft
-            )
-            // Right wall
-            drawPath(
-                Path().apply {
-                    moveTo(cx + bw, cy)
-                    lineTo(cx, cy + tileH * 0.25f)
-                    lineTo(cx, cy + tileH * 0.25f - bh)
-                    lineTo(cx + bw, cy - bh)
-                    close()
-                },
-                wallRight
-            )
-            // Cozy arched door
+            val bh = if (building.type == BuildingType.HOME) tileH * 0.96f else tileH * 0.82f
+            drawPath(Path().apply {
+                moveTo(cx - bw, cy); lineTo(cx, cy + tileH * 0.25f)
+                lineTo(cx, cy + tileH * 0.25f - bh); lineTo(cx - bw, cy - bh); close()
+            }, wallLeft)
+            drawPath(Path().apply {
+                moveTo(cx + bw, cy); lineTo(cx, cy + tileH * 0.25f)
+                lineTo(cx, cy + tileH * 0.25f - bh); lineTo(cx + bw, cy - bh); close()
+            }, wallRight)
+            // Warm glowing arched doorway & window in evening mode!
             drawCircle(Color(0xFF6B4E34), bw * 0.22f, Offset(cx - bw * 0.46f, cy - bh * 0.14f))
-            // Dome roof
+            drawRoundRect(
+                color = if (isEvening) Color(0xFFFFD978) else Color(0xFF83C5D4),
+                topLeft = Offset(cx + bw * 0.28f, cy - bh * 0.56f),
+                size = Size(bw * 0.30f, bh * 0.28f),
+                cornerRadius = CornerRadius(4f)
+            )
+            // Soft dome roof + finial
             drawCircle(accent, bw * 0.72f, Offset(cx, cy - bh * 0.92f))
             drawCircle(Color(0xFFF3C65F), bw * 0.12f, Offset(cx, cy - bh * 1.66f))
         }
         BuildingType.BAKERY_STALL -> {
             val bw = tileW * 0.42f
             val bh = tileH * 0.65f
-            drawRect(Color(0xFF9C6D44), Offset(cx - bw * 0.85f, cy - bh * 0.7f), androidx.compose.ui.geometry.Size(bw * 1.7f, bh * 0.7f))
-            // Striped awning
-            drawPath(
-                Path().apply {
-                    moveTo(cx - bw * 1.05f, cy - bh * 0.5f)
-                    lineTo(cx, cy - bh * 1.25f)
-                    lineTo(cx + bw * 1.05f, cy - bh * 0.5f)
-                    close()
-                },
-                accent
-            )
+            drawRect(Color(0xFF9C6D44), Offset(cx - bw * 0.85f, cy - bh * 0.7f), Size(bw * 1.7f, bh * 0.7f))
+            drawPath(Path().apply {
+                moveTo(cx - bw * 1.05f, cy - bh * 0.5f); lineTo(cx, cy - bh * 1.25f); lineTo(cx + bw * 1.05f, cy - bh * 0.5f); close()
+            }, accent)
             drawCircle(Color(0xFFF3C65F), bw * 0.16f, Offset(cx - bw * 0.28f, cy - bh * 0.3f))
             drawCircle(Color(0xFFD88F3C), bw * 0.14f, Offset(cx + bw * 0.25f, cy - bh * 0.3f))
         }
         BuildingType.FRUIT_TREE -> {
-            drawRect(Color(0xFF7D5636), Offset(cx - 5f, cy - tileH * 0.75f), androidx.compose.ui.geometry.Size(10f, tileH * 0.8f))
-            drawCircle(accent.copy(green = (accent.green + 0.15f).coerceAtMost(0.85f)), tileW * 0.28f, Offset(cx, cy - tileH * 0.9f))
-            drawCircle(Color(0xFF6BA648), tileW * 0.20f, Offset(cx - 14f, cy - tileH * 0.72f))
-            drawCircle(Color(0xFF83C55E), tileW * 0.19f, Offset(cx + 14f, cy - tileH * 0.72f))
+            val sway = if (reducedMotion) 0f else sin(worldPhase * 1.6f + building.gridX) * 4f
+            drawRect(Color(0xFF7D5636), Offset(cx - 5f, cy - tileH * 0.75f), Size(10f, tileH * 0.8f))
+            drawCircle(accent.copy(green = (accent.green + 0.15f).coerceAtMost(0.85f)), tileW * 0.28f, Offset(cx + sway, cy - tileH * 0.9f))
+            drawCircle(Color(0xFF6BA648), tileW * 0.20f, Offset(cx - 14f + sway * 0.8f, cy - tileH * 0.72f))
+            drawCircle(Color(0xFF83C55E), tileW * 0.19f, Offset(cx + 14f + sway * 0.8f, cy - tileH * 0.72f))
         }
         BuildingType.FOUNTAIN, BuildingType.WATER_WELL -> {
-            drawOval(Color(0xFFE7DFCF), Offset(cx - tileW * 0.30f, cy - tileH * 0.28f), androidx.compose.ui.geometry.Size(tileW * 0.60f, tileH * 0.56f))
-            drawOval(Color(0xFF5DC4D4), Offset(cx - tileW * 0.22f, cy - tileH * 0.20f), androidx.compose.ui.geometry.Size(tileW * 0.44f, tileH * 0.40f))
-            drawCircle(Color.White.copy(alpha = 0.85f), 5f, Offset(cx, cy - tileH * 0.38f))
-            drawCircle(accent, 4f, Offset(cx, cy - tileH * 0.55f))
+            val ripple = if (reducedMotion) 0f else sin(worldPhase * 4.5f) * 2.5f
+            drawOval(Color(0xFFE7DFCF), Offset(cx - tileW * 0.30f, cy - tileH * 0.28f), Size(tileW * 0.60f, tileH * 0.56f))
+            drawOval(Color(0xFF5DC4D4), Offset(cx - tileW * 0.22f, cy - tileH * 0.20f), Size(tileW * 0.44f, tileH * 0.40f))
+            drawCircle(Color.White.copy(alpha = 0.88f), 5f + ripple * 0.4f, Offset(cx, cy - tileH * 0.38f + ripple))
+            drawCircle(accent, 4f, Offset(cx, cy - tileH * 0.56f))
         }
         BuildingType.GARDEN_BED, BuildingType.FLOWER_PATCH -> {
-            drawOval(Color(0xFF9C7248), Offset(cx - tileW * 0.28f, cy - tileH * 0.22f), androidx.compose.ui.geometry.Size(tileW * 0.56f, tileH * 0.44f))
+            drawOval(Color(0xFF9C7248), Offset(cx - tileW * 0.28f, cy - tileH * 0.22f), Size(tileW * 0.56f, tileH * 0.44f))
             val dotColor = if (building.type == BuildingType.FLOWER_PATCH) accent else Color(0xFF4CA84A)
             drawCircle(dotColor, 8f, Offset(cx - 10f, cy - 6f))
             drawCircle(if (building.type == BuildingType.FLOWER_PATCH) Color(0xFFF3C65F) else Color(0xFF68BE55), 8f, Offset(cx + 10f, cy - 4f))
@@ -771,19 +1243,16 @@ private fun DrawScope.drawIsoBuilding(
                 color = accent,
                 style = Stroke(width = 9f)
             )
+            if (isEvening) {
+                drawCircle(Color(0x55FFE07D), 22f, Offset(cx, cy - tileH * 0.95f))
+            }
             drawCircle(Color(0xFFF3C65F), 8f, Offset(cx, cy - tileH * 0.95f))
         }
         BuildingType.ANIMAL_SHELTER -> {
-            drawRoundRect(Color(0xFFE7CEAA), Offset(cx - tileW * 0.25f, cy - tileH * 0.58f), androidx.compose.ui.geometry.Size(tileW * 0.50f, tileH * 0.58f), androidx.compose.ui.geometry.CornerRadius(10f))
-            drawPath(
-                Path().apply {
-                    moveTo(cx - tileW * 0.30f, cy - tileH * 0.52f)
-                    lineTo(cx, cy - tileH * 0.92f)
-                    lineTo(cx + tileW * 0.30f, cy - tileH * 0.52f)
-                    close()
-                },
-                accent
-            )
+            drawRoundRect(Color(0xFFE7CEAA), Offset(cx - tileW * 0.25f, cy - tileH * 0.58f), Size(tileW * 0.50f, tileH * 0.58f), CornerRadius(10f))
+            drawPath(Path().apply {
+                moveTo(cx - tileW * 0.30f, cy - tileH * 0.52f); lineTo(cx, cy - tileH * 0.92f); lineTo(cx + tileW * 0.30f, cy - tileH * 0.52f); close()
+            }, accent)
             drawCircle(Color(0xFF5A402A), 7f, Offset(cx, cy - tileH * 0.20f))
         }
     }

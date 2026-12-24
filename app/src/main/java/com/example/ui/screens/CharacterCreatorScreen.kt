@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,6 +49,7 @@ import com.example.data.AppLanguage
 import com.example.data.CharacterConfig
 import com.example.data.LocalizedText
 import com.example.data.UiStrings
+import com.example.ui.components.CharacterAnimState
 import com.example.ui.components.CharacterAvatarCanvas
 import com.example.ui.components.GeometricHeaderPattern
 import com.example.ui.components.backpackColors
@@ -76,6 +78,8 @@ fun CharacterCreatorScreen(
 ) {
     var name by remember { mutableStateOf(currentName) }
     var config by remember { mutableStateOf(initialConfig) }
+    var previewAnim by remember { mutableStateOf(CharacterAnimState.IDLE) }
+    var facingRight by remember { mutableStateOf(true) }
 
     Column(
         modifier = modifier
@@ -111,12 +115,67 @@ fun CharacterCreatorScreen(
                     modifier = Modifier.align(Alignment.Center),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    CharacterAvatarCanvas(config = config, size = 148.dp, animate = !reducedMotion)
+                    CharacterAvatarCanvas(
+                        config = config,
+                        size = 152.dp,
+                        animate = !reducedMotion,
+                        animState = previewAnim,
+                        facingRight = facingRight
+                    )
                     Text(
                         text = name.ifBlank { "Aiman" },
                         style = MaterialTheme.typography.titleMedium,
                         color = EmeraldDeep
                     )
+                }
+            }
+        }
+
+        // Live animation preview bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            listOf(
+                CharacterAnimState.IDLE to LocalizedText("Idle", "Sedia", "وقوف"),
+                CharacterAnimState.WALK to LocalizedText("Walk", "Jalan", "مشي"),
+                CharacterAnimState.WAVE to LocalizedText("Wave", "Lambai", "تحية"),
+                CharacterAnimState.WATER to LocalizedText("Water", "Siram", "سقي"),
+                CharacterAnimState.CELEBRATE to LocalizedText("Cheer", "Ceria", "فرح")
+            ).forEach { (state, label) ->
+                val selected = previewAnim == state
+                Surface(
+                    modifier = Modifier
+                        .height(48.dp)
+                        .clickable { previewAnim = state }
+                        .testTag("char_anim_${state.name.lowercase()}"),
+                    shape = RoundedCornerShape(999.dp),
+                    color = if (selected) EmeraldPrimary else CreamSurface,
+                    border = BorderStroke(1.dp, if (selected) EmeraldDeep else CreamBorder)
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp)) {
+                        Text(
+                            text = label.get(language),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = if (selected) Color.White else InkDark,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
+            }
+            Surface(
+                modifier = Modifier
+                    .height(48.dp)
+                    .clickable { facingRight = !facingRight }
+                    .testTag("char_flip_facing"),
+                shape = RoundedCornerShape(999.dp),
+                color = CreamSurface,
+                border = BorderStroke(1.dp, CreamBorder)
+            ) {
+                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp)) {
+                    Text("↔️", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
