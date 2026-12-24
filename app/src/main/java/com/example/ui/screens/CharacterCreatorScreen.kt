@@ -89,11 +89,22 @@ fun CharacterCreatorScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onBack, modifier = Modifier.testTag("character_back_button")) {
-                Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = UiStrings.back(language), tint = InkDark)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
+                IconButton(onClick = onBack, modifier = Modifier.testTag("character_back_button")) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = UiStrings.back(language), tint = InkDark)
+                }
+                Text(UiStrings.charTitle(language), style = MaterialTheme.typography.headlineSmall, color = InkDark)
             }
-            Text(UiStrings.charTitle(language), style = MaterialTheme.typography.headlineSmall, color = InkDark)
+            com.example.ui.components.KhalifaBrandBadge(
+                language = language,
+                compact = true,
+                showSubtitle = false
+            )
         }
 
         // Character preview pedestal

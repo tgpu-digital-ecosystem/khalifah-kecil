@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Official KHALIFA WORLD Brand Palette -->
+    <color name="brand_emerald">#0F4C3A</color>
+    <color name="brand_primary_green">#156E55</color>
+    <color name="brand_turquoise">#219690</color>
+    <color name="brand_cream">#FBF7EE</color>
+    <color name="brand_gold">#D79B2A</color>
+    <!-- Exact corner sample of ic_khalifa_icon_art.jpg so adaptive icon has zero box seam -->
+    <color name="launcher_icon_bg">#0B4B3A</color>
+</resources>

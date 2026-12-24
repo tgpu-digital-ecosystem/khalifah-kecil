@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 380" width="1200" height="380" role="img" aria-label="KHALIFA WORLD Bilingual Light Lockup">
+  <title>KHALIFA WORLD / عالم خليفة — Light Logo Lockup</title>
+  <rect width="1200" height="380" fill="#FBF7EE"/>
+  <rect y="370" width="1200" height="10" fill="#156E55"/>
+  <image href="khalifa_kecil_symbol_only.png" x="52" y="54" width="276" height="260" preserveAspectRatio="xMidYMid meet"/>
+  <text x="366" y="156" font-family="Fredoka, 'Noto Kufi Arabic', sans-serif" font-weight="700" font-size="68" fill="#0F4C3A">KHALIFA WORLD</text>
+  <text x="366" y="232" direction="rtl" unicode-bidi="embed" text-anchor="end" dx="520" font-family="'Noto Kufi Arabic', sans-serif" font-weight="700" font-size="52" fill="#156E55">عالم خليفة</text>
+  <text x="368" y="294" font-family="Fredoka, 'Noto Kufi Arabic', sans-serif" font-weight="600" font-size="25" fill="#D79B2A">Build a Better World.</text>
+  <text x="646" y="294" direction="rtl" unicode-bidi="embed" font-family="'Noto Kufi Arabic', sans-serif" font-weight="500" font-size="23" fill="#53635C">نبني عالماً أفضل</text>
+</svg>

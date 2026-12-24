@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Native Android 12+ splash icon wrapper keeping the approved emblem centered inside circular splash mask -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="160dp"
+        android:height="160dp"
+        android:drawable="@drawable/img_tgpu_khalifah_logo"
+        android:gravity="center" />
+</layer-list>

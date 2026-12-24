@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="Khalifa World Emblem">
+  <title>Khalifa World — Domed Cottage Emblem</title>
+  <!-- Background badge (Emerald Deep #0F4C3A) -->
+  <rect width="512" height="512" rx="108" fill="#0F4C3A"/>
+  <!-- Outer golden amber arch border (#D79B2A) -->
+  <path d="M104,264 C104,162 172,96 256,96 C340,96 408,162 408,264 L408,366 C408,390 390,404 366,404 L146,404 C122,404 104,390 104,366 Z" fill="#D79B2A"/>
+  <!-- Inner deep emerald contour -->
+  <path d="M124,266 C124,176 184,116 256,116 C328,116 388,176 388,266 L388,360 C388,376 376,386 360,386 L152,386 C136,386 124,376 124,360 Z" fill="#0F4C3A"/>
+  <!-- Turquoise cottage body (#219690) -->
+  <path d="M132,268 C132,184 188,124 256,124 C324,124 380,184 380,268 L380,356 C380,370 370,378 356,378 L156,378 C142,378 132,370 132,356 Z" fill="#219690"/>
+  <!-- Scalloped primary green roof (#156E55) -->
+  <path d="M132,258 C132,180 188,124 256,124 C324,124 380,180 380,258 C362,276 336,276 318,258 C300,276 274,276 256,258 C238,276 212,276 194,258 C176,276 150,276 132,258 Z" fill="#156E55" stroke="#0F4C3A" stroke-width="6"/>
+  <!-- Upper roof highlight scallops -->
+  <path d="M168,200 C186,216 210,216 228,200 C246,216 266,216 284,200 C302,216 326,216 344,200" fill="none" stroke="#3FA87F" stroke-width="8" stroke-linecap="round"/>
+  <!-- Glowing crescent lantern above doorway -->
+  <circle cx="256" cy="216" r="24" fill="#D79B2A" opacity="0.28"/>
+  <path d="M266,202 A16,16 0 1,0 266,230 A12,12 0 1,1 266,202 Z" fill="#FBF7EE"/>
+  <!-- Arched golden doorway frame -->
+  <path d="M208,378 L208,300 C208,268 230,248 256,248 C282,248 304,268 304,300 L304,378 Z" fill="#D79B2A"/>
+  <!-- Dark doorway interior -->
+  <path d="M220,378 L220,304 C220,278 236,260 256,260 C276,260 292,278 292,304 L292,378 Z" fill="#0F4C3A"/>
+  <!-- Cream ajar wooden door leaf -->
+  <path d="M292,378 L340,362 L340,298 C340,276 318,264 292,272 Z" fill="#FBF7EE" stroke="#0F4C3A" stroke-width="5"/>
+  <!-- Sprouting green seedling (growth, care & amanah) -->
+  <path d="M256,374 L256,320" stroke="#6BA648" stroke-width="9" stroke-linecap="round"/>
+  <path d="M256,348 C234,348 224,334 226,320 C242,320 254,330 256,348 Z" fill="#6BA648"/>
+  <path d="M256,336 C278,336 288,320 286,306 C270,306 258,318 256,336 Z" fill="#7EC05A"/>
+</svg>

@@ -449,6 +449,35 @@ fun ParentWorkspaceScreen(
                     }
                 }
             }
+
+            ParentCard(
+                title = LocalizedText("About Khalifa World", "Tentang Khalifa World", "حول عالم خليفة").get(language)
+            ) {
+                com.example.ui.components.KhalifaBrandBadge(
+                    language = language,
+                    compact = false,
+                    showSubtitle = true
+                )
+                Text(
+                    text = LocalizedText(
+                        "KHALIFA WORLD 3.0 (3.0.0-p0) — An educational initiative inside TGPU Digital Ecosystem. Offline-first, zero ads, zero tracking.",
+                        "KHALIFA WORLD 3.0 (3.0.0-p0) — Inisiatif pendidikan dalam Ekosistem Digital TGPU. Luar talian sepenuhnya, tiada iklan, tiada penjejakan.",
+                        "عالم خليفة 3.0 (3.0.0-p0) — مبادرة تعليمية ضمن منظومة TGPU الرقمية. يعمل دون إنترنت، بدون إعلانات، بدون تتبّع."
+                    ).get(language),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = InkMuted
+                )
+                Text(
+                    text = LocalizedText(
+                        "Arabic typography: Noto Kufi Arabic (SIL Open Font License 1.1, bundled offline in assets/fonts/OFL.txt).",
+                        "Tipografi Arab: Noto Kufi Arabic (Lesen Fon Terbuka SIL 1.1, disertakan luar talian di assets/fonts/OFL.txt).",
+                        "الخط العربي: Noto Kufi Arabic (رخصة الخط المفتوح SIL 1.1، مضمّن دون إنترنت في assets/fonts/OFL.txt)."
+                    ).get(language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = InkMuted
+                )
+            }
+
             Spacer(Modifier.height(12.dp))
         }
     }
@@ -521,6 +550,11 @@ private fun ParentalMathGate(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                com.example.ui.components.KhalifaBrandBadge(
+                    language = language,
+                    compact = true,
+                    showSubtitle = false
+                )
                 Box(
                     modifier = Modifier
                         .size(56.dp)

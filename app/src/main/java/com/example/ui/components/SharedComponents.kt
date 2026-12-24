@@ -40,11 +40,18 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
+import com.example.R
 import com.example.data.AppLanguage
 import com.example.data.CharacterConfig
 import com.example.data.Resources
@@ -290,3 +297,54 @@ fun CharacterAvatarCanvas(
         }
     }
 }
+
+@Composable
+fun KhalifaBrandBadge(
+    language: AppLanguage,
+    compact: Boolean = false,
+    showSubtitle: Boolean = true,
+    modifier: Modifier = Modifier
+) {
+    val previewPainter = if (LocalInspectionMode.current) {
+        painterResource(R.drawable.img_tgpu_khalifah_logo)
+    } else null
+    val iconSize = if (compact) 36.dp else 48.dp
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        AsyncImage(
+            model = R.drawable.img_tgpu_khalifah_logo,
+            contentDescription = stringResource(R.string.cd_app_logo),
+            placeholder = previewPainter,
+            error = previewPainter,
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .size(iconSize)
+                .clip(RoundedCornerShape(if (compact) 10.dp else 14.dp))
+                .background(CreamSurface)
+                .border(1.dp, CreamBorder, RoundedCornerShape(if (compact) 10.dp else 14.dp))
+                .padding(3.dp)
+        )
+        androidx.compose.foundation.layout.Column {
+            Text(
+                text = if (language == AppLanguage.AR) "عالم خليفة" else "Khalifa World",
+                style = if (compact) MaterialTheme.typography.titleSmall else MaterialTheme.typography.titleMedium,
+                color = EmeraldDeep,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (showSubtitle) {
+                Text(
+                    text = if (language == AppLanguage.AR) "نبني عالماً أفضل" else "TGPU • Build a Better World.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GoldWarm,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+

@@ -71,3 +71,31 @@
   - [ ] Verify mobile portrait/landscape and tablet portrait/landscape layouts for zero clipping or overlap.
   - [ ] Confirm airplane-mode offline rendering with zero network errors.
 
+
+---
+
+## Official Brand Identity & Asset Consolidation Verification Record
+- **Compile Result**: `compile_applet` **PASSED** (`BUILD SUCCESSFUL`).
+- **Unit Test Task**: `./gradlew :app:testDebugUnitTest --no-daemon` → `BUILD SUCCESSFUL` (**`NO-SOURCE`**: 0 unit test files exist yet).
+- **APK Path**: `app/build/outputs/apk/debug/app-debug.apk`
+- **APK Size**: `22,855,923` bytes
+- **APK SHA-256**: `ff6b47774c4f235dc7aaaf3e95dccb66cc8e5c86fb7b44bf6cc167da0664d2f7`
+- **Manifest Safety Audit**: `Forbidden permissions: []`, `allowBackup=false`, `supportsRtl=true`.
+- **Verified Inside Compiled APK ZIP (`[OK]` 12/12)**:
+  - `res/drawable/ic_launcher_monochrome.xml`
+  - `res/drawable/ic_splash_logo.xml`
+  - `res/drawable/ic_launcher_foreground.xml` (`88dp` safe-zone sizing)
+  - `res/drawable/ic_launcher_background.xml` (`#0B4B3A` exact match)
+  - `res/drawable/img_tgpu_khalifah_logo.png` (approved heritage crest)
+  - `res/drawable/ic_khalifa_icon_art.jpg` (`1024×1024`)
+  - `res/mipmap-anydpi-v26/ic_launcher.xml` & `ic_launcher_round.xml` (adaptive + `<monochrome>`)
+  - `res/mipmap-xxxhdpi-v4/ic_launcher.png` & `ic_launcher_round.png` (visually inspected round icon: clean margin, zero clipping)
+  - `res/font/noto_kufi_arabic_variable.ttf` (`434,204` B, `wght` 100–900, 1,706 glyphs)
+  - `assets/fonts/OFL.txt` (SIL OFL 1.1)
+- **Visual Inspection Done Inside Container (Design Assets Only)**:
+  - Inspected `brand/play_store/ic_google_play_512.png`, `brand/play_store/feature_graphic_1024x500.png`, `brand/logos/khalifa_kecil_symbol_only.png`, `brand/logos/khalifa_world_logo_light.png`, `brand/logos/khalifa_world_logo_dark.png`, and `app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png` (caught & fixed round-icon corner breathing room from `76%` → `66%`).
+- **Promotional Illustrations vs. Genuine Screenshots (Explicit Disclosure)**:
+  - **Promotional Illustrations**: `brand/play_store/feature_graphic_1024x500.png`, `promo_village_hero_1376x768.jpg`, `promo_souq_honesty_1376x768.jpg`, `promo_city_knowledge_1376x768.jpg`.
+  - **Genuine Runtime Android Screenshots**: **NOT generated inside this container** (no emulator / AVD / `adb`). Dot & ChatGPT must capture real device/AVD screenshots of the launcher icon, themed monochrome icon, Android 12+ splash screen, Welcome/EN/BM/AR, Character Creator, Village, 3 mini-games, Passport, and Parent Workspace + About card.
+
+

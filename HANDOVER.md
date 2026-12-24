@@ -144,3 +144,32 @@
 4. **Play Console Reconciliation**: Reconcile `applicationId` and production release upload keystore on `moesaffin@gmail.com` before any Google Play upload.
 5. **Web Asset Note**: This workspace is the native Android project only; legacy web assets (`khalifah.tgpu.my`) remain preserved separately in the original GitHub commit baseline.
 
+
+---
+
+## Official Brand Identity & Asset Consolidation (Final Branding Build)
+- **Prior Reviewed Baseline (founder-cited)**: Commit `0e13ff7d55dba4e9da071735aa2ba0295fbbb213`, Android CI `#51640390625` passed.
+- **Local Git Status**: `.git` is absent inside this build container — no new commit SHA was generated or pushed here. Push from the synced Git repository for Dot & ChatGPT acceptance testing.
+- **Approved Master Logo Preserved**: Kept `khalifah-kecil-logo.png` (`1312×1199` RGBA) and `app/src/main/res/drawable/img_tgpu_khalifah_logo.png` intact (zero replacement concepts needed because the official approved emblem already exists).
+- **Official Colour System Consolidated**: Added `app/src/main/res/values/colors.xml` matching `Color.kt` (`#0F4C3A`, `#156E55`, `#219690`, `#FBF7EE`, `#D79B2A`) plus exact corner sample `#0B4B3A` for seamless adaptive icon edges.
+- **Android Icon & Native Splash Consolidation**:
+  - `ic_launcher_foreground.xml`: Sized to `88dp` (`~56.7dp` cottage emblem inside `66dp` circular safe zone — zero clipped corners).
+  - `ic_launcher_background.xml`: Exact `#0B4B3A` match.
+  - `ic_launcher_monochrome.xml`: Added Android 13+ single-color themed icon silhouette, wired in `mipmap-anydpi-v26/ic_launcher.xml` & `ic_launcher_round.xml`.
+  - Legacy mipmaps (`mdpi`–`xxxhdpi`): Regenerated crisp square (`76%` cottage) & true inscribed-circle transparent round (`66%` cottage) RGBA PNGs.
+  - Native Android 12+ splash screen (`values-v31/themes.xml` + `ic_splash_logo.xml`): Warm cream `#FBF7EE` + centered approved emblem, zero artificial delay.
+- **In-App Brand Consistency (`KhalifaBrandBadge`)**: Applied across Welcome/Onboarding, Character Creator header, Parental Math Gate, and a new **About Khalifa World** card inside Parent Workspace (with version `3.0.0-p0`, TGPU credit, offline privacy note, and `Noto Kufi Arabic` SIL OFL 1.1 attribution).
+- **Official Marketing & Brand Kit (`brand/`)**: See `brand/BRAND_GUIDELINES.md` for complete inventory, dimensions, origins, and licenses:
+  - `brand/logos/`: approved master PNG, symbol-only PNG, transparent & emerald `1024×1024` icon masters, vector `khalifa_world_mark.svg` & `khalifa_world_monochrome.svg`, light/dark horizontal lockup PNGs (`Fredoka`) + bilingual RTL lockup SVGs (`Fredoka` + `Noto Kufi Arabic`).
+  - `brand/play_store/`: `ic_google_play_512.png` (`512×512`), `feature_graphic_1024x500.png` (`1024×500`, composited from real `img_village_hero.jpg` + cottage emblem + `Fredoka`), and promotional banner copies.
+- **Latest Verified Build**:
+  - **APK Path**: `app/build/outputs/apk/debug/app-debug.apk`
+  - **APK Size**: `22,855,923` bytes
+  - **APK SHA-256**: `ff6b47774c4f235dc7aaaf3e95dccb66cc8e5c86fb7b44bf6cc167da0664d2f7`
+  - **Package ID (unchanged)**: `com.aistudio.khalifaworld.khtgpu` (`3.0.0-p0`, `versionCode = 1`)
+  - **Unit Test Task**: `./gradlew :app:testDebugUnitTest --no-daemon` → `BUILD SUCCESSFUL` (`NO-SOURCE`).
+  - **Permissions**: Zero forbidden/dangerous/network/ad permissions.
+- **Not Uploaded / RM0**: No Google Play upload, no production deployment, no ownership transfer, no Firebase/paid services, **Additional expenditure: RM0.**
+- **Stopped for Independent Verification**: Ready for Dot & ChatGPT AVD screenshot capture (launcher, splash, onboarding, village, games, parent workspace + About) and acceptance testing.
+
+

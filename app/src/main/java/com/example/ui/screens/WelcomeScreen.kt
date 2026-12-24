@@ -108,34 +108,12 @@ fun WelcomeScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(
-                                model = R.drawable.img_tgpu_khalifah_logo,
-                                contentDescription = stringResource(R.string.cd_app_logo),
-                                placeholder = logoPreviewPainter,
-                                error = logoPreviewPainter,
-                                contentScale = ContentScale.Fit,
-                                modifier = Modifier
-                                    .size(44.dp)
-                                    .clip(RoundedCornerShape(12.dp))
-                                    .background(CreamSurface)
-                                    .border(1.dp, CreamBorder, RoundedCornerShape(12.dp))
-                                    .padding(3.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Column {
-                                Text(
-                                    text = "TGPU",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = EmeraldPrimary
-                                )
-                                Text(
-                                    text = "Khalifa World 3.0",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = InkDark
-                                )
-                            }
-                        }
+                        com.example.ui.components.KhalifaBrandBadge(
+                            language = language,
+                            compact = true,
+                            showSubtitle = true,
+                            modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)
+                        )
                         LanguageSwitcherRow(current = language, onSelect = onLanguageChange)
                     }
 
