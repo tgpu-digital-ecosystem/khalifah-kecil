@@ -79,10 +79,27 @@ jobs:
           fi
 
       - name: Run JVM Unit Tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
+        run: |
+          set -o pipefail
+          if ! ./gradlew :app:testDebugUnitTest --no-daemon --console=plain 2>&1 | tee /tmp/gradle-test.log; then
+            grep -E "(^e: |FAILED|Exception|Error|Unresolved|Mismatch|AssertionError)" /tmp/gradle-test.log | tail -n 30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            tail -n 20 /tmp/gradle-test.log | while IFS= read -r line; do
+              echo "::warning::$line"
+            done
+            exit 1
+          fi
 
       - name: Build Debug APK
-        run: ./gradlew :app:assembleDebug --no-daemon
+        run: |
+          set -o pipefail
+          if ! ./gradlew :app:assembleDebug --no-daemon --console=plain 2>&1 | tee /tmp/gradle-build.log; then
+            grep -E "(^e: |FAILED|Exception|Error|Unresolved|Mismatch)" /tmp/gradle-build.log | tail -n 30 | while IFS= read -r line; do
+              echo "::error::$line"
+            done
+            exit 1
+          fi
 
       - name: Compute APK checksum
         run: |
