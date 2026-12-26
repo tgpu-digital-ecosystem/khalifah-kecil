@@ -1048,7 +1048,7 @@ fun VillageScreen(
                     }
 
                     // Bottom-End Emote Pills (custom vector badges, zero emoji dependence)
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = activeNpcDialogue == null,
                         enter = fadeIn(),
                         exit = fadeOut(),
@@ -1073,7 +1073,7 @@ fun VillageScreen(
                     }
 
                     // Interactive Branching NPC Dialogue Overlay
-                    AnimatedVisibility(
+                    androidx.compose.animation.AnimatedVisibility(
                         visible = activeNpcDialogue != null,
                         enter = fadeIn(),
                         exit = fadeOut(),

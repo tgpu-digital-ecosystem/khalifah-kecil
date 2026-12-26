@@ -20,6 +20,7 @@ import com.example.data.MissionDef
 import com.example.data.MissionRecord
 import com.example.data.PlacedBuilding
 import com.example.data.WorldRegion
+import com.example.data.defaultVillageBuildings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
