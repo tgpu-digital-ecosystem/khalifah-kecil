@@ -104,7 +104,12 @@
 ## KHALIFA WORLD 4.0 — Transformation QA, Performance Benchmarks & Evidence
 
 ### 1. Explicit Verification Scope Disclosure
-- **Native Android Codebase (`app/`)**: Static manifest permission safety audit (`0` forbidden permissions), official approved heritage launcher icon check (`ic_heritage_emblem_foreground.png` verified, zero cottage substitution), Kotlin syntax/brace balance check across all files, and 7 JVM unit tests authored in `app/src/test/java/com/example/KhalifaWorld4UnitTests.kt`. Live Gradle compilation (`./gradlew :app:testDebugUnitTest :app:assembleDebug`) runs automatically in GitHub Actions CI (`android-ci.yml`) on branch `feat/khalifa-world-4.0` because this VM's shared IP received HTTP 429 from Maven Central during local plugin download; no physical Android emulator exists in this container.
+- **Native Android Codebase (`app/`) — GitHub Actions Android CI PASSED**:
+  - **Workflow Run**: [Android CI (Khalifa World 4.0) #51907829170](https://github.com/tgpu-digital-ecosystem/khalifah-kecil/actions/runs/51907829170) on branch `feat/khalifa-world-4.0` (commit `a92838e`).
+  - **Security & Brand Gate**: **PASSED** (`0` dangerous/network/advertising permissions; approved heritage emblem `ic_heritage_emblem_foreground.png` verified, zero cottage substitution).
+  - **JVM Unit Tests (`./gradlew :app:testDebugUnitTest`)**: **PASSED** (7/7 tests in `KhalifaWorld4UnitTests.kt` covering explorer XP/level progression, Tier 1–3 upgrade scaling, 24h Day–Night atmosphere & lantern glow, 6×6 collision steering, particle quality caps, story quests/achievements, and 20-mission `SCHOLAR_REVIEW_REQUIRED` / ambient-OFF safety invariants).
+  - **Debug APK Compilation (`./gradlew :app:assembleDebug`)**: **PASSED**. Uploaded CI artifact `khalifa-world-4-debug-apk` (ID `17896680802`, `22,104,731` bytes, ZIP SHA-256 `c8706d882b40c06229fc669c23636253796f0e64442c0a4137eb6cd4e6a2f46c`).
+  - **Runtime Disclosure**: No physical Android device or emulator exists inside this cloud container; live runtime screenshots/video/FPS benchmarks below were captured on the **Playable Khalifa World 4.0 HTML5 Vertical Slice** (`preview/khalifa-world-4-preview.html`), while physical Android device acceptance on Honor Pad 10 remains required before any Play Console release.
 - **Playable Khalifa World 4.0 Vertical Slice (`preview/khalifa-world-4-preview.html`)**: Executed end-to-end inside real headless Chromium via Playwright across **Honor Pad 10 Landscape (`1280×800`)** and **Mobile Portrait Touch (`390×844`)** viewports with real frame-time telemetry, JS heap profiling, screenshot capture, and WebM gameplay video recording.
 
 ### 2. Measured Performance Benchmarks (Playable 4.0 Vertical Slice)
