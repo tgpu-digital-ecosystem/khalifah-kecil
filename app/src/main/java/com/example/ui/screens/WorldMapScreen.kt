@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -627,7 +628,7 @@ private fun InteractiveArchipelagoMap(
                     )
                 )
                 .pointerInput(nodes) {
-                    androidx.compose.foundation.gestures.detectTapGestures { offset ->
+                    detectTapGestures { offset ->
                         val w = size.width.toFloat()
                         val h = size.height.toFloat()
                         val hit = nodes.minByOrNull { (_, nx, ny) ->
