@@ -60,7 +60,7 @@ import com.example.data.GameCatalog
 import com.example.data.LocalizedText
 import com.example.data.MissionDef
 import com.example.data.MissionRecord
-import com.example.data.ReviewStatus
+import com.example.data.isMissionPlayable
 import com.example.data.UiStrings
 import com.example.data.WorldRegion
 import com.example.ui.theme.CoralSoft
@@ -95,8 +95,9 @@ fun WorldMapScreen(
     val regionMissions = remember(selectedRegion) {
         GameCatalog.missions.filter { it.region == selectedRegion }
     }
-    val completedTotal = missionRecords.size
-    val totalMissions = GameCatalog.missions.size
+    val playableMissions = GameCatalog.missions.filter(::isMissionPlayable)
+    val completedTotal = playableMissions.count { missionRecords.containsKey(it.id) }
+    val totalMissions = playableMissions.size
 
     Column(
         modifier = modifier
@@ -125,9 +126,9 @@ fun WorldMapScreen(
                     )
                     Text(
                         text = LocalizedText(
-                            "$completedTotal / $totalMissions missions explored across 5 living regions",
-                            "$completedTotal / $totalMissions misi diterokai di 5 zon aktif",
-                            "$completedTotal / $totalMissions مهمة عبر 5 مناطق قابلة للّعب"
+                            "$completedTotal / $totalMissions missions explored across 4 playable regions",
+                            "$completedTotal / $totalMissions misi diterokai di 4 zon aktif",
+                            "$completedTotal / $totalMissions مهمة عبر 4 مناطق قابلة للّعب"
                         ).get(language),
                         style = MaterialTheme.typography.bodySmall,
                         color = InkMuted
@@ -189,7 +190,7 @@ fun WorldMapScreen(
                                 color = if (selected) Color.White else InkDark,
                                 fontWeight = FontWeight.Bold
                             )
-                            if (!region.isPlayableInP0) {
+                            if (!region.isPlayableInP0 || region == WorldRegion.JOURNEY_OF_FAITH) {
                                 Icon(
                                     Icons.Rounded.Lock,
                                     contentDescription = LocalizedText("Coming soon", "Akan datang", "قريبًا").get(language),
@@ -293,9 +294,9 @@ fun WorldMapScreen(
                             Icon(Icons.Rounded.Shield, contentDescription = null, tint = GoldWarm)
                             Text(
                                 text = LocalizedText(
-                                    "Draft values themes — pending formal scholar review before public release. Zero religious scoring or rankings.",
-                                    "Tema nilai draf — menunggu semakan ulama rasmi sebelum pelancaran awam. Tiada pemarkahan ibadah.",
-                                    "مسودة موضوعات قيمية — بانتظار مراجعة المختصين الشرعيين قبل الإطلاق العام. بدون أي تقييم ديني."
+                                    "Locked — pending formal scholar review. Zero religious scoring or rankings.",
+                                    "Dikunci — menunggu semakan ulama rasmi. Tiada pemarkahan ibadah.",
+                                    "مغلقة — بانتظار مراجعة المختصين الشرعيين. بدون أي تقييم ديني."
                                 ).get(language),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = InkDark
@@ -305,7 +306,7 @@ fun WorldMapScreen(
                 }
 
                 regionMissions.forEach { mission ->
-                    val record = missionRecords[mission.id]
+                    val record = if (isMissionPlayable(mission)) missionRecords[mission.id] else null
                     MissionCard(
                         mission = mission,
                         record = record,
@@ -318,7 +319,7 @@ fun WorldMapScreen(
         }
     }
 
-    if (activeMission != null) {
+    if (activeMission != null && isMissionPlayable(activeMission)) {
         MissionDetailDialog(
             mission = activeMission,
             existingRecord = missionRecords[activeMission.id],
@@ -337,11 +338,11 @@ private fun MissionCard(
     onClick: () -> Unit
 ) {
     val isDone = record != null
-    val needsScholar = mission.reviewStatus == ReviewStatus.SCHOLAR_REVIEW_REQUIRED
+    val needsScholar = !isMissionPlayable(mission)
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(enabled = !needsScholar, onClick = onClick)
             .testTag("mission_card_${mission.id}"),
         shape = RoundedCornerShape(22.dp),
         color = if (isDone) EmeraldSoft.copy(alpha = 0.65f) else CreamSurface,
@@ -366,7 +367,8 @@ private fun MissionCard(
                         color = InkDark
                     )
                     Text(
-                        text = "${mission.valueKey} · ${mission.durationMin} min · +${mission.rewardCoins} 🪙",
+                        text = if (needsScholar) LocalizedText("Locked for scholar review", "Dikunci untuk semakan ulama", "مغلقة بانتظار المراجعة الشرعية").get(language)
+                            else "${mission.valueKey} · ${mission.durationMin} min · +${mission.rewardCoins} 🪙",
                         style = MaterialTheme.typography.labelSmall,
                         color = InkMuted
                     )
@@ -382,7 +384,8 @@ private fun MissionCard(
             }
 
             Text(
-                text = mission.prompt.get(language),
+                text = if (needsScholar) LocalizedText("Preview unavailable until formal review.", "Pratonton tidak tersedia sehingga semakan rasmi.", "المعاينة غير متاحة حتى إتمام المراجعة الرسمية.").get(language)
+                    else mission.prompt.get(language),
                 style = MaterialTheme.typography.bodySmall,
                 color = InkMuted,
                 maxLines = 2
@@ -409,7 +412,7 @@ private fun MissionCard(
                         )
                     }
                 }
-                if (record?.adultObserved == true) {
+                if (!needsScholar && record?.adultObserved == true) {
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))
@@ -694,7 +697,7 @@ private fun InteractiveArchipelagoMap(
                     val cy = h * ny
                     val isSelected = region == selectedRegion
                     val regColor = Color(region.accentHex)
-                    val regionMissions = GameCatalog.missions.filter { it.region == region }
+                    val regionMissions = GameCatalog.missions.filter { it.region == region && isMissionPlayable(it) }
                     val doneCount = regionMissions.count { missionRecords.containsKey(it.id) }
 
                     // Sandy shore halo & emerald island base
@@ -704,7 +707,7 @@ private fun InteractiveArchipelagoMap(
                         size = androidx.compose.ui.geometry.Size(76f, 34f)
                     )
                     drawOval(
-                        color = if (region.isPlayableInP0) Color(0xFF8CC46E) else Color(0xFF9DB8B5),
+                        color = if (region.isPlayableInP0 && region != WorldRegion.JOURNEY_OF_FAITH) Color(0xFF8CC46E) else Color(0xFF9DB8B5),
                         topLeft = androidx.compose.ui.geometry.Offset(cx - 32f, cy - 10f),
                         size = androidx.compose.ui.geometry.Size(64f, 26f)
                     )
@@ -731,7 +734,7 @@ private fun InteractiveArchipelagoMap(
                     drawCircle(Color(0xFFF3C65F), 3.2f, androidx.compose.ui.geometry.Offset(cx, cy - 31f))
 
                     // Mastery stars under each playable island
-                    if (region.isPlayableInP0) {
+                    if (region.isPlayableInP0 && region != WorldRegion.JOURNEY_OF_FAITH) {
                         for (s in 0 until 4) {
                             val sx = cx - 12f + s * 8f
                             drawCircle(

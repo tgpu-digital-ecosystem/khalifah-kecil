@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -23,7 +22,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -54,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.AppLanguage
 import com.example.data.ChildProfile
 import com.example.data.GameCatalog
+import com.example.data.isMissionPlayable
 import com.example.data.LocalizedText
 import com.example.data.UiStrings
 import com.example.ui.components.CharacterAvatarCanvas
@@ -75,22 +74,19 @@ fun PassportScreen(
     language: AppLanguage,
     profile: ChildProfile,
     reducedMotion: Boolean,
-    summaryText: String,
     onOpenInventorLab: () -> Unit,
     onSaveQuickNote: (key: String, note: String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val context = LocalContext.current
+    val playableMissions = GameCatalog.missions.filter(::isMissionPlayable)
+    val visibleMissionRecords = profile.missionRecords.filterKeys { id -> playableMissions.any { it.id == id } }
+    // Existing draft records and badges remain in the save, but no draft content appears to children.
+    val lockedBadgeIds = GameCatalog.missions.filterNot(::isMissionPlayable).map { it.badgeId }.toSet()
+    val visibleBadges = profile.resources.badges.filterNot { it in lockedBadgeIds }
     var personalNote by remember(profile.id) {
         mutableStateOf(profile.quickNotes["passport_goal"] ?: "")
     }
     var noteSaved by remember { mutableStateOf(false) }
-    var showShareGate by remember { mutableStateOf(false) }
-    var gateInput by remember { mutableStateOf("") }
-    var gateError by remember { mutableStateOf(false) }
-    val gateA = remember(showShareGate) { (4..9).random() }
-    val gateB = remember(showShareGate) { (3..7).random() }
-
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -150,29 +146,12 @@ fun PassportScreen(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        PassportMetric("${profile.missionRecords.size}/${GameCatalog.missions.size}", LocalizedText("Missions", "Misi", "المهام").get(language), Modifier.weight(1f))
-                        PassportMetric("${profile.resources.badges.size}", UiStrings.badgesLabel(language), Modifier.weight(1f))
+                        PassportMetric("${visibleMissionRecords.size}/${playableMissions.size}", LocalizedText("Missions", "Misi", "المهام").get(language), Modifier.weight(1f))
+                        PassportMetric("${visibleBadges.size}", UiStrings.badgesLabel(language), Modifier.weight(1f))
                         PassportMetric("${profile.inventions.size}", LocalizedText("Ideas", "Idea", "أفكار").get(language), Modifier.weight(1f))
                     }
 
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            onClick = {
-                                gateInput = ""
-                                gateError = false
-                                showShareGate = true
-                            },
-                            shape = RoundedCornerShape(999.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = GoldWarm, contentColor = InkDark),
-                            modifier = Modifier
-                                .weight(1f)
-                                .height(48.dp)
-                                .testTag("passport_share_btn")
-                        ) {
-                            Icon(Icons.Rounded.Share, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(LocalizedText("Share Summary", "Kongsi Ringkasan", "مشاركة الملخص").get(language), fontWeight = FontWeight.Bold)
-                        }
                         OutlinedButton(
                             onClick = onOpenInventorLab,
                             shape = RoundedCornerShape(999.dp),
@@ -259,7 +238,7 @@ fun PassportScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = InkDark
                     )
-                    if (profile.resources.badges.isEmpty()) {
+                    if (visibleBadges.isEmpty()) {
                         Text(
                             text = LocalizedText(
                                 "Complete any mission or Arabic chest to earn your first badge!",
@@ -271,7 +250,7 @@ fun PassportScreen(
                         )
                     } else {
                         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            profile.resources.badges.chunked(2).forEach { pair ->
+                            visibleBadges.chunked(2).forEach { pair ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                     pair.forEach { badgeId ->
                                         Box(
@@ -309,7 +288,7 @@ fun PassportScreen(
                         style = MaterialTheme.typography.titleMedium,
                         color = InkDark
                     )
-                    if (profile.missionRecords.isEmpty()) {
+                    if (visibleMissionRecords.isEmpty()) {
                         Text(
                             text = LocalizedText(
                                 "Your completed world missions and parent observations will appear here privately.",
@@ -320,7 +299,7 @@ fun PassportScreen(
                             color = InkMuted
                         )
                     } else {
-                        profile.missionRecords.values.forEach { rec ->
+                        visibleMissionRecords.values.forEach { rec ->
                             val mission = GameCatalog.missions.firstOrNull { it.id == rec.missionId }
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
@@ -381,80 +360,6 @@ fun PassportScreen(
         }
     }
 
-    if (showShareGate) {
-        val correct = gateA * gateB
-        AlertDialog(
-            onDismissRequest = { showShareGate = false },
-            containerColor = CreamSurface,
-            icon = { Icon(Icons.Rounded.Lock, contentDescription = null, tint = GoldWarm) },
-            title = { Text(UiStrings.parentGateTitle(language), color = EmeraldDeep) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        LocalizedText(
-                            "A parent or guardian must confirm before sharing this summary outside the app: $gateA × $gateB = ?",
-                            "Ibu bapa atau penjaga mesti mengesahkan sebelum berkongsi ringkasan ini: $gateA × $gateB = ?",
-                            "يجب أن يؤكد ولي الأمر قبل مشاركة هذا الملخص خارج التطبيق: $gateA × $gateB = ؟"
-                        ).get(language),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = InkDark
-                    )
-                    OutlinedTextField(
-                        value = gateInput,
-                        onValueChange = {
-                            if (it.length <= 4 && it.all { ch -> ch.isDigit() }) {
-                                gateInput = it
-                                gateError = false
-                            }
-                        },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        placeholder = { Text("?") },
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("passport_share_gate_input")
-                    )
-                    if (gateError) {
-                        Text(
-                            text = UiStrings.wrongAnswer(language),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = com.example.ui.theme.CoralJoy
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        if (gateInput.trim().toIntOrNull() == correct) {
-                            showShareGate = false
-                            val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_SUBJECT, UiStrings.passportTitle(language))
-                                putExtra(Intent.EXTRA_TEXT, summaryText)
-                            }
-                            runCatching {
-                                context.startActivity(Intent.createChooser(sendIntent, UiStrings.passportTitle(language)))
-                            }
-                        } else {
-                            gateError = true
-                            gateInput = ""
-                        }
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
-                    modifier = Modifier.testTag("passport_share_gate_confirm")
-                ) {
-                    Text(LocalizedText("Authorize & Share", "Sahkan & Kongsi", "تأكيد ومشاركة").get(language), color = Color.White)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showShareGate = false }) {
-                    Text(LocalizedText("Cancel", "Batal", "إلغاء").get(language))
-                }
-            }
-        )
-    }
 }
 
 @Composable

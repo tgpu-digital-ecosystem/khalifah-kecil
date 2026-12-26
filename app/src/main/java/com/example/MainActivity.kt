@@ -115,6 +115,26 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
     val celebrationBanner by vm.celebrationBanner.collectAsStateWithLifecycle()
 
     val language = state.language
+    val ready by vm.ready.collectAsStateWithLifecycle()
+    if (!ready || !state.parentConsentGiven) {
+        KhalifaWorldTheme(language = language) {
+            if (!ready) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.CircularProgressIndicator()
+                }
+            } else {
+                com.example.ui.screens.GuardianCredentialGate(
+                    language = language,
+                    onUnlocked = vm::confirmGuardianConsent,
+                    consent = true,
+                    onLanguageChange = vm::setLanguage,
+                    onDeleteExisting = vm::deleteAllLocalData,
+                    storageStatus = toastMessage
+                )
+            }
+        }
+        return
+    }
     val activeProfile = state.activeProfile
 
     // Auto-dismiss gentle toast & celebration banners
@@ -339,7 +359,6 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                                 language = language,
                                 profile = activeProfile,
                                 reducedMotion = state.audioSettings.reducedMotion,
-                                summaryText = vm.buildPassportSummary(),
                                 onOpenInventorLab = { vm.navigate(AppScreen.INVENTOR) },
                                 onSaveQuickNote = vm::saveQuickNote
                             )
@@ -357,10 +376,8 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                                     onAddProfile = vm::addChildProfile,
                                     onSwitchProfile = vm::switchChildProfile,
                                     onUpdateAudio = vm::updateAudioSettings,
-                                    onSetConsent = vm::setParentConsent,
                                     onAddObservation = vm::addAdultObservation,
                                     onTestChime = vm::testChime,
-                                    onExportJson = vm::buildExportJson,
                                     onDeleteAllData = vm::deleteAllLocalData
                                 )
                             }

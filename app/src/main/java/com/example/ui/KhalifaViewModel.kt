@@ -19,9 +19,11 @@ import com.example.data.LocalGameRepository
 import com.example.data.MissionDef
 import com.example.data.MissionRecord
 import com.example.data.PlacedBuilding
+import com.example.data.isMissionPlayable
 import com.example.data.WorldRegion
 import com.example.data.defaultVillageBuildings
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,13 +51,64 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     private val _celebrationBanner = MutableStateFlow<String?>(null)
     val celebrationBanner: StateFlow<String?> = _celebrationBanner.asStateFlow()
 
+    private sealed interface StorageCommand {
+        data class Save(val state: KhalifaAppState) : StorageCommand
+        data object Delete : StorageCommand
+    }
+    private val storageCommands = Channel<StorageCommand>(Channel.UNLIMITED)
+    private val _ready = MutableStateFlow(false)
+    val ready: StateFlow<Boolean> = _ready.asStateFlow()
+    private var deleting = false
+    private var deletionBlocked = false
+
     init {
         viewModelScope.launch {
-            val loaded = repository.loadState()
+            val loaded = try {
+                repository.loadState()
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                deletionBlocked = true
+                _toastMessage.value = "Local data could not be opened or erased. Existing records are locked. A guardian may retry erasing local data."
+                KhalifaAppState()
+            }
             _state.value = loaded
-            SoundEffects.syncAmbient(loaded.audioSettings.ambientEnabled)
-            if (loaded.hasEnteredWorld) {
+            SoundEffects.syncAmbient(loaded.parentConsentGiven && loaded.audioSettings.ambientEnabled)
+            if (loaded.hasEnteredWorld && loaded.parentConsentGiven) {
                 _currentScreen.value = AppScreen.VILLAGE
+            }
+            _ready.value = true
+            for (command in storageCommands) {
+                try {
+                    when (command) {
+                        is StorageCommand.Save -> repository.saveState(command.state)
+                        StorageCommand.Delete -> {
+                            val reset = repository.deleteAllData()
+                            _activeMission.value = null
+                            _celebrationBanner.value = null
+                            _toastMessage.value = null
+                            _selectedRegion.value = WorldRegion.MY_VILLAGE
+                            _currentScreen.value = AppScreen.WELCOME
+                            deletionBlocked = false
+                            _state.value = reset
+                        }
+                    }
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (_: Exception) {
+                    if (command == StorageCommand.Delete) {
+                        // Do not resurrect partially erased state. Only authenticated erase may retry.
+                        deletionBlocked = true
+                        _state.update { it.copy(parentConsentGiven = false) }
+                        _currentScreen.value = AppScreen.WELCOME
+                        _activeMission.value = null
+                        _toastMessage.value = "Deletion incomplete. Authenticate and retry erasing local data."
+                    } else {
+                        _toastMessage.value = "Local storage operation failed. Please retry."
+                    }
+                } finally {
+                    if (command == StorageCommand.Delete) deleting = false
+                }
             }
         }
         // Gentle playtime break timer (ticks once per minute while app is alive)
@@ -91,11 +144,13 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun navigate(screen: AppScreen) {
+        if (!_ready.value || deleting || !_state.value.parentConsentGiven) return
         SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
         _currentScreen.value = screen
     }
 
     fun enterWorld(name: String, age: Int) {
+        if (!_ready.value || deleting || !_state.value.parentConsentGiven) return
         val cleanName = name.trim().ifEmpty { "Aiman" }.take(24)
         updateState(persist = true) { s ->
             val active = s.activeProfile.copy(name = cleanName, age = age.coerceIn(4, 12))
@@ -119,6 +174,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun openMission(mission: MissionDef) {
+        if (!_ready.value || deleting || deletionBlocked || !_state.value.parentConsentGiven || !isMissionPlayable(mission)) return
         SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
         _activeMission.value = mission
     }
@@ -451,6 +507,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun completeMission(mission: MissionDef, reflection: String, stage: String) {
+        if (!_ready.value || deleting || deletionBlocked || !_state.value.parentConsentGiven || !isMissionPlayable(mission) || _activeMission.value?.id != mission.id) return
         val cleanRefl = reflection.trim().ifEmpty { "-" }.take(280)
         val alreadyDone = _state.value.activeProfile.missionRecords.containsKey(mission.id)
         updateActiveProfileWithProgression { prof ->
@@ -534,6 +591,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun addAdultObservation(missionId: String, stage: String, note: String) {
+        if (GameCatalog.missions.none { it.id == missionId && isMissionPlayable(it) }) return
         updateActiveProfile { prof ->
             val existing = prof.missionRecords[missionId] ?: return@updateActiveProfile prof
             prof.copy(
@@ -562,48 +620,29 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
     }
 
-    fun setParentConsent(consented: Boolean) {
-        updateState(persist = true) { it.copy(parentConsentGiven = consented) }
+    fun confirmGuardianConsent() {
+        if (!_ready.value || deleting || deletionBlocked || _state.value.parentConsentGiven) return
+        updateState(persist = true) { it.copy(parentConsentGiven = true) }
+        SoundEffects.syncAmbient(_state.value.audioSettings.ambientEnabled)
+        if (_state.value.hasEnteredWorld) _currentScreen.value = AppScreen.VILLAGE
     }
 
     fun testChime() {
         SoundEffects.playMissionChime(true)
     }
 
-    fun buildExportJson(onReady: (String) -> Unit) {
-        viewModelScope.launch {
-            val json = repository.exportJson(_state.value)
-            onReady(json)
-        }
-    }
-
-    fun buildPassportSummary(): String {
-        val s = _state.value
-        val p = s.activeProfile
-        val l = s.language
-        val mCount = p.missionRecords.size
-        val adultObs = p.missionRecords.values.count { it.adultObserved }
-        val title = GameCatalog.titleForLevel(p.resources.explorerLevel).get(l)
-        return when (l) {
-            AppLanguage.EN -> "Khalifa World 4.0 Passport — ${p.name} (Lv.${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} missions explored ($adultObs adult-observed), ${p.buildings.size} village builds, ${p.resources.achievements.size} milestones, ${p.inventions.size} inventions. Offline-first private record."
-            AppLanguage.MS -> "Pasport Khalifa World 4.0 — ${p.name} (Tahap ${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} misi diterokai ($adultObs disahkan dewasa), ${p.buildings.size} binaan kampung, ${p.resources.achievements.size} pencapaian, ${p.inventions.size} ciptaan."
-            AppLanguage.AR -> "جواز عالم خليفة 4.0 — ${p.name} (المستوى ${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} مهمة ($adultObs بملاحظة ولي الأمر)، ${p.buildings.size} مبانٍ في القرية، ${p.resources.achievements.size} إنجازات، ${p.inventions.size} اختراعات."
-        }
-    }
-
     fun deleteAllLocalData() {
-        viewModelScope.launch {
-            SoundEffects.stopAmbient()
-            val reset = repository.deleteAllData()
-            _state.value = reset
-            _currentScreen.value = AppScreen.WELCOME
-        }
+        if (!_ready.value || deleting) return
+        SoundEffects.stopAmbient()
+        deleting = true
+        check(storageCommands.trySend(StorageCommand.Delete).isSuccess)
     }
 
     /**
      * Evaluates Story Quests, Achievements, and Level-Up milestones after any progression action.
      */
     private fun updateActiveProfileWithProgression(transform: (ChildProfile) -> ChildProfile) {
+        if (!_state.value.parentConsentGiven || !_ready.value || deleting || deletionBlocked) return
         val before = _state.value.activeProfile
         val oldLevel = before.resources.explorerLevel
         var unlockedBanner: String? = null
@@ -695,6 +734,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun updateActiveProfile(transform: (ChildProfile) -> ChildProfile) {
+        if (!_state.value.parentConsentGiven || !_ready.value || deleting || deletionBlocked) return
         updateState(persist = true) { s ->
             val updatedProfiles = s.profiles.map {
                 if (it.id == s.activeProfile.id) transform(it) else it
@@ -704,12 +744,11 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     private fun updateState(persist: Boolean, transform: (KhalifaAppState) -> KhalifaAppState) {
+        if (!_ready.value || deleting || deletionBlocked) return
         val next = transform(_state.value)
         _state.value = next
-        if (persist) {
-            viewModelScope.launch {
-                repository.saveState(next)
-            }
+        if (persist && next.parentConsentGiven) {
+            check(storageCommands.trySend(StorageCommand.Save(next)).isSuccess)
         }
     }
 

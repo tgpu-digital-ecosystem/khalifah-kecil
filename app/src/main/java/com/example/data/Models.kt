@@ -186,6 +186,10 @@ data class MissionDef(
     val badgeId: String
 )
 
+/** Draft faith content must not be opened or completed before a separate scholar-approved release. */
+fun isMissionPlayable(mission: MissionDef): Boolean =
+    mission.region != WorldRegion.JOURNEY_OF_FAITH && mission.reviewStatus == ReviewStatus.REVIEWED_EDUCATIONAL
+
 data class MissionRecord(
     val missionId: String,
     val reflection: String,

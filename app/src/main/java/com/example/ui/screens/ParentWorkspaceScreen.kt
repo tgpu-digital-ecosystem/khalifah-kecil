@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +23,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DeleteForever
-import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Shield
@@ -65,6 +63,7 @@ import com.example.data.GameCatalog
 import com.example.data.KhalifaAppState
 import com.example.data.LocalizedText
 import com.example.data.ReviewStatus
+import com.example.data.isMissionPlayable
 import com.example.data.UiStrings
 import com.example.ui.components.LanguageSwitcherRow
 import com.example.ui.theme.CoralJoy
@@ -89,18 +88,24 @@ fun ParentWorkspaceScreen(
     onAddProfile: (name: String, age: Int) -> Unit,
     onSwitchProfile: (profileId: String) -> Unit,
     onUpdateAudio: ((AudioSettings) -> AudioSettings) -> Unit,
-    onSetConsent: (Boolean) -> Unit,
     onAddObservation: (missionId: String, stage: String, note: String) -> Unit,
     onTestChime: () -> Unit,
-    onExportJson: ((String) -> Unit) -> Unit,
     onDeleteAllData: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val language = appState.language
     var unlocked by remember { mutableStateOf(false) }
 
+    val owner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(owner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) unlocked = false
+        }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
     if (!unlocked) {
-        ParentalMathGate(
+        GuardianCredentialGate(
             language = language,
             onUnlocked = { unlocked = true },
             modifier = modifier
@@ -108,8 +113,8 @@ fun ParentWorkspaceScreen(
         return
     }
 
-    val context = LocalContext.current
     val activeProfile = appState.activeProfile
+    val playableMissionRecords = activeProfile.missionRecords.filterKeys { id -> GameCatalog.missions.any { it.id == id && isMissionPlayable(it) } }
     var newChildName by remember { mutableStateOf("") }
     var newChildAge by remember { mutableIntStateOf(7) }
     var obsNote by remember { mutableStateOf("") }
@@ -316,7 +321,7 @@ fun ParentWorkspaceScreen(
 
             // Adult Observation Notes
             ParentCard(title = LocalizedText("Adult Observation Notes", "Nota Pemerhatian Dewasa", "ملاحظات ولي الأمر").get(language)) {
-                if (activeProfile.missionRecords.isEmpty()) {
+                if (playableMissionRecords.isEmpty()) {
                     Text(
                         text = LocalizedText(
                             "Once your child completes a mission, you can record a gentle real-world observation here.",
@@ -327,8 +332,8 @@ fun ParentWorkspaceScreen(
                         color = InkMuted
                     )
                 } else {
-                    val firstPending = activeProfile.missionRecords.values.firstOrNull { !it.adultObserved }
-                        ?: activeProfile.missionRecords.values.first()
+                    val firstPending = playableMissionRecords.values.firstOrNull { !it.adultObserved }
+                        ?: playableMissionRecords.values.first()
                     val missionTitle = GameCatalog.missions.firstOrNull { it.id == firstPending.missionId }?.title?.get(language)
                         ?: firstPending.missionId
                     Text(
@@ -404,42 +409,12 @@ fun ParentWorkspaceScreen(
 
             // Privacy Consent, Export & Delete Data
             ParentCard(title = LocalizedText("Privacy & Local Data Controls", "Privasi & Kawalan Data", "الخصوصية والتحكم بالبيانات").get(language)) {
-                ToggleRow(
-                    label = LocalizedText(
-                        "I confirm parent/guardian consent for local-only progress storage on this device.",
-                        "Saya mengesahkan persetujuan penjaga untuk simpanan setempat pada peranti ini.",
-                        "أؤكد موافقة ولي الأمر على حفظ التقدّم محليًا على هذا الجهاز فقط."
-                    ).get(language),
-                    checked = appState.parentConsentGiven,
-                    tag = "parent_consent_toggle",
-                    onChange = onSetConsent
-                )
-
+                Text(LocalizedText(
+                    "Progress is stored only on this device. Export and external sharing are disabled. Withdraw consent by deleting all local data.",
+                    "Kemajuan tersimpan hanya pada peranti ini. Perkongsian luar dinyahdayakan. Tarik persetujuan dengan memadam semua data.",
+                    "يُحفظ التقدم على هذا الجهاز فقط. المشاركة الخارجية معطلة. اسحب الموافقة بحذف جميع البيانات المحلية."
+                ).get(language), style = MaterialTheme.typography.bodyMedium, color = InkDark)
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(
-                        onClick = {
-                            onExportJson { json ->
-                                val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                                    type = "application/json"
-                                    putExtra(Intent.EXTRA_SUBJECT, "khalifa-world-backup.json")
-                                    putExtra(Intent.EXTRA_TEXT, json)
-                                }
-                                runCatching {
-                                    context.startActivity(Intent.createChooser(sendIntent, "Export Khalifa World JSON"))
-                                }
-                            }
-                        },
-                        shape = RoundedCornerShape(999.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp)
-                            .testTag("parent_export_json_btn")
-                    ) {
-                        Icon(Icons.Rounded.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(6.dp))
-                        Text(LocalizedText("Export JSON", "Eksport JSON", "تصدير JSON").get(language))
-                    }
                     OutlinedButton(
                         onClick = { showDeleteConfirm = true },
                         shape = RoundedCornerShape(999.dp),
@@ -466,9 +441,9 @@ fun ParentWorkspaceScreen(
                 )
                 Text(
                     text = LocalizedText(
-                        "KHALIFA WORLD 3.0 (3.0.0-p0) — An educational initiative inside TGPU Digital Ecosystem. Offline-first, zero ads, zero tracking.",
-                        "KHALIFA WORLD 3.0 (3.0.0-p0) — Inisiatif pendidikan dalam Ekosistem Digital TGPU. Luar talian sepenuhnya, tiada iklan, tiada penjejakan.",
-                        "عالم خليفة 3.0 (3.0.0-p0) — مبادرة تعليمية ضمن منظومة TGPU الرقمية. يعمل دون إنترنت، بدون إعلانات، بدون تتبّع."
+                        "KHALIFA WORLD 4.0 (4.0.0-alpha) — An educational initiative inside TGPU Digital Ecosystem. Offline-first, zero ads, zero tracking.",
+                        "KHALIFA WORLD 4.0 (4.0.0-alpha) — Inisiatif pendidikan dalam Ekosistem Digital TGPU. Luar talian sepenuhnya, tiada iklan, tiada penjejakan.",
+                        "عالم خليفة 4.0 (4.0.0-alpha) — مبادرة تعليمية ضمن منظومة TGPU الرقمية. يعمل دون إنترنت، بدون إعلانات، بدون تتبّع."
                     ).get(language),
                     style = MaterialTheme.typography.bodySmall,
                     color = InkMuted
@@ -520,119 +495,6 @@ fun ParentWorkspaceScreen(
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun ParentalMathGate(
-    language: AppLanguage,
-    onUnlocked: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val a = remember { (4..9).random() }
-    val b = remember { (3..7).random() }
-    val correct = a * b
-    var input by remember { mutableStateOf("") }
-    var showError by remember { mutableStateOf(false) }
-
-    Box(
-        modifier = modifier
-            .fillMaxSize()
-            .background(CreamCanvas)
-            .padding(24.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth()
-                .widthIn(max = 460.dp),
-            shape = RoundedCornerShape(28.dp),
-            color = CreamSurface,
-            border = BorderStroke(1.5.dp, CreamBorder),
-            shadowElevation = 4.dp
-        ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                com.example.ui.components.KhalifaBrandBadge(
-                    language = language,
-                    compact = true,
-                    showSubtitle = false
-                )
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(18.dp))
-                        .background(GoldSoft)
-                        .border(1.dp, GoldWarm, RoundedCornerShape(18.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Rounded.Lock, contentDescription = null, tint = GoldWarm, modifier = Modifier.size(28.dp))
-                }
-                Text(UiStrings.parentGateTitle(language), style = MaterialTheme.typography.headlineSmall, color = EmeraldDeep)
-                Text(UiStrings.parentGatePrompt(language), style = MaterialTheme.typography.bodyMedium, color = InkMuted)
-
-                Text(
-                    text = "$a × $b = ?",
-                    style = MaterialTheme.typography.displaySmall,
-                    color = InkDark,
-                    fontWeight = FontWeight.Bold
-                )
-
-                OutlinedTextField(
-                    value = input,
-                    onValueChange = {
-                        if (it.length <= 4 && it.all { ch -> ch.isDigit() }) {
-                            input = it
-                            showError = false
-                        }
-                    },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    placeholder = { Text("?") },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = EmeraldPrimary,
-                        unfocusedBorderColor = CreamBorder
-                    ),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("parent_gate_input")
-                )
-
-                if (showError) {
-                    Surface(shape = RoundedCornerShape(12.dp), color = CoralSoft, modifier = Modifier.fillMaxWidth()) {
-                        Text(
-                            text = UiStrings.wrongAnswer(language),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = InkDark,
-                            modifier = Modifier.padding(10.dp)
-                        )
-                    }
-                }
-
-                Button(
-                    onClick = {
-                        if (input.trim().toIntOrNull() == correct) {
-                            onUnlocked()
-                        } else {
-                            showError = true
-                            input = ""
-                        }
-                    },
-                    shape = RoundedCornerShape(999.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("parent_gate_submit")
-                ) {
-                    Text(UiStrings.unlock(language), style = MaterialTheme.typography.titleSmall, color = Color.White)
-                }
-            }
-        }
     }
 }
 

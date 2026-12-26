@@ -13,6 +13,7 @@ import com.example.data.Resources
 import com.example.data.ReviewStatus
 import com.example.data.WorldRegion
 import com.example.data.defaultVillageBuildings
+import com.example.data.isMissionPlayable
 import com.example.ui.KhalifaViewModel
 import com.example.ui.village.VillageEngine
 import org.junit.Assert.assertEquals
@@ -144,6 +145,9 @@ class KhalifaWorld4UnitTests {
                 m.reviewStatus
             )
         }
+        assertEquals(16, GameCatalog.missions.count(::isMissionPlayable))
+        assertTrue(faithMissions.none(::isMissionPlayable))
+        assertFalse(faithMissions.first().copy(reviewStatus = ReviewStatus.REVIEWED_EDUCATIONAL).let(::isMissionPlayable))
         // Verify trilingual EN / BM / AR non-empty coverage across all missions, quests, achievements
         GameCatalog.missions.forEach { m ->
             AppLanguage.entries.forEach { lang ->
