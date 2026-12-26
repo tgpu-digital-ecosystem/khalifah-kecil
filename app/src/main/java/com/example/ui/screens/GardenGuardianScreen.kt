@@ -353,24 +353,25 @@ private fun GardenCellCard(
     onTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val (bg, border, emoji, label) = when (cell.kind) {
+    val (bg, border, label) = when (cell.kind) {
         GardenTileKind.SOIL -> when (cell.stage) {
-            0 -> Quad(Color(0xFFEBDCCB), Color(0xFFCBB193), "🟫", LocalizedText("Tap: Plant", "Tanam", "ازرع").get(language))
-            1 -> Quad(Color(0xFFE2E8D0), SageLeaf, "🌱", LocalizedText("Tap: Water", "Siram", "اسقِ").get(language))
-            2 -> Quad(Color(0xFFD9EFCF), SageLeaf, "🌿", LocalizedText("Water again", "Siram lagi", "اسقِ مجددًا").get(language))
-            else -> Quad(SageSoft, EmeraldPrimary, "🌻", LocalizedText("Bloomed!", "Mekar!", "تفتّحت!").get(language))
+            0 -> Triple(Color(0xFFEBDCCB), Color(0xFFCBB193), LocalizedText("Plant", "Tanam", "ازرع").get(language))
+            1 -> Triple(Color(0xFFE2E8D0), SageLeaf, LocalizedText("Water", "Siram", "اسقِ").get(language))
+            2 -> Triple(Color(0xFFD9EFCF), SageLeaf, LocalizedText("Water +", "Siram +", "اسقِ +").get(language))
+            else -> Triple(SageSoft, EmeraldPrimary, LocalizedText("Bloomed!", "Mekar!", "تفتّحت!").get(language))
         }
-        GardenTileKind.RIVER_LITTER -> Quad(Color(0xFFD6E5EA), Color(0xFF9E8A6E), cell.litterEmoji, LocalizedText("Recycle", "Kitar semula", "أعد التدوير").get(language))
-        GardenTileKind.RIVER_CLEAN -> Quad(SkyPastel, SkyDeep, "💧", LocalizedText("Clean river", "Bersih", "نهر نقي").get(language))
-        GardenTileKind.CAT_THIRSTY -> Quad(GoldSoft, Color(0xFFD79B2A), "🐈", LocalizedText("Give water", "Beri air", "اسقها").get(language))
-        GardenTileKind.CAT_HAPPY -> Quad(EmeraldSoft, EmeraldPrimary, "😻", LocalizedText("Happy!", "Gembira!", "سعيدة!").get(language))
+        GardenTileKind.RIVER_LITTER -> Triple(Color(0xFFCDE2EA), Color(0xFF9E8A6E), LocalizedText("Recycle", "Kitar", "تدوير").get(language))
+        GardenTileKind.RIVER_CLEAN -> Triple(SkyPastel, SkyDeep, LocalizedText("Clean!", "Bersih!", "نقي!").get(language))
+        GardenTileKind.CAT_THIRSTY -> Triple(GoldSoft, Color(0xFFD79B2A), LocalizedText("Water Miso", "Air Miso", "اسقِ ميسو").get(language))
+        GardenTileKind.CAT_HAPPY -> Triple(EmeraldSoft, EmeraldPrimary, LocalizedText("Happy!", "Gembira!", "سعيدة!").get(language))
     }
 
     Surface(
         modifier = modifier.clickable(onClick = onTap),
         shape = RoundedCornerShape(18.dp),
         color = bg,
-        border = BorderStroke(1.5.dp, border)
+        border = BorderStroke(1.5.dp, border),
+        shadowElevation = 2.dp
     ) {
         Column(
             modifier = Modifier
@@ -379,7 +380,50 @@ private fun GardenCellCard(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            Text(text = emoji, fontSize = 30.sp)
+            androidx.compose.foundation.Canvas(modifier = Modifier.size(46.dp)) {
+                val w = size.width
+                val h = size.height
+                when (cell.kind) {
+                    GardenTileKind.SOIL -> {
+                        drawRoundRect(Color(0xFF8C6239), androidx.compose.ui.geometry.Offset(w * 0.1f, h * 0.62f), androidx.compose.ui.geometry.Size(w * 0.8f, h * 0.30f), androidx.compose.ui.geometry.CornerRadius(8f))
+                        if (cell.stage >= 1) {
+                            drawLine(Color(0xFF3E8E4C), androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.64f), androidx.compose.ui.geometry.Offset(w * 0.5f, h * (0.50f - cell.stage * 0.11f)), strokeWidth = 4f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            drawCircle(Color(0xFF5FA84E), 5f + cell.stage * 2.5f, androidx.compose.ui.geometry.Offset(w * 0.38f, h * (0.50f - cell.stage * 0.06f)))
+                            drawCircle(Color(0xFF72BC5C), 5f + cell.stage * 2.5f, androidx.compose.ui.geometry.Offset(w * 0.62f, h * (0.48f - cell.stage * 0.06f)))
+                        }
+                        if (cell.stage >= 3) {
+                            for (a in 0 until 360 step 60) {
+                                val r = a * Math.PI / 180.0
+                                drawCircle(Color(0xFFF3C65F), 5.5f, androidx.compose.ui.geometry.Offset(w * 0.5f + (kotlin.math.cos(r) * 9f).toFloat(), h * 0.24f + (kotlin.math.sin(r) * 9f).toFloat()))
+                            }
+                            drawCircle(Color(0xFFB8673D), 5.5f, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.24f))
+                        }
+                    }
+                    GardenTileKind.RIVER_LITTER -> {
+                        drawRoundRect(Color(0xFF5DC4D4), androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.28f), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.52f), androidx.compose.ui.geometry.CornerRadius(12f))
+                        // Floating plastic bottle silhouette to tap & recycle
+                        drawRoundRect(Color(0xFFE6EEF2), androidx.compose.ui.geometry.Offset(w * 0.30f, h * 0.36f), androidx.compose.ui.geometry.Size(w * 0.40f, h * 0.28f), androidx.compose.ui.geometry.CornerRadius(6f))
+                        drawRoundRect(Color(0xFFD85B45), androidx.compose.ui.geometry.Offset(w * 0.66f, h * 0.43f), androidx.compose.ui.geometry.Size(w * 0.10f, h * 0.14f), androidx.compose.ui.geometry.CornerRadius(3f))
+                    }
+                    GardenTileKind.RIVER_CLEAN -> {
+                        drawRoundRect(Color(0xFF4FBDD0), androidx.compose.ui.geometry.Offset(w * 0.06f, h * 0.24f), androidx.compose.ui.geometry.Size(w * 0.88f, h * 0.56f), androidx.compose.ui.geometry.CornerRadius(12f))
+                        drawLine(Color.White.copy(alpha = 0.75f), androidx.compose.ui.geometry.Offset(w * 0.20f, h * 0.44f), androidx.compose.ui.geometry.Offset(w * 0.55f, h * 0.44f), strokeWidth = 3f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                        drawCircle(Color(0xFFF39CB0), 5.5f, androidx.compose.ui.geometry.Offset(w * 0.70f, h * 0.54f))
+                    }
+                    GardenTileKind.CAT_THIRSTY, GardenTileKind.CAT_HAPPY -> {
+                        val happy = cell.kind == GardenTileKind.CAT_HAPPY
+                        drawOval(Color(0xFFD99A52), androidx.compose.ui.geometry.Offset(w * 0.18f, h * 0.46f), androidx.compose.ui.geometry.Size(w * 0.56f, h * 0.36f))
+                        drawCircle(Color(0xFFD99A52), w * 0.22f, androidx.compose.ui.geometry.Offset(w * 0.58f, h * 0.36f))
+                        drawCircle(Color(0xFF1F2421), 2.3f, androidx.compose.ui.geometry.Offset(w * 0.52f, h * 0.34f))
+                        drawCircle(Color(0xFF1F2421), 2.3f, androidx.compose.ui.geometry.Offset(w * 0.65f, h * 0.34f))
+                        if (happy) {
+                            drawCircle(Color(0xFFD85B45), 5f, androidx.compose.ui.geometry.Offset(w * 0.28f, h * 0.22f))
+                        } else {
+                            drawOval(Color(0xFF5DC4D4), androidx.compose.ui.geometry.Offset(w * 0.16f, h * 0.74f), androidx.compose.ui.geometry.Size(w * 0.32f, h * 0.14f))
+                        }
+                    }
+                }
+            }
             Spacer(Modifier.height(4.dp))
             Text(
                 text = label,
@@ -392,5 +436,3 @@ private fun GardenCellCard(
         }
     }
 }
-
-private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)

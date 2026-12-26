@@ -31,6 +31,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -72,6 +73,8 @@ fun WelcomeScreen(
     language: AppLanguage,
     initialName: String,
     initialAge: Int,
+    character: com.example.data.CharacterConfig = com.example.data.CharacterConfig(),
+    reducedMotion: Boolean = false,
     onLanguageChange: (AppLanguage) -> Unit,
     onEnterWorld: (name: String, age: Int) -> Unit,
     modifier: Modifier = Modifier
@@ -79,17 +82,45 @@ fun WelcomeScreen(
     var name by remember { mutableStateOf(initialName) }
     var age by remember { mutableIntStateOf(initialAge.coerceIn(6, 10)) }
     val previewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_village_hero) else null
-    val logoPreviewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_tgpu_khalifah_logo) else null
+
+    val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "welcome_portal")
+    val shimmerPhase by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 6.283185f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            animation = androidx.compose.animation.core.tween(9000, easing = androidx.compose.animation.core.LinearEasing),
+            repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+        ),
+        label = "shimmer"
+    )
 
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(
                 Brush.verticalGradient(
-                    listOf(Color(0xFFE7F5EE), CreamCanvas, Color(0xFFF6EFE0))
+                    listOf(Color(0xFF0E3F31), Color(0xFF1A5E4B), CreamCanvas, Color(0xFFF6EFE0))
                 )
             )
     ) {
+        // Subtle animated atmospheric starlight & golden dust motes behind the portal
+        if (!reducedMotion) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+                for (i in 0..14) {
+                    val px = ((w * (0.07f * i + 0.05f) + kotlin.math.sin(shimmerPhase + i) * 18f) % w)
+                    val py = h * (0.06f + (i % 5) * 0.08f) + kotlin.math.cos(shimmerPhase * 0.8f + i) * 12f
+                    val alpha = (0.28f + 0.35f * kotlin.math.sin(shimmerPhase * 1.4f + i * 0.9f)).coerceIn(0.08f, 0.7f)
+                    drawCircle(
+                        color = Color(0xFFF3C65F).copy(alpha = alpha),
+                        radius = if (i % 3 == 0) 4.2f else 2.6f,
+                        center = androidx.compose.ui.geometry.Offset(px, py)
+                    )
+                }
+            }
+        }
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -103,35 +134,43 @@ fun WelcomeScreen(
                     .widthIn(max = 620.dp)
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        shape = RoundedCornerShape(22.dp),
+                        color = CreamSurface.copy(alpha = 0.94f),
+                        border = BorderStroke(1.dp, GoldWarm.copy(alpha = 0.45f)),
+                        shadowElevation = 4.dp,
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        com.example.ui.components.KhalifaBrandBadge(
-                            language = language,
-                            compact = true,
-                            showSubtitle = true,
-                            modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)
-                        )
-                        LanguageSwitcherRow(current = language, onSelect = onLanguageChange)
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            com.example.ui.components.KhalifaBrandBadge(
+                                language = language,
+                                compact = true,
+                                showSubtitle = true,
+                                modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp)
+                            )
+                            LanguageSwitcherRow(current = language, onSelect = onLanguageChange)
+                        }
                     }
 
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(14.dp))
 
-                    // Hero Illustration Card
+                    // Cinematic Oasis Portal Card with live waving Explorer Avatar
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(28.dp),
-                        shadowElevation = 6.dp,
-                        border = BorderStroke(1.5.dp, CreamBorder),
+                        shadowElevation = 8.dp,
+                        border = BorderStroke(1.8.dp, GoldWarm.copy(alpha = 0.55f)),
                         color = CreamSurface
                     ) {
                         Column {
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .aspectRatio(16f / 9.5f)
+                                    .aspectRatio(16f / 10f)
                             ) {
                                 AsyncImage(
                                     model = R.drawable.img_village_hero,
@@ -141,47 +180,85 @@ fun WelcomeScreen(
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )
+                                // Warm twilight vignette scrim for crisp foreground legibility
                                 Box(
                                     modifier = Modifier
-                                        .align(Alignment.BottomStart)
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                listOf(Color.Transparent, Color(0x220F4C3A), Color(0xCC0B3629))
+                                            )
+                                        )
+                                )
+                                // Version 4.0 Edition Pill
+                                Box(
+                                    modifier = Modifier
+                                        .align(Alignment.TopStart)
                                         .padding(12.dp)
                                         .clip(RoundedCornerShape(999.dp))
-                                        .background(EmeraldDeep.copy(alpha = 0.88f))
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                        .background(EmeraldDeep.copy(alpha = 0.90f))
+                                        .border(1.dp, GoldWarm.copy(alpha = 0.7f), RoundedCornerShape(999.dp))
+                                        .padding(horizontal = 12.dp, vertical = 5.dp)
                                 ) {
                                     Text(
-                                        text = LocalizedText("Ages 6–10 · Creative World", "Umur 6–10 · Dunia Kreatif", "٦–١٠ سنوات · عالم إبداعي").get(language),
+                                        text = LocalizedText("KHALIFA WORLD 4.0 · Ages 6–10", "KHALIFA WORLD 4.0 · Umur 6–10", "عالم خليفة 4.0 · ٦–١٠ سنوات").get(language),
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = GoldSoft
+                                        color = GoldSoft,
+                                        fontWeight = FontWeight.Bold
                                     )
+                                }
+                                // Live Animated Waving Explorer Standing in the Portal
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomStart)
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.Bottom,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Surface(
+                                        shape = CircleShape,
+                                        color = CreamSurface.copy(alpha = 0.94f),
+                                        border = BorderStroke(2.dp, GoldWarm),
+                                        shadowElevation = 6.dp,
+                                        modifier = Modifier.size(68.dp)
+                                    ) {
+                                        Box(contentAlignment = Alignment.Center) {
+                                            com.example.ui.components.CharacterAvatarCanvas(
+                                                config = character,
+                                                size = 62.dp,
+                                                animate = !reducedMotion,
+                                                animState = com.example.ui.components.CharacterAnimState.WAVE
+                                            )
+                                        }
+                                    }
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = UiStrings.tagline(language),
+                                            style = MaterialTheme.typography.titleLarge,
+                                            color = CreamSurface,
+                                            fontWeight = FontWeight.Bold
+                                        )
+                                        Text(
+                                            text = UiStrings.subTagline(language),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = GoldSoft
+                                        )
+                                    }
                                 }
                             }
 
                             Column(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(20.dp),
+                                    .padding(horizontal = 18.dp, vertical = 14.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally
                             ) {
                                 Text(
-                                    text = UiStrings.tagline(language),
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    color = EmeraldDeep,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(Modifier.height(6.dp))
-                                Text(
-                                    text = UiStrings.subTagline(language),
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = GoldWarm,
-                                    textAlign = TextAlign.Center
-                                )
-                                Spacer(Modifier.height(10.dp))
-                                Text(
                                     text = LocalizedText(
-                                        "Build your cozy village, grow gardens, run an honest shop, and discover Arabic & science offline.",
-                                        "Bina kampung selesa, tanam kebun, urus kedai jujur dan teroka Arab serta sains luar talian.",
-                                        "ابنِ قريتك الدافئة، وازرع الحدائق، وأدر متجرًا صادقًا، واستكشف العربية والعلوم دون إنترنت."
+                                        "Explore a living sunlit oasis, upgrade Islamic Golden Age landmarks, tend gardens, trade honestly, and unlock Arabic treasures — 100% offline & family-safe.",
+                                        "Terokai oasis hidup, naik taraf mercu tanda, jaga kebun, berniaga jujur dan buka khazanah Arab — 100% luar talian & selamat untuk keluarga.",
+                                        "استكشف واحة مشرقة، وطوّر المعالم، وازرع الحدائق، وتاجر بصدق، واكتشف كنوز العربية — دون إنترنت وبأمان كامل للأسرة."
                                     ).get(language),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = InkMuted,

@@ -52,6 +52,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             val loaded = repository.loadState()
             _state.value = loaded
+            SoundEffects.syncAmbient(loaded.audioSettings.ambientEnabled)
             if (loaded.hasEnteredWorld) {
                 _currentScreen.value = AppScreen.VILLAGE
             }
@@ -69,6 +70,11 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
                 }
             }
         }
+    }
+
+    override fun onCleared() {
+        SoundEffects.stopAmbient()
+        super.onCleared()
     }
 
     fun dismissBreakReminder() {
@@ -124,22 +130,23 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         updateActiveProfile { p ->
             p.copy(
                 name = if (!newName.isNullOrBlank()) newName.trim().take(24) else p.name,
-                character = config
+                character = config,
+                resources = p.resources.copy(xp = p.resources.xp + 10)
             )
         }
         SoundEffects.playMissionChime(_state.value.audioSettings.sfxEnabled)
         _toastMessage.value = when (_state.value.language) {
-            AppLanguage.EN -> "Explorer saved!"
-            AppLanguage.MS -> "Watak disimpan!"
-            AppLanguage.AR -> "تم حفظ شخصيتك!"
+            AppLanguage.EN -> "Explorer saved! +10 XP"
+            AppLanguage.MS -> "Watak disimpan! +10 XP"
+            AppLanguage.AR -> "تم حفظ شخصيتك! +10 خبرة"
         }
     }
 
     fun placeOrUpdateBuilding(gridX: Int, gridY: Int, type: BuildingType): Boolean {
+        if (gridX !in 0..5 || gridY !in 0..5) return false
         val p = _state.value.activeProfile
         val existing = p.buildings.firstOrNull { it.gridX == gridX && it.gridY == gridY }
         if (existing != null) {
-            // Tap same tile recolors gracefully
             updateActiveProfile { prof ->
                 prof.copy(
                     buildings = prof.buildings.map {
@@ -160,18 +167,66 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
             type = type,
             gridX = gridX,
             gridY = gridY,
-            tintIndex = 0
+            tintIndex = 0,
+            level = 1
         )
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 buildings = prof.buildings + newBuilding,
                 resources = prof.resources.copy(
                     coins = prof.resources.coins - type.coinCost,
-                    wood = prof.resources.wood - type.woodCost
+                    wood = prof.resources.wood - type.woodCost,
+                    xp = prof.resources.xp + 20
                 )
             )
         }
-        SoundEffects.playCoinClink(_state.value.audioSettings.sfxEnabled)
+        SoundEffects.playBuildThud(_state.value.audioSettings.sfxEnabled)
+        return true
+    }
+
+    fun upgradeBuilding(buildingId: String): Boolean {
+        val p = _state.value.activeProfile
+        val target = p.buildings.firstOrNull { it.id == buildingId } ?: return false
+        if (target.level >= 3) {
+            _toastMessage.value = when (_state.value.language) {
+                AppLanguage.EN -> "Already at Master Tier 3!"
+                AppLanguage.MS -> "Sudah mencapai Tahap 3!"
+                AppLanguage.AR -> "المبنى في المستوى الأعلى 3 بالفعل!"
+            }
+            return false
+        }
+        val cCost = target.upgradeCoinCost
+        val wCost = target.upgradeWoodCost
+        val clCost = target.upgradeClayCost
+        if (p.resources.coins < cCost || p.resources.wood < wCost || p.resources.clay < clCost) {
+            SoundEffects.playGentleHint(_state.value.audioSettings.sfxEnabled)
+            _toastMessage.value = when (_state.value.language) {
+                AppLanguage.EN -> "Need $cCost Coins, $wCost Wood, $clCost Clay to upgrade."
+                AppLanguage.MS -> "Perlukan $cCost Syiling, $wCost Kayu, $clCost Tanah Liat."
+                AppLanguage.AR -> "تحتاج $cCost عملة و $wCost خشب و $clCost طين للتطوير."
+            }
+            return false
+        }
+        updateActiveProfileWithProgression { prof ->
+            prof.copy(
+                buildings = prof.buildings.map {
+                    if (it.id == buildingId) it.copy(level = (it.level + 1).coerceAtMost(3)) else it
+                },
+                resources = prof.resources.copy(
+                    coins = prof.resources.coins - cCost,
+                    wood = prof.resources.wood - wCost,
+                    clay = prof.resources.clay - clCost,
+                    xp = prof.resources.xp + 35
+                )
+            )
+        }
+        SoundEffects.playUpgradeFanfare(_state.value.audioSettings.sfxEnabled)
+        val newLvl = target.level + 1
+        _toastMessage.value = when (_state.value.language) {
+            AppLanguage.EN -> "Upgraded to Tier $newLvl! +35 XP"
+            AppLanguage.MS -> "Dinaik taraf ke Tahap $newLvl! +35 XP"
+            AppLanguage.AR -> "تم التطوير إلى المستوى $newLvl! +35 خبرة"
+        }
         return true
     }
 
@@ -195,7 +250,8 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
                 buildings = prof.buildings.filterNot { it.id == buildingId },
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + target.type.coinCost / 2,
-                    wood = prof.resources.wood + target.type.woodCost / 2
+                    wood = prof.resources.wood + target.type.woodCost / 2,
+                    clay = prof.resources.clay + 2
                 )
             )
         }
@@ -203,8 +259,60 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun cycleWorldTheme() {
-        updateActiveProfile { it.copy(worldThemeTint = (it.worldThemeTint + 1) % 3) }
+        updateActiveProfile { p ->
+            val nextTint = (p.worldThemeTint + 1) % 4
+            val mappedTime = when (nextTint) {
+                0 -> 0.25f // Sunlit Morning
+                1 -> 0.56f // Golden Sunset
+                2 -> 0.82f // Starlit Lantern Night
+                else -> 0.08f // Rose Dawn
+            }
+            p.copy(worldThemeTint = nextTint, dayTimeNormalized = mappedTime, autoDayCycle = false)
+        }
         SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
+    }
+
+    fun toggleAutoDayCycle() {
+        updateActiveProfile { it.copy(autoDayCycle = !it.autoDayCycle) }
+        SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
+    }
+
+    fun setDayTime(normalized: Float) {
+        val clamped = ((normalized % 1f) + 1f) % 1f
+        updateState(persist = false) { s ->
+            s.copy(
+                profiles = s.profiles.map {
+                    if (it.id == s.activeProfile.id) it.copy(dayTimeNormalized = clamped) else it
+                }
+            )
+        }
+    }
+
+    fun recordNpcChoice(npcId: String, choice: com.example.data.NpcChoiceOption) {
+        val alreadyChosen = _state.value.activeProfile.npcChoices.containsKey(npcId)
+        updateActiveProfileWithProgression { prof ->
+            prof.copy(
+                npcChoices = prof.npcChoices + (npcId to choice.id),
+                resources = if (!alreadyChosen) {
+                    prof.resources.copy(
+                        coins = prof.resources.coins + choice.bonusCoins,
+                        seeds = prof.resources.seeds + choice.bonusSeeds,
+                        clay = prof.resources.clay + choice.bonusClay,
+                        xp = prof.resources.xp + choice.bonusXp
+                    )
+                } else prof.resources
+            )
+        }
+        SoundEffects.playMissionChime(_state.value.audioSettings.sfxEnabled)
+        if (!alreadyChosen) {
+            val parts = buildList {
+                if (choice.bonusCoins > 0) add("+${choice.bonusCoins} Coins")
+                if (choice.bonusSeeds > 0) add("+${choice.bonusSeeds} Seeds")
+                if (choice.bonusClay > 0) add("+${choice.bonusClay} Clay")
+                add("+${choice.bonusXp} XP")
+            }
+            _toastMessage.value = parts.joinToString(" · ")
+        }
     }
 
     fun plantPlot(index: Int, crop: CropType) {
@@ -247,12 +355,14 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         val plot = _state.value.activeProfile.plots.firstOrNull { it.index == index } ?: return
         val crop = plot.cropType ?: return
         if (plot.stage < 3) return
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + crop.harvestCoins,
                     wood = prof.resources.wood + crop.harvestWood,
-                    seeds = prof.resources.seeds + 1
+                    seeds = prof.resources.seeds + 1,
+                    clay = prof.resources.clay + 2,
+                    xp = prof.resources.xp + 15
                 ),
                 plots = prof.plots.map {
                     if (it.index == index) CropPlot(index, null, stage = 0, needsWater = false) else it
@@ -260,33 +370,40 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
             )
         }
         SoundEffects.playMissionChime(_state.value.audioSettings.sfxEnabled)
-        _toastMessage.value = "+${crop.harvestCoins} 🪙  +${crop.harvestWood} 🪵  +1 🌱"
+        _toastMessage.value = "+${crop.harvestCoins} Coins · +${crop.harvestWood} Wood · +2 Clay · +15 XP"
     }
 
     fun careForAnimal(animalId: String) {
         val already = _state.value.activeProfile.caredAnimals.contains(animalId)
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 caredAnimals = prof.caredAnimals + animalId,
                 resources = if (!already) {
-                    prof.resources.copy(coins = prof.resources.coins + 6, seeds = prof.resources.seeds + 1)
+                    prof.resources.copy(
+                        coins = prof.resources.coins + 8,
+                        seeds = prof.resources.seeds + 1,
+                        clay = prof.resources.clay + 2,
+                        xp = prof.resources.xp + 15
+                    )
                 } else prof.resources,
                 stats = prof.stats.copy(gardenPetsCared = prof.stats.gardenPetsCared + if (!already) 1 else 0)
             )
         }
         SoundEffects.playWaterDrop(_state.value.audioSettings.sfxEnabled)
         if (!already) {
-            _toastMessage.value = "+6 🪙  +1 🌱"
+            _toastMessage.value = "+8 Coins · +1 Seed · +2 Clay · +15 XP"
         }
     }
 
     fun rewardGardenCleanup(litterCleared: Int, petHelped: Boolean) {
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + 12 + litterCleared * 3,
                     wood = prof.resources.wood + 4,
-                    seeds = prof.resources.seeds + 2
+                    seeds = prof.resources.seeds + 2,
+                    clay = prof.resources.clay + 4,
+                    xp = prof.resources.xp + 25
                 ),
                 stats = prof.stats.copy(
                     gardenCleans = prof.stats.gardenCleans + 1,
@@ -299,11 +416,13 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
 
     fun rewardSouqTrade(returnedExtraHonestly: Boolean) {
         val bonus = if (returnedExtraHonestly) 8 else 0
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + 10 + bonus,
-                    wood = prof.resources.wood + 2
+                    wood = prof.resources.wood + 2,
+                    clay = prof.resources.clay + 3,
+                    xp = prof.resources.xp + if (returnedExtraHonestly) 30 else 20
                 ),
                 stats = prof.stats.copy(
                     souqFairTrades = prof.stats.souqFairTrades + 1,
@@ -315,23 +434,25 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun rewardArabicWordFound(wordId: String) {
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + 9,
                     seeds = prof.resources.seeds + 1,
+                    clay = prof.resources.clay + 2,
+                    xp = prof.resources.xp + 18,
                     badges = prof.resources.badges + "arabic_finder"
                 ),
                 stats = prof.stats.copy(arabicWordsFound = prof.stats.arabicWordsFound + 1)
             )
         }
-        SoundEffects.playMissionChime(_state.value.audioSettings.sfxEnabled)
+        SoundEffects.playChestUnlock(_state.value.audioSettings.sfxEnabled)
     }
 
     fun completeMission(mission: MissionDef, reflection: String, stage: String) {
         val cleanRefl = reflection.trim().ifEmpty { "-" }.take(280)
         val alreadyDone = _state.value.activeProfile.missionRecords.containsKey(mission.id)
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             val rec = MissionRecord(
                 missionId = mission.id,
                 reflection = cleanRefl,
@@ -343,6 +464,8 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
                     coins = prof.resources.coins + mission.rewardCoins,
                     wood = prof.resources.wood + mission.rewardWood,
                     seeds = prof.resources.seeds + mission.rewardSeeds,
+                    clay = prof.resources.clay + 5,
+                    xp = prof.resources.xp + 35,
                     badges = prof.resources.badges + mission.badgeId
                 )
             } else prof.resources
@@ -355,9 +478,9 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         _activeMission.value = null
         val lang = _state.value.language
         _celebrationBanner.value = when (lang) {
-            AppLanguage.EN -> "${mission.emoji} ${mission.title.en} saved! +${mission.rewardCoins} coins"
-            AppLanguage.MS -> "${mission.emoji} ${mission.title.ms} disimpan! +${mission.rewardCoins} syiling"
-            AppLanguage.AR -> "${mission.emoji} تم حفظ ${mission.title.ar}! +${mission.rewardCoins} عملات"
+            AppLanguage.EN -> "${mission.title.en} saved! +${mission.rewardCoins} Coins · +35 XP"
+            AppLanguage.MS -> "${mission.title.ms} disimpan! +${mission.rewardCoins} Syiling · +35 XP"
+            AppLanguage.AR -> "تم حفظ ${mission.title.ar}! +${mission.rewardCoins} عملات · +35 خبرة"
         }
     }
 
@@ -375,12 +498,14 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
             ideas = ideas.trim().take(280),
             improvement = improvement.trim().take(220)
         )
-        updateActiveProfile { prof ->
+        updateActiveProfileWithProgression { prof ->
             prof.copy(
                 inventions = listOf(entry) + prof.inventions,
                 resources = prof.resources.copy(
                     coins = prof.resources.coins + 12,
                     wood = prof.resources.wood + 4,
+                    clay = prof.resources.clay + 4,
+                    xp = prof.resources.xp + 30,
                     badges = prof.resources.badges + "inventor_spark"
                 )
             )
@@ -422,7 +547,18 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun updateAudioSettings(transform: (AudioSettings) -> AudioSettings) {
-        updateState(persist = true) { it.copy(audioSettings = transform(it.audioSettings)) }
+        updateState(persist = true) { s ->
+            val updated = transform(s.audioSettings)
+            SoundEffects.syncAmbient(updated.ambientEnabled)
+            s.copy(audioSettings = updated)
+        }
+    }
+
+    fun toggleQualityMode() {
+        updateAudioSettings { a ->
+            a.copy(qualityMode = if (a.qualityMode == "high") "smooth" else "high")
+        }
+        SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
     }
 
     fun setParentConsent(consented: Boolean) {
@@ -446,18 +582,114 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         val l = s.language
         val mCount = p.missionRecords.size
         val adultObs = p.missionRecords.values.count { it.adultObserved }
+        val title = GameCatalog.titleForLevel(p.resources.explorerLevel).get(l)
         return when (l) {
-            AppLanguage.EN -> "Khalifa World Passport — ${p.name}: $mCount/${GameCatalog.missions.size} missions explored ($adultObs adult-observed), ${p.buildings.size} village builds, ${p.inventions.size} inventions. Offline-first private record."
-            AppLanguage.MS -> "Pasport Khalifa World — ${p.name}: $mCount/${GameCatalog.missions.size} misi diterokai ($adultObs disahkan dewasa), ${p.buildings.size} binaan kampung, ${p.inventions.size} ciptaan."
-            AppLanguage.AR -> "جواز عالم خليفة — ${p.name}: $mCount/${GameCatalog.missions.size} مهمة ($adultObs بملاحظة ولي الأمر)، ${p.buildings.size} مبانٍ في القرية، ${p.inventions.size} اختراعات."
+            AppLanguage.EN -> "Khalifa World 4.0 Passport — ${p.name} (Lv.${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} missions explored ($adultObs adult-observed), ${p.buildings.size} village builds, ${p.resources.achievements.size} milestones, ${p.inventions.size} inventions. Offline-first private record."
+            AppLanguage.MS -> "Pasport Khalifa World 4.0 — ${p.name} (Tahap ${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} misi diterokai ($adultObs disahkan dewasa), ${p.buildings.size} binaan kampung, ${p.resources.achievements.size} pencapaian, ${p.inventions.size} ciptaan."
+            AppLanguage.AR -> "جواز عالم خليفة 4.0 — ${p.name} (المستوى ${p.resources.explorerLevel} $title): $mCount/${GameCatalog.missions.size} مهمة ($adultObs بملاحظة ولي الأمر)، ${p.buildings.size} مبانٍ في القرية، ${p.resources.achievements.size} إنجازات، ${p.inventions.size} اختراعات."
         }
     }
 
     fun deleteAllLocalData() {
         viewModelScope.launch {
+            SoundEffects.stopAmbient()
             val reset = repository.deleteAllData()
             _state.value = reset
             _currentScreen.value = AppScreen.WELCOME
+        }
+    }
+
+    /**
+     * Evaluates Story Quests, Achievements, and Level-Up milestones after any progression action.
+     */
+    private fun updateActiveProfileWithProgression(transform: (ChildProfile) -> ChildProfile) {
+        val before = _state.value.activeProfile
+        val oldLevel = before.resources.explorerLevel
+        var unlockedBanner: String? = null
+        var leveledUp = false
+
+        updateState(persist = true) { s ->
+            val updatedProfiles = s.profiles.map { prof ->
+                if (prof.id != s.activeProfile.id) return@map prof
+                var next = transform(prof)
+
+                // 1. Evaluate Story Quests
+                val newlyCompletedQuests = mutableListOf<com.example.data.StoryQuestDef>()
+                GameCatalog.storyQuests.forEach { q ->
+                    if (!next.completedQuests.contains(q.id) && isQuestSatisfied(q.id, next)) {
+                        newlyCompletedQuests.add(q)
+                    }
+                }
+                if (newlyCompletedQuests.isNotEmpty()) {
+                    var res = next.resources
+                    val qIds = next.completedQuests.toMutableSet()
+                    newlyCompletedQuests.forEach { q ->
+                        qIds.add(q.id)
+                        res = res.copy(
+                            coins = res.coins + q.rewardCoins,
+                            wood = res.wood + q.rewardWood,
+                            clay = res.clay + q.rewardClay,
+                            xp = res.xp + q.rewardXp
+                        )
+                    }
+                    next = next.copy(completedQuests = qIds, resources = res)
+                    val firstQ = newlyCompletedQuests.first()
+                    unlockedBanner = when (s.language) {
+                        AppLanguage.EN -> "Chapter ${firstQ.chapter} Complete: ${firstQ.title.en}!"
+                        AppLanguage.MS -> "Bab ${firstQ.chapter} Selesai: ${firstQ.title.ms}!"
+                        AppLanguage.AR -> "اكتمل الفصل ${firstQ.chapter}: ${firstQ.title.ar}!"
+                    }
+                }
+
+                // 2. Evaluate Achievements
+                val newlyUnlockedAchs = mutableListOf<com.example.data.AchievementDef>()
+                GameCatalog.achievements.forEach { a ->
+                    if (!next.resources.achievements.contains(a.id) && isAchievementSatisfied(a.id, next)) {
+                        newlyUnlockedAchs.add(a)
+                    }
+                }
+                if (newlyUnlockedAchs.isNotEmpty()) {
+                    var res = next.resources
+                    val aIds = res.achievements.toMutableSet()
+                    newlyUnlockedAchs.forEach { a ->
+                        aIds.add(a.id)
+                        res = res.copy(
+                            coins = res.coins + a.rewardCoins,
+                            xp = res.xp + a.rewardXp,
+                            achievements = aIds
+                        )
+                    }
+                    next = next.copy(resources = res)
+                    if (unlockedBanner == null) {
+                        val a = newlyUnlockedAchs.first()
+                        unlockedBanner = when (s.language) {
+                            AppLanguage.EN -> "Milestone Unlocked: ${a.title.en}!"
+                            AppLanguage.MS -> "Pencapaian Dibuka: ${a.title.ms}!"
+                            AppLanguage.AR -> "إنجاز جديد: ${a.title.ar}!"
+                        }
+                    }
+                }
+
+                if (next.resources.explorerLevel > oldLevel) {
+                    leveledUp = true
+                    val newLvl = next.resources.explorerLevel
+                    val title = GameCatalog.titleForLevel(newLvl).get(s.language)
+                    unlockedBanner = when (s.language) {
+                        AppLanguage.EN -> "Level $newLvl Unlocked — $title!"
+                        AppLanguage.MS -> "Tahap $newLvl Dibuka — $title!"
+                        AppLanguage.AR -> "تم فتح المستوى $newLvl — $title!"
+                    }
+                }
+                next
+            }
+            s.copy(profiles = updatedProfiles)
+        }
+
+        if (leveledUp) {
+            SoundEffects.playLevelUpFanfare(_state.value.audioSettings.sfxEnabled)
+        }
+        if (unlockedBanner != null) {
+            _celebrationBanner.value = unlockedBanner
         }
     }
 
@@ -477,6 +709,29 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
             viewModelScope.launch {
                 repository.saveState(next)
             }
+        }
+    }
+
+    companion object {
+        fun isQuestSatisfied(questId: String, profile: ChildProfile): Boolean = when (questId) {
+            "q-chap-1" -> profile.buildings.size > defaultVillageBuildings().size || profile.buildings.any { it.level >= 2 }
+            "q-chap-2" -> profile.caredAnimals.size >= 2 || profile.stats.gardenCleans >= 1 || profile.plots.any { it.stage == 0 && it.cropType == null && profile.resources.xp >= 15 }
+            "q-chap-3" -> profile.stats.souqFairTrades >= 1 || profile.npcChoices.containsKey("npc_baker")
+            "q-chap-4" -> profile.stats.arabicWordsFound >= 2 || profile.missionRecords.keys.any { it.startsWith("m-kno-") }
+            "q-chap-5" -> profile.buildings.size >= 7 || profile.buildings.any { it.level >= 2 }
+            else -> false
+        }
+
+        fun isAchievementSatisfied(achId: String, profile: ChildProfile): Boolean = when (achId) {
+            "ach_first_build" -> profile.buildings.size > defaultVillageBuildings().size
+            "ach_grand_architect" -> profile.buildings.any { it.level >= 2 }
+            "ach_gentle_heart" -> profile.caredAnimals.size >= 3
+            "ach_honest_scales" -> profile.stats.souqFairTrades >= 2
+            "ach_word_seeker" -> profile.stats.arabicWordsFound >= 3
+            "ach_good_neighbour" -> profile.npcChoices.size >= 2
+            "ach_real_world" -> profile.missionRecords.size >= 3
+            "ach_inventor" -> profile.inventions.isNotEmpty()
+            else -> false
         }
     }
 }

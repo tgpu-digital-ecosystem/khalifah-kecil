@@ -57,3 +57,28 @@ Benchmarked structural play values from cozy creative simulation games (characte
 | **Android / Future iOS Portability** | Core rig math and `CharacterConfig` are pure vector coordinates with no Android-only graphics APIs — directly portable to **Compose Multiplatform / iOS** or SwiftUI Canvas in the future. |
 | **Offline & Migration** | **100% offline**, zero extra permissions. Existing `CharacterConfig` JSON schema (`khalifa_world_state_v3.json`) is unchanged — **zero progress loss**. |
 | **Maintenance Complexity** | Low: single Kotlin codebase (`CharacterRig.kt` shared across HUD, Creator, Passport, NPCs, and Village). |
+
+
+---
+
+## KHALIFA WORLD 4.0 — AAA World-Class Transformation Design
+
+### 1. Creative Direction & Original Identity
+Khalifa World 4.0 establishes an original **Sunlit Islamic Golden Age Oasis** identity inspired by craft principles from world-class titles without copying any copyrighted IP:
+- **Environmental Immersion** *(Genshin Impact benchmark)*: Continuous 24-hour Day–Night sky dome (Rose Dawn → Sunlit Day → Golden Dusk → Starlit Lantern Night), arcing sun/crescent moon, twinkling stars, rotating directional cast shadows, twilight window/lantern glow pools, and drifting sun motes, flower petals, and evening fireflies.
+- **Civilization & Village Progression** *(Rise of Kingdoms / Anno 1800 benchmark)*: Expansive **6×6 isometric oasis**, 12 buildable structures with **Tier 1 → Tier 2 → Tier 3 architectural upgrades** (extra turrets, gold finials, zellige friezes), 4 distinct resources (**Gold Dinars, Cedar Wood, Glazed Clay, Garden Seeds**), non-competitive **Explorer Levels 1–10** with 10 localized titles, 5 Story Chapters, and 8 Milestone Achievements.
+- **Artistic Excellence** *(Monument Valley benchmark)*: Clean sandstone/turquoise/gold geometric harmony (`Rub el Hizb` courtyard mosaic, custom procedural vector iconography in `GameIcons.kt` replacing emoji placeholders, illustrated Oasis Archipelago World Atlas with compass rose & caravan trails).
+- **Creative Freedom & Exploration** *(Minecraft benchmark)*: Free 6×6 tap-to-walk exploration with collision steering, smooth follow camera + drag-pan + zoom, 4 interactive branching-choice NPCs (*Baker Hakim*, *Auntie Aminah*, *Scholar Tariq*, *Artisan Bilal*), all 3 roaming animals (*Miso*, *Safi*, *Noor*), and creative building/recoloring/upgrading.
+
+### 2. Core Gameplay Loop (4.0)
+1. **Enter Cinematic Portal**: Animated sunlit welcome screen with live waving explorer, instant EN / BM / AR (RTL) switching, and offline-first profile setup.
+2. **Explore & Converse**: Walk freely around the 6×6 oasis with collision avoidance; tap villagers with `!` quest indicators for **branching meaningful choices** grounded in verified history (Ibn al-Haytham optics, Al-Jazari water clocks, fair Souq weights) and kindness.
+3. **Build, Farm & Upgrade**: Place any of 12 landmarks, tend 4 garden plots, care for all 3 roaming animals, and gather **Glazed Clay + Wood + Dinars** to evolve buildings to Tier 2 & Tier 3.
+4. **Master Upgraded Mini-Games**: Play *Garden Guardian* (custom vector garden & river restoration), *Honest Shopkeeper* (live `CharacterRig` customer + tilting brass Balance Scale), and *Arabic Treasure Hunt* (glowing opening brass chest + `Noto Kufi Arabic`).
+5. **Travel the World Atlas**: Tap islands across the interactive archipelago map to complete 20 real-world family missions (`Journey of Faith` explicitly preserved as `SCHOLAR_REVIEW_REQUIRED`).
+
+### 3. Technical Architecture & Engine Preservation Decision
+- **Engine Decision**: **Retained native Android Kotlin + Jetpack Compose `Canvas` (`withFrameNanos` 60 FPS loop)**. No migration to Unity/Godot was performed (preserving zero-bloat APK size, `com.aistudio.khalifaworld.khtgpu` package identity, 100% offline `khalifa_world_state_v3.json` schema backward compatibility, zero new permissions, and RM0 spend).
+- **Cross-Platform Playable Preview**: Added a 100% faithful self-contained HTML5 Canvas 2D vertical slice (`preview/khalifa-world-4-preview.html`) running at 60 FPS on desktop browsers, Honor Pad 10, iPhone, and mid-range Android devices.
+- **Device Scalability**: Built-in **Graphics Quality Mode** (`HIGH 60 FPS FX` vs `SMOOTH Battery Saver`) scales zero-GC particle pool caps (`40` → `14`) and DPR clamping for smooth gameplay on older/mid-range Android hardware.
+

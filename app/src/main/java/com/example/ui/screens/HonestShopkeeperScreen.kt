@@ -160,35 +160,89 @@ fun HonestShopkeeperScreen(
                 }
             }
 
-            // Friendly Customer Order Card
+            // Illustrated Souq Stall Stage: Live CharacterRig Customer + Golden Balance Scale
             Surface(
                 shape = RoundedCornerShape(24.dp),
                 color = CreamSurface,
-                border = BorderStroke(1.5.dp, CreamBorder),
-                shadowElevation = 3.dp,
+                border = BorderStroke(1.5.dp, GoldWarm.copy(alpha = 0.55f)),
+                shadowElevation = 4.dp,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(16.dp))
-                                .background(GoldSoft)
-                                .padding(horizontal = 12.dp, vertical = 8.dp)
-                        ) {
-                            Text(order.customerEmoji, fontSize = 30.sp)
-                        }
-                        Column {
-                            Text(order.customerName.get(language), style = MaterialTheme.typography.titleMedium, color = InkDark)
-                            Text(
-                                text = LocalizedText(
-                                    "As-salamu alaykum! Here is my basket:",
-                                    "Assalamualaikum! Ini bakul pesanan saya:",
-                                    "السلام عليكم! هذه سلّتي:"
-                                ).get(language),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = InkMuted
+                    // Striped Souq awning header + animated brass balance scale
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(106.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(
+                                androidx.compose.ui.graphics.Brush.verticalGradient(
+                                    listOf(Color(0xFFFFF4DC), Color(0xFFF3E2C1))
+                                )
                             )
+                    ) {
+                        androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                            val w = size.width
+                            val h = size.height
+                            // Striped souq awning top trim
+                            val stripes = listOf(Color(0xFF219690), Color(0xFFFBF3DF), Color(0xFFD85B45), Color(0xFFF3C65F), Color(0xFF219690), Color(0xFFFBF3DF))
+                            val sw = w / stripes.size
+                            stripes.forEachIndexed { idx, col ->
+                                drawRect(col, androidx.compose.ui.geometry.Offset(idx * sw, 0f), androidx.compose.ui.geometry.Size(sw + 1f, 18f))
+                            }
+                            // Golden brass balance scale on right side tilting based on (givenChange - expectedChange)
+                            val cx = w * 0.72f
+                            val baseY = h * 0.88f
+                            val diff = (givenChange - order.expectedChange).coerceIn(-8, 8)
+                            val tiltRad = (diff / 8f) * 0.28f
+                            val beamHalf = 34f
+                            drawLine(Color(0xFF9A6A1F), androidx.compose.ui.geometry.Offset(cx, baseY), androidx.compose.ui.geometry.Offset(cx, h * 0.34f), strokeWidth = 4f)
+                            drawRoundRect(Color(0xFF9A6A1F), androidx.compose.ui.geometry.Offset(cx - 22f, baseY - 6f), androidx.compose.ui.geometry.Size(44f, 7f), androidx.compose.ui.geometry.CornerRadius(3f))
+                            val lx = cx - kotlin.math.cos(tiltRad) * beamHalf
+                            val ly = h * 0.38f - kotlin.math.sin(tiltRad) * beamHalf
+                            val rx = cx + kotlin.math.cos(tiltRad) * beamHalf
+                            val ry = h * 0.38f + kotlin.math.sin(tiltRad) * beamHalf
+                            val beamCol = if (givenChange == order.expectedChange) Color(0xFF156E55) else Color(0xFFD79B2A)
+                            drawLine(beamCol, androidx.compose.ui.geometry.Offset(lx, ly), androidx.compose.ui.geometry.Offset(rx, ry), strokeWidth = 3.5f, cap = androidx.compose.ui.graphics.StrokeCap.Round)
+                            drawCircle(Color(0xFFF3C65F), 5f, androidx.compose.ui.geometry.Offset(cx, h * 0.38f))
+                            // Hanging scale pans
+                            drawLine(Color(0xFF9A6A1F), androidx.compose.ui.geometry.Offset(lx, ly), androidx.compose.ui.geometry.Offset(lx, ly + 18f), strokeWidth = 1.6f)
+                            drawLine(Color(0xFF9A6A1F), androidx.compose.ui.geometry.Offset(rx, ry), androidx.compose.ui.geometry.Offset(rx, ry + 18f), strokeWidth = 1.6f)
+                            drawOval(Color(0xFFE7B650), androidx.compose.ui.geometry.Offset(lx - 13f, ly + 16f), androidx.compose.ui.geometry.Size(26f, 8f))
+                            drawOval(Color(0xFFE7B650), androidx.compose.ui.geometry.Offset(rx - 13f, ry + 16f), androidx.compose.ui.geometry.Size(26f, 8f))
+                        }
+
+                        Row(
+                            modifier = Modifier.align(Alignment.BottomStart).padding(start = 12.dp, bottom = 6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            val custConfig = remember(roundIndex) {
+                                when (roundIndex % 4) {
+                                    0 -> com.example.data.CharacterConfig(skinIndex = 3, outfitColorIndex = 1, outfitStyleIndex = 1, headwearIndex = 1, backpackIndex = 0)
+                                    1 -> com.example.data.CharacterConfig(skinIndex = 2, outfitColorIndex = 2, outfitStyleIndex = 3, headwearIndex = 2, backpackIndex = 0)
+                                    2 -> com.example.data.CharacterConfig(skinIndex = 1, outfitColorIndex = 0, outfitStyleIndex = 2, headwearIndex = 0, backpackIndex = 1)
+                                    else -> com.example.data.CharacterConfig(skinIndex = 4, outfitColorIndex = 4, outfitStyleIndex = 1, headwearIndex = 1, backpackIndex = 0)
+                                }
+                            }
+                            com.example.ui.components.CharacterAvatarCanvas(
+                                config = custConfig,
+                                size = 76.dp,
+                                animate = true,
+                                animState = if (tradeDone) com.example.ui.components.CharacterAnimState.CELEBRATE else com.example.ui.components.CharacterAnimState.WAVE
+                            )
+                            Column {
+                                Text(order.customerName.get(language), style = MaterialTheme.typography.titleMedium, color = EmeraldDeep, fontWeight = FontWeight.Bold)
+                                Text(
+                                    text = LocalizedText(
+                                        "As-salamu alaykum! Here is my basket:",
+                                        "Assalamualaikum! Ini bakul pesanan saya:",
+                                        "السلام عليكم! هذه سلّتي:"
+                                    ).get(language),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = InkMuted
+                                )
+                            }
                         }
                     }
 

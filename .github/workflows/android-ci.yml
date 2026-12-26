@@ -1,8 +1,8 @@
-name: Android CI (Khalifa World 3.0)
+name: Android CI (Khalifa World 4.0)
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feat/**']
     paths:
       - 'app/**'
       - 'gradle/**'
@@ -24,7 +24,7 @@ permissions:
 
 jobs:
   build-debug:
-    name: Assemble Debug APK (Zero-Cost CI)
+    name: Test & Assemble Khalifa World 4.0 Debug APK (Zero-Cost CI)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -37,7 +37,7 @@ jobs:
           java-version: '17'
           cache: gradle
 
-      - name: Validate zero dangerous permissions in manifest
+      - name: Validate zero dangerous permissions & approved heritage launcher icon
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -54,7 +54,10 @@ jobs:
           ]
           found = [p for p in forbidden if p in manifest]
           assert not found, f"Forbidden child-safety permissions present: {found}"
-          print("PASS: Zero dangerous/network/advertising permissions declared.")
+          fg = Path("app/src/main/res/drawable/ic_launcher_foreground.xml").read_text("utf-8")
+          assert "ic_heritage_emblem_foreground" in fg, "Launcher foreground must use approved heritage emblem!"
+          assert "ic_khalifa_icon_art" not in fg, "Cottage artwork must not replace approved heritage launcher emblem!"
+          print("PASS: Zero dangerous permissions & approved heritage launcher icon verified.")
           PY
 
       - name: Verify Gradle wrapper executable
@@ -75,6 +78,9 @@ jobs:
             fi
           fi
 
+      - name: Run JVM Unit Tests
+        run: ./gradlew :app:testDebugUnitTest --no-daemon
+
       - name: Build Debug APK
         run: ./gradlew :app:assembleDebug --no-daemon
 
@@ -86,6 +92,6 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: khalifa-world-debug-apk
+          name: khalifa-world-4-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 14

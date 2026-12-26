@@ -114,8 +114,13 @@ data class PlacedBuilding(
     val type: BuildingType,
     val gridX: Int,
     val gridY: Int,
-    val tintIndex: Int = 0
-)
+    val tintIndex: Int = 0,
+    val level: Int = 1 // 1..3 architectural upgrade tier
+) {
+    val upgradeCoinCost: Int get() = (type.coinCost.coerceAtLeast(18) * level)
+    val upgradeWoodCost: Int get() = (type.woodCost.coerceAtLeast(6) * level)
+    val upgradeClayCost: Int get() = 4 * level
+}
 
 data class CropPlot(
     val index: Int,
@@ -129,6 +134,37 @@ data class VillageAnimal(
     val emoji: String,
     val name: LocalizedText,
     val isCaredFor: Boolean = false
+)
+
+data class AchievementDef(
+    val id: String,
+    val title: LocalizedText,
+    val description: LocalizedText,
+    val rewardCoins: Int,
+    val rewardXp: Int,
+    val accentHex: Long
+)
+
+data class StoryQuestDef(
+    val id: String,
+    val chapter: Int,
+    val title: LocalizedText,
+    val summary: LocalizedText,
+    val hint: LocalizedText,
+    val rewardCoins: Int,
+    val rewardWood: Int,
+    val rewardClay: Int,
+    val rewardXp: Int
+)
+
+data class NpcChoiceOption(
+    val id: String,
+    val label: LocalizedText,
+    val reply: LocalizedText,
+    val bonusCoins: Int = 0,
+    val bonusSeeds: Int = 0,
+    val bonusClay: Int = 0,
+    val bonusXp: Int = 10
 )
 
 data class MissionDef(
@@ -171,16 +207,30 @@ data class Resources(
     val coins: Int = 65,
     val wood: Int = 24,
     val seeds: Int = 8,
-    val badges: Set<String> = emptySet()
-)
+    val clay: Int = 14,
+    val xp: Int = 0,
+    val badges: Set<String> = emptySet(),
+    val achievements: Set<String> = emptySet()
+) {
+    /** Non-competitive explorer progression level (1..10). */
+    val explorerLevel: Int
+        get() = ((xp / 100) + 1).coerceIn(1, 10)
+
+    val xpInCurrentLevel: Int
+        get() = if (explorerLevel >= 10) 100 else (xp % 100)
+
+    val xpProgressFraction: Float
+        get() = (xpInCurrentLevel / 100f).coerceIn(0f, 1f)
+}
 
 data class AudioSettings(
     val sfxEnabled: Boolean = true,
-    val ambientEnabled: Boolean = false, // Respects differing family preferences
+    val ambientEnabled: Boolean = false, // Respects differing family preferences (nature-only when enabled)
     val narrationEnabled: Boolean = true,
     val reducedMotion: Boolean = false,
     val dailyLimitMinutes: Int = 30,
-    val breakRemindersEnabled: Boolean = true
+    val breakRemindersEnabled: Boolean = true,
+    val qualityMode: String = "high" // "high" (60 FPS full FX) | "smooth" (battery saver for older devices)
 )
 
 data class MiniGameStats(
@@ -204,7 +254,11 @@ data class ChildProfile(
     val quickNotes: Map<String, String> = emptyMap(),
     val inventions: List<InventionEntry> = emptyList(),
     val stats: MiniGameStats = MiniGameStats(),
-    val worldThemeTint: Int = 0
+    val worldThemeTint: Int = 0,
+    val dayTimeNormalized: Float = 0.28f, // 0.0 dawn -> 0.28 morning -> 0.55 sunset -> 0.82 starlit night
+    val autoDayCycle: Boolean = true,
+    val completedQuests: Set<String> = emptySet(),
+    val npcChoices: Map<String, String> = emptyMap()
 )
 
 data class KhalifaAppState(
@@ -224,10 +278,11 @@ data class KhalifaAppState(
 }
 
 fun defaultVillageBuildings(): List<PlacedBuilding> = listOf(
-    PlacedBuilding("b-home", BuildingType.HOME, 1, 1, tintIndex = 0),
-    PlacedBuilding("b-garden", BuildingType.GARDEN_BED, 2, 2, tintIndex = 0),
-    PlacedBuilding("b-tree", BuildingType.FRUIT_TREE, 0, 2, tintIndex = 1),
-    PlacedBuilding("b-well", BuildingType.WATER_WELL, 3, 1, tintIndex = 0)
+    PlacedBuilding("b-home", BuildingType.HOME, 2, 2, tintIndex = 0, level = 1),
+    PlacedBuilding("b-garden", BuildingType.GARDEN_BED, 3, 3, tintIndex = 0, level = 1),
+    PlacedBuilding("b-tree", BuildingType.FRUIT_TREE, 1, 3, tintIndex = 1, level = 1),
+    PlacedBuilding("b-well", BuildingType.WATER_WELL, 4, 2, tintIndex = 0, level = 1),
+    PlacedBuilding("b-lantern", BuildingType.LANTERN_ARCH, 2, 4, tintIndex = 0, level = 1)
 )
 
 fun defaultPlots(): List<CropPlot> = listOf(

@@ -1,0 +1,79 @@
+{
+  "tests": [
+    {
+      "name": "Game startup & cinematic welcome portal",
+      "pass": true,
+      "detail": "Loaded in 258.1 ms"
+    },
+    {
+      "name": "Building Tier 1->2 upgrade & Quest Chapter 1",
+      "pass": true,
+      "detail": "Home upgraded to Tier 2, XP=130"
+    },
+    {
+      "name": "Interactive branching NPC choice & rewards",
+      "pass": true,
+      "detail": "Baker Hakim choice awarded Dinars + XP"
+    },
+    {
+      "name": "Dynamic Day-Night cycle & lantern glow",
+      "pass": true,
+      "detail": "Dawn -> Day -> Sunset -> Starlit Night verified"
+    },
+    {
+      "name": "Interactive World Atlas & mission completion",
+      "pass": true,
+      "detail": "Missions completed: 1"
+    },
+    {
+      "name": "Honest Shopkeeper balance scale & fair trade",
+      "pass": true,
+      "detail": "Exact change accepted & rewarded"
+    },
+    {
+      "name": "Arabic RTL layout & Treasure Hunt",
+      "pass": true,
+      "detail": "dir='rtl' active cleanly"
+    },
+    {
+      "name": "Save & Resume offline persistence across reload",
+      "pass": true,
+      "detail": "Restored profile 'Hana', Lv.3, 5 builds"
+    },
+    {
+      "name": "Mobile portrait touch layout (390x844)",
+      "pass": true,
+      "detail": "FPS=60, avgFrameMs=17.55"
+    },
+    {
+      "name": "Zero runtime JS/console errors",
+      "pass": true,
+      "detail": "0 errors"
+    }
+  ],
+  "benchmarks": {
+    "honor_pad_landscape_high_fx": {
+      "fps": 58,
+      "avgFrameMs": 19.44,
+      "buildings": 5,
+      "quality": "high",
+      "heapMB": 9.54
+    },
+    "initial_load_ms": 258.1,
+    "honor_pad_landscape_smooth_mode": {
+      "fps": 60,
+      "avgFrameMs": 17.78,
+      "buildings": 5,
+      "quality": "smooth",
+      "heapMB": 9.54
+    },
+    "mobile_portrait_390x844": {
+      "fps": 60,
+      "avgFrameMs": 17.55,
+      "buildings": 5,
+      "quality": "high",
+      "heapMB": 9.54
+    }
+  },
+  "console_errors": []
+}

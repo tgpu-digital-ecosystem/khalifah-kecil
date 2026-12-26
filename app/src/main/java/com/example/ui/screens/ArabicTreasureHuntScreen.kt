@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
@@ -203,6 +204,24 @@ fun ArabicTreasureHuntScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    // Illustrated Brass Treasure Chest glowing when unlocked
+                    androidx.compose.foundation.Canvas(modifier = Modifier.size(width = 76.dp, height = 52.dp)) {
+                        val w = size.width
+                        val h = size.height
+                        if (solvedCurrent) {
+                            drawCircle(Color(0x55F3C65F), w * 0.48f, androidx.compose.ui.geometry.Offset(w * 0.5f, h * 0.42f))
+                        }
+                        // Chest base
+                        drawRoundRect(Color(0xFF8C5528), androidx.compose.ui.geometry.Offset(w * 0.14f, h * 0.44f), androidx.compose.ui.geometry.Size(w * 0.72f, h * 0.48f), androidx.compose.ui.geometry.CornerRadius(8f))
+                        // Lid (tilts open when solved)
+                        val lidTop = if (solvedCurrent) h * 0.14f else h * 0.28f
+                        drawRoundRect(Color(0xFFA86832), androidx.compose.ui.geometry.Offset(w * 0.12f, lidTop), androidx.compose.ui.geometry.Size(w * 0.76f, h * 0.24f), androidx.compose.ui.geometry.CornerRadius(10f))
+                        // Golden brass bands & lock clasp
+                        drawRect(Color(0xFFF3C65F), androidx.compose.ui.geometry.Offset(w * 0.26f, lidTop), androidx.compose.ui.geometry.Size(6f, h * 0.92f - lidTop))
+                        drawRect(Color(0xFFF3C65F), androidx.compose.ui.geometry.Offset(w * 0.68f, lidTop), androidx.compose.ui.geometry.Size(6f, h * 0.92f - lidTop))
+                        drawCircle(Color(0xFFFFE38A), 6f, androidx.compose.ui.geometry.Offset(w * 0.50f, h * 0.48f))
+                    }
+
                     Box(
                         modifier = Modifier
                             .clip(RoundedCornerShape(999.dp))

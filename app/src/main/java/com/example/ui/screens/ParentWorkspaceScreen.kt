@@ -277,7 +277,7 @@ fun ParentWorkspaceScreen(
                     onChange = { v -> onUpdateAudio { it.copy(sfxEnabled = v) } }
                 )
                 ToggleRow(
-                    label = LocalizedText("Soft ambient bed (off by default)", "Bunyi latar lembut", "الصوت المحيطي الهادئ").get(language),
+                    label = LocalizedText("Nature ambient breeze (off by default)", "Bunyi alam lembut (mati lalai)", "أصوات الطبيعة الهادئة (مغلق افتراضيًا)").get(language),
                     checked = appState.audioSettings.ambientEnabled,
                     tag = "parent_toggle_ambient",
                     onChange = { v -> onUpdateAudio { it.copy(ambientEnabled = v) } }
@@ -293,6 +293,12 @@ fun ParentWorkspaceScreen(
                     checked = appState.audioSettings.reducedMotion,
                     tag = "parent_toggle_motion",
                     onChange = { v -> onUpdateAudio { it.copy(reducedMotion = v) } }
+                )
+                ToggleRow(
+                    label = LocalizedText("High graphics (60 FPS particles & glow)", "Grafik tinggi (60 FPS & partikel)", "رسومات عالية (60 إطارًا ومؤثرات)").get(language),
+                    checked = appState.audioSettings.qualityMode != "smooth",
+                    tag = "parent_toggle_quality",
+                    onChange = { v -> onUpdateAudio { it.copy(qualityMode = if (v) "high" else "smooth") } }
                 )
 
                 OutlinedButton(
