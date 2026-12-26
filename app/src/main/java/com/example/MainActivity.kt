@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -240,55 +241,75 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                     }
 
                     Box(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                        when (currentScreen) {
-                            AppScreen.WELCOME -> WelcomeScreen(
-                                language = language,
-                                initialName = activeProfile.name,
-                                initialAge = activeProfile.age,
-                                onLanguageChange = vm::setLanguage,
-                                onEnterWorld = vm::enterWorld
-                            )
+                        androidx.compose.animation.AnimatedContent(
+                            targetState = currentScreen,
+                            transitionSpec = {
+                                androidx.compose.animation.fadeIn(
+                                    animationSpec = androidx.compose.animation.core.tween(240)
+                                ) togetherWith androidx.compose.animation.fadeOut(
+                                    animationSpec = androidx.compose.animation.core.tween(180)
+                                )
+                            },
+                            label = "khalifa_scene_transition"
+                        ) { screen ->
+                            when (screen) {
+                                AppScreen.WELCOME -> WelcomeScreen(
+                                    language = language,
+                                    initialName = activeProfile.name,
+                                    initialAge = activeProfile.age,
+                                    character = activeProfile.character,
+                                    reducedMotion = state.audioSettings.reducedMotion,
+                                    onLanguageChange = vm::setLanguage,
+                                    onEnterWorld = vm::enterWorld
+                                )
 
-                            AppScreen.VILLAGE -> VillageScreen(
-                                language = language,
-                                profile = activeProfile,
-                                reducedMotion = state.audioSettings.reducedMotion,
-                                onOpenCharacter = { vm.navigate(AppScreen.CHARACTER) },
-                                onOpenInventor = { vm.navigate(AppScreen.INVENTOR) },
-                                onPlaceBuilding = vm::placeOrUpdateBuilding,
-                                onRecolorBuilding = vm::recolorBuilding,
-                                onRemoveBuilding = vm::removeBuilding,
-                                onCycleTheme = vm::cycleWorldTheme,
-                                onPlantPlot = vm::plantPlot,
-                                onWaterPlot = vm::waterPlot,
-                                onHarvestPlot = vm::harvestPlot,
-                                onCareAnimal = vm::careForAnimal,
-                                onOpenMiniGames = { vm.navigate(AppScreen.MINI_GAMES) },
-                                onOpenSpecificGame = vm::navigate
-                            )
+                                AppScreen.VILLAGE -> VillageScreen(
+                                    language = language,
+                                    profile = activeProfile,
+                                    reducedMotion = state.audioSettings.reducedMotion,
+                                    sfxEnabled = state.audioSettings.sfxEnabled,
+                                    qualityMode = state.audioSettings.qualityMode,
+                                    onOpenCharacter = { vm.navigate(AppScreen.CHARACTER) },
+                                    onOpenInventor = { vm.navigate(AppScreen.INVENTOR) },
+                                    onPlaceBuilding = vm::placeOrUpdateBuilding,
+                                    onUpgradeBuilding = vm::upgradeBuilding,
+                                    onRecolorBuilding = vm::recolorBuilding,
+                                    onRemoveBuilding = vm::removeBuilding,
+                                    onCycleTheme = vm::cycleWorldTheme,
+                                    onToggleAutoCycle = vm::toggleAutoDayCycle,
+                                    onToggleQuality = vm::toggleQualityMode,
+                                    onNpcChoice = vm::recordNpcChoice,
+                                    onPlantPlot = vm::plantPlot,
+                                    onWaterPlot = vm::waterPlot,
+                                    onHarvestPlot = vm::harvestPlot,
+                                    onCareAnimal = vm::careForAnimal,
+                                    onOpenMiniGames = { vm.navigate(AppScreen.MINI_GAMES) },
+                                    onOpenSpecificGame = vm::navigate
+                                )
 
-                            AppScreen.CHARACTER -> CharacterCreatorScreen(
-                                language = language,
-                                currentName = activeProfile.name,
-                                initialConfig = activeProfile.character,
-                                reducedMotion = state.audioSettings.reducedMotion,
-                                onSave = { cfg, newName ->
-                                    vm.updateCharacter(cfg, newName)
-                                    vm.navigate(AppScreen.VILLAGE)
-                                },
-                                onBack = { vm.navigate(AppScreen.VILLAGE) }
-                            )
+                                AppScreen.CHARACTER -> CharacterCreatorScreen(
+                                    language = language,
+                                    currentName = activeProfile.name,
+                                    initialConfig = activeProfile.character,
+                                    reducedMotion = state.audioSettings.reducedMotion,
+                                    onSave = { cfg, newName ->
+                                        vm.updateCharacter(cfg, newName)
+                                        vm.navigate(AppScreen.VILLAGE)
+                                    },
+                                    onBack = { vm.navigate(AppScreen.VILLAGE) }
+                                )
 
-                            AppScreen.MAP -> WorldMapScreen(
-                                language = language,
-                                selectedRegion = selectedRegion,
-                                missionRecords = activeProfile.missionRecords,
-                                activeMission = activeMission,
-                                onSelectRegion = vm::selectRegion,
-                                onOpenMission = vm::openMission,
-                                onCloseMission = vm::closeMission,
-                                onCompleteMission = vm::completeMission
-                            )
+                                AppScreen.MAP -> WorldMapScreen(
+                                    language = language,
+                                    selectedRegion = selectedRegion,
+                                    missionRecords = activeProfile.missionRecords,
+                                    activeMission = activeMission,
+                                    reducedMotion = state.audioSettings.reducedMotion,
+                                    onSelectRegion = vm::selectRegion,
+                                    onOpenMission = vm::openMission,
+                                    onCloseMission = vm::closeMission,
+                                    onCompleteMission = vm::completeMission
+                                )
 
                             AppScreen.MINI_GAMES -> MiniGamesScreen(
                                 language = language,
@@ -330,18 +351,19 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                                 onSaveInvention = vm::addInvention
                             )
 
-                            AppScreen.PARENT -> ParentWorkspaceScreen(
-                                appState = state,
-                                onLanguageChange = vm::setLanguage,
-                                onAddProfile = vm::addChildProfile,
-                                onSwitchProfile = vm::switchChildProfile,
-                                onUpdateAudio = vm::updateAudioSettings,
-                                onSetConsent = vm::setParentConsent,
-                                onAddObservation = vm::addAdultObservation,
-                                onTestChime = vm::testChime,
-                                onExportJson = vm::buildExportJson,
-                                onDeleteAllData = vm::deleteAllLocalData
-                            )
+                                AppScreen.PARENT -> ParentWorkspaceScreen(
+                                    appState = state,
+                                    onLanguageChange = vm::setLanguage,
+                                    onAddProfile = vm::addChildProfile,
+                                    onSwitchProfile = vm::switchChildProfile,
+                                    onUpdateAudio = vm::updateAudioSettings,
+                                    onSetConsent = vm::setParentConsent,
+                                    onAddObservation = vm::addAdultObservation,
+                                    onTestChime = vm::testChime,
+                                    onExportJson = vm::buildExportJson,
+                                    onDeleteAllData = vm::deleteAllLocalData
+                                )
+                            }
                         }
 
                         // Gentle Celebration Banner overlay

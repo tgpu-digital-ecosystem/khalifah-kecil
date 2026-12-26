@@ -52,9 +52,13 @@ class LocalGameRepository(private val context: Context) {
         KhalifaAppState()
     }
 
+    fun encodeStateJson(state: KhalifaAppState): String = encodeState(state).toString(2)
+
+    fun decodeStateJson(json: String): KhalifaAppState = decodeState(JSONObject(json))
+
     private fun encodeState(state: KhalifaAppState): JSONObject {
         val root = JSONObject()
-        root.put("schemaVersion", 3)
+        root.put("schemaVersion", 4)
         root.put("language", state.language.code)
         root.put("hasEnteredWorld", state.hasEnteredWorld)
         root.put("activeProfileId", state.activeProfileId)
@@ -67,6 +71,7 @@ class LocalGameRepository(private val context: Context) {
         audio.put("reducedMotion", state.audioSettings.reducedMotion)
         audio.put("dailyLimitMinutes", state.audioSettings.dailyLimitMinutes)
         audio.put("breakRemindersEnabled", state.audioSettings.breakRemindersEnabled)
+        audio.put("qualityMode", state.audioSettings.qualityMode)
         root.put("audioSettings", audio)
 
         val profilesArr = JSONArray()
@@ -76,6 +81,8 @@ class LocalGameRepository(private val context: Context) {
             po.put("name", p.name)
             po.put("age", p.age)
             po.put("worldThemeTint", p.worldThemeTint)
+            po.put("dayTimeNormalized", p.dayTimeNormalized.toDouble())
+            po.put("autoDayCycle", p.autoDayCycle)
 
             val c = JSONObject()
             c.put("skinIndex", p.character.skinIndex)
@@ -92,9 +99,14 @@ class LocalGameRepository(private val context: Context) {
             r.put("coins", p.resources.coins)
             r.put("wood", p.resources.wood)
             r.put("seeds", p.resources.seeds)
+            r.put("clay", p.resources.clay)
+            r.put("xp", p.resources.xp)
             val badgesArr = JSONArray()
             p.resources.badges.forEach { badgesArr.put(it) }
             r.put("badges", badgesArr)
+            val achArr = JSONArray()
+            p.resources.achievements.forEach { achArr.put(it) }
+            r.put("achievements", achArr)
             po.put("resources", r)
 
             val bArr = JSONArray()
@@ -105,6 +117,7 @@ class LocalGameRepository(private val context: Context) {
                 bo.put("gridX", b.gridX)
                 bo.put("gridY", b.gridY)
                 bo.put("tintIndex", b.tintIndex)
+                bo.put("level", b.level)
                 bArr.put(bo)
             }
             po.put("buildings", bArr)
@@ -123,6 +136,14 @@ class LocalGameRepository(private val context: Context) {
             val animalsArr = JSONArray()
             p.caredAnimals.forEach { animalsArr.put(it) }
             po.put("caredAnimals", animalsArr)
+
+            val qArr = JSONArray()
+            p.completedQuests.forEach { qArr.put(it) }
+            po.put("completedQuests", qArr)
+
+            val npcChoicesObj = JSONObject()
+            p.npcChoices.forEach { (k, v) -> npcChoicesObj.put(k, v) }
+            po.put("npcChoices", npcChoicesObj)
 
             val mObj = JSONObject()
             p.missionRecords.forEach { (id, rec) ->
@@ -181,7 +202,8 @@ class LocalGameRepository(private val context: Context) {
                 narrationEnabled = ao.optBoolean("narrationEnabled", true),
                 reducedMotion = ao.optBoolean("reducedMotion", false),
                 dailyLimitMinutes = ao.optInt("dailyLimitMinutes", 30).coerceIn(10, 90),
-                breakRemindersEnabled = ao.optBoolean("breakRemindersEnabled", true)
+                breakRemindersEnabled = ao.optBoolean("breakRemindersEnabled", true),
+                qualityMode = ao.optString("qualityMode", "high").let { if (it == "smooth") "smooth" else "high" }
             )
         } else AudioSettings()
 
@@ -224,11 +246,18 @@ class LocalGameRepository(private val context: Context) {
         ro?.optJSONArray("badges")?.let { arr ->
             for (i in 0 until arr.length()) badges.add(arr.optString(i))
         }
+        val achievements = mutableSetOf<String>()
+        ro?.optJSONArray("achievements")?.let { arr ->
+            for (i in 0 until arr.length()) achievements.add(arr.optString(i))
+        }
         val resources = Resources(
             coins = ro?.optInt("coins", 65) ?: 65,
             wood = ro?.optInt("wood", 24) ?: 24,
             seeds = ro?.optInt("seeds", 8) ?: 8,
-            badges = badges
+            clay = ro?.optInt("clay", 14) ?: 14,
+            xp = ro?.optInt("xp", 0) ?: 0,
+            badges = badges,
+            achievements = achievements
         )
 
         val buildings = mutableListOf<PlacedBuilding>()
@@ -240,9 +269,10 @@ class LocalGameRepository(private val context: Context) {
                     PlacedBuilding(
                         id = bo.optString("id", "b-$i"),
                         type = type,
-                        gridX = bo.optInt("gridX", 0),
-                        gridY = bo.optInt("gridY", 0),
-                        tintIndex = bo.optInt("tintIndex", 0)
+                        gridX = bo.optInt("gridX", 0).coerceIn(0, 5),
+                        gridY = bo.optInt("gridY", 0).coerceIn(0, 5),
+                        tintIndex = bo.optInt("tintIndex", 0),
+                        level = bo.optInt("level", 1).coerceIn(1, 3)
                     )
                 )
             }
@@ -267,6 +297,16 @@ class LocalGameRepository(private val context: Context) {
         val caredAnimals = mutableSetOf<String>()
         po.optJSONArray("caredAnimals")?.let { arr ->
             for (i in 0 until arr.length()) caredAnimals.add(arr.optString(i))
+        }
+
+        val completedQuests = mutableSetOf<String>()
+        po.optJSONArray("completedQuests")?.let { arr ->
+            for (i in 0 until arr.length()) completedQuests.add(arr.optString(i))
+        }
+
+        val npcChoices = mutableMapOf<String, String>()
+        po.optJSONObject("npcChoices")?.let { no ->
+            no.keys().forEach { key -> npcChoices[key] = no.optString(key, "") }
         }
 
         val mRecords = mutableMapOf<String, MissionRecord>()
@@ -327,7 +367,11 @@ class LocalGameRepository(private val context: Context) {
             quickNotes = quickNotes,
             inventions = inventions,
             stats = stats,
-            worldThemeTint = po.optInt("worldThemeTint", 0)
+            worldThemeTint = po.optInt("worldThemeTint", 0),
+            dayTimeNormalized = po.optDouble("dayTimeNormalized", 0.28).toFloat().coerceIn(0f, 1f),
+            autoDayCycle = po.optBoolean("autoDayCycle", true),
+            completedQuests = completedQuests,
+            npcChoices = npcChoices
         )
     }
 }

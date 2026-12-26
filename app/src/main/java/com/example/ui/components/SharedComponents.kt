@@ -151,9 +151,9 @@ fun ResourceHudBar(
     Surface(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(22.dp),
-        color = CreamSurface,
-        border = BorderStroke(1.dp, CreamBorder),
-        shadowElevation = 2.dp
+        color = CreamSurface.copy(alpha = 0.96f),
+        border = BorderStroke(1.5.dp, GoldWarm.copy(alpha = 0.45f)),
+        shadowElevation = 5.dp
     ) {
         Row(
             modifier = Modifier
@@ -172,47 +172,98 @@ fun ResourceHudBar(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(44.dp)
+                        .size(46.dp)
                         .clip(CircleShape)
                         .background(EmeraldSoft)
-                        .border(1.5.dp, EmeraldPrimary, CircleShape),
+                        .border(2.dp, GoldWarm, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
                     CharacterAvatarCanvas(
                         config = character,
-                        size = 40.dp,
+                        size = 42.dp,
                         animate = !reducedMotion
                     )
                 }
                 Spacer(Modifier.width(8.dp))
-                Text(
-                    text = childName,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = InkDark,
-                    maxLines = 1
-                )
+                androidx.compose.foundation.layout.Column {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    ) {
+                        Text(
+                            text = childName,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = EmeraldDeep,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Box(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(EmeraldDeep)
+                                .padding(horizontal = 6.dp, vertical = 1.dp)
+                        ) {
+                            Text(
+                                text = "Lv.${resources.explorerLevel}",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = GoldSoft,
+                                fontWeight = FontWeight.Bold
+                            )
+                        }
+                    }
+                    Spacer(Modifier.height(3.dp))
+                    // Slim golden XP progress bar
+                    Box(
+                        modifier = Modifier
+                            .width(72.dp)
+                            .height(5.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(CreamCardAlt)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(resources.xpProgressFraction.coerceAtLeast(0.08f))
+                                .height(5.dp)
+                                .clip(RoundedCornerShape(999.dp))
+                                .background(GoldWarm)
+                        )
+                    }
+                }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                ResourceChip("🪙", "${resources.coins}", GoldSoft)
-                ResourceChip("🪵", "${resources.wood}", CreamCardAlt)
-                ResourceChip("🌱", "${resources.seeds}", TurquoiseSoft)
+            Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
+                VectorResourceChip(value = "${resources.coins}", bg = GoldSoft) {
+                    DinarCoinIcon(size = 15.dp)
+                }
+                VectorResourceChip(value = "${resources.wood}", bg = CreamCardAlt) {
+                    CedarWoodIcon(size = 15.dp)
+                }
+                VectorResourceChip(value = "${resources.clay}", bg = Color(0xFFFCEFE4)) {
+                    ClayBrickIcon(size = 15.dp)
+                }
+                VectorResourceChip(value = "${resources.seeds}", bg = TurquoiseSoft) {
+                    EmeraldSeedIcon(size = 15.dp)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun ResourceChip(emoji: String, value: String, bg: Color) {
+private fun VectorResourceChip(
+    value: String,
+    bg: Color,
+    icon: @Composable () -> Unit
+) {
     Row(
         modifier = Modifier
             .clip(RoundedCornerShape(999.dp))
             .background(bg)
             .border(1.dp, CreamBorder, RoundedCornerShape(999.dp))
-            .padding(horizontal = 10.dp, vertical = 6.dp),
+            .padding(horizontal = 8.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Text(text = emoji, fontSize = 13.sp)
+        icon()
         Text(
             text = value,
             style = MaterialTheme.typography.labelMedium,

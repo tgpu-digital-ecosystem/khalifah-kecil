@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The cottage emblem inside ic_khalifa_icon_art.jpg spans 64.4% (660/1024 px) of its canvas.
-  Placing the 1024x1024 artwork at 88dp inside the 108dp adaptive canvas yields a ~56.7dp
-  emblem — well inside the 66dp circular adaptive safe zone so rounded bottom corners never clip.
+  Official approved TGPU Khalifah Kecil heritage emblem (emerald & gold Islamic arch,
+  crescent & star, boy and girl silhouettes, open golden book). Pre-padded inside the
+  512x512 RGBA canvas at 58% scale so it sits comfortably inside Android's 66dp circular
+  adaptive safe zone without clipping on circle, squircle, or rounded-square masks.
 -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:width="88dp"
-        android:height="88dp"
-        android:drawable="@drawable/ic_khalifa_icon_art"
+        android:width="108dp"
+        android:height="108dp"
+        android:drawable="@drawable/ic_heritage_emblem_foreground"
         android:gravity="center" />
 </layer-list>

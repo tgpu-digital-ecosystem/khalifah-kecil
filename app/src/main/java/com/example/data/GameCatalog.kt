@@ -742,4 +742,137 @@ object GameCatalog {
             sourceRef = "Pending formal scholar review — General Ihsan theme", durationMin = 15, badgeId = "ihsan_gem"
         )
     )
+
+    /** Non-competitive explorer titles unlocked gently as XP grows (Levels 1..10). */
+    val explorerTitles: List<LocalizedText> = listOf(
+        LocalizedText("Young Seeker", "Pencari Muda", "المستكشف الصغير"),
+        LocalizedText("Garden Apprentice", "Perantis Taman", "صديق الحديقة"),
+        LocalizedText("Oasis Builder", "Pembina Oasis", "باني الواحة"),
+        LocalizedText("Honest Merchant", "Peniaga Jujur", "التاجر الصادق"),
+        LocalizedText("Courtyard Architect", "Arkitek Halaman", "معماري الفناء"),
+        LocalizedText("Kindness Steward", "Penjaga Amanah", "حارس الأمانة"),
+        LocalizedText("Star Navigator", "Pelayar Bintang", "مستكشف النجوم"),
+        LocalizedText("Knowledge Keeper", "Penjaga Ilmu", "حافظ المعرفة"),
+        LocalizedText("Grand Inventor", "Pencipta Agung", "المخترع المبدع"),
+        LocalizedText("Khalifa Guardian", "Penjaga Khalifa", "حامي عالم خليفة")
+    )
+
+    fun titleForLevel(level: Int): LocalizedText =
+        explorerTitles[(level - 1).coerceIn(0, explorerTitles.lastIndex)]
+
+    /** 5 guided narrative chapters weaving village building, farming, trading, learning, and evening celebration. */
+    val storyQuests: List<StoryQuestDef> = listOf(
+        StoryQuestDef(
+            id = "q-chap-1",
+            chapter = 1,
+            title = LocalizedText("Welcome to the Sunlit Oasis", "Selamat Datang ke Oasis", "مرحبًا في الواحة المشمسة"),
+            summary = LocalizedText(
+                "Place or upgrade any building in your village courtyard.",
+                "Bina atau naik taraf mana-mana bangunan di kampung kamu.",
+                "ابنِ أو طوّر أي مبنى في ساحة قريتك."
+            ),
+            hint = LocalizedText("Switch to Build mode or tap your Cozy Home to upgrade.", "Tukar ke mod Bina atau ketuk Rumah Selesa untuk naik taraf.", "انتقل إلى وضع البناء أو انقر على البيت لتطويره."),
+            rewardCoins = 20, rewardWood = 8, rewardClay = 6, rewardXp = 40
+        ),
+        StoryQuestDef(
+            id = "q-chap-2",
+            chapter = 2,
+            title = LocalizedText("Keeper of Living Gardens", "Penjaga Taman Hidup", "راعي الحدائق الخضراء"),
+            summary = LocalizedText(
+                "Harvest a village crop or care for two village animals.",
+                "Tuai satu hasil kebun atau jaga dua haiwan kampung.",
+                "احصد محصولًا أو اعتنِ بحيوانين في القرية."
+            ),
+            hint = LocalizedText("Open the Garden & Animals drawer or tap Miso & Noor.", "Buka laci Kebun & Haiwan atau ketuk Miso & Noor.", "افتح درج الحديقة والحيوانات أو انقر على ميسو ونور."),
+            rewardCoins = 22, rewardWood = 6, rewardClay = 6, rewardXp = 45
+        ),
+        StoryQuestDef(
+            id = "q-chap-3",
+            chapter = 3,
+            title = LocalizedText("Scales of Honesty", "Neraca Kejujuran", "ميزان الصدق"),
+            summary = LocalizedText(
+                "Complete a fair trade in Honest Shopkeeper or speak with Baker Hakim.",
+                "Lengkapkan jualan adil di Pasar Kejujuran atau berbual dengan Pak Hakim.",
+                "أكمل صفقة عادلة في المتجر الصادق أو تحدّث مع الخباز حكيم."
+            ),
+            hint = LocalizedText("Tap Baker Hakim in the village or open Honest Shopkeeper.", "Ketuk Pak Hakim di kampung atau buka Pasar Kejujuran.", "انقر على الخباز حكيم أو افتح لعبة المتجر الصادق."),
+            rewardCoins = 25, rewardWood = 6, rewardClay = 8, rewardXp = 50
+        ),
+        StoryQuestDef(
+            id = "q-chap-4",
+            chapter = 4,
+            title = LocalizedText("Lanterns of Knowledge", "Lampu Kota Ilmu", "فوانيس مدينة العلم"),
+            summary = LocalizedText(
+                "Discover 2 Arabic treasure words or complete any City of Knowledge mission.",
+                "Temui 2 perkataan Arab atau lengkapkan misi Kota Ilmu.",
+                "اكتشف كلمتين عربيتين أو أكمل مهمة في مدينة العلم."
+            ),
+            hint = LocalizedText("Visit Arabic Treasure Hunt or explore the World Map.", "Kunjungi Khazanah Arab atau terokai Peta Dunia.", "زر كنز العربية أو استكشف خريطة العالم."),
+            rewardCoins = 28, rewardWood = 8, rewardClay = 8, rewardXp = 55
+        ),
+        StoryQuestDef(
+            id = "q-chap-5",
+            chapter = 5,
+            title = LocalizedText("Grand Oasis Festival", "Festival Oasis Gemilang", "احتفالية الواحة الكبرى"),
+            summary = LocalizedText(
+                "Grow your oasis to 7+ buildings or upgrade any landmark to Tier 2.",
+                "Kembangkan kampung kepada 7+ binaan atau naik taraf mercu tanda ke Tahap 2.",
+                "وسّع قريتك إلى 7 مبانٍ أو طوّر أي معلم إلى المستوى 2."
+            ),
+            hint = LocalizedText("Upgrade your Home or Courtyard Fountain using Clay & Wood!", "Naik taraf Rumah atau Air Pancut menggunakan Tanah Liat & Kayu!", "طوّر البيت أو النافورة باستخدام الطين والخشب!"),
+            rewardCoins = 40, rewardWood = 12, rewardClay = 12, rewardXp = 80
+        )
+    )
+
+    /** 8 non-competitive personal milestones with custom geometric vector medals. */
+    val achievements: List<AchievementDef> = listOf(
+        AchievementDef(
+            id = "ach_first_build",
+            title = LocalizedText("First Cornerstone", "Batu Asas Pertama", "حجر الأساس الأول"),
+            description = LocalizedText("Place a new structure in your oasis.", "Bina struktur baharu di kampung.", "ابنِ مبنى جديدًا في واحتك."),
+            rewardCoins = 15, rewardXp = 25, accentHex = 0xFF156E55
+        ),
+        AchievementDef(
+            id = "ach_grand_architect",
+            title = LocalizedText("Master Architect", "Arkitek Mahir", "المعماري الماهر"),
+            description = LocalizedText("Upgrade any building to Tier 2 or higher.", "Naik taraf bangunan ke Tahap 2+.", "طوّر أي مبنى إلى المستوى 2 أو أعلى."),
+            rewardCoins = 25, rewardXp = 40, accentHex = 0xFFD79B2A
+        ),
+        AchievementDef(
+            id = "ach_gentle_heart",
+            title = LocalizedText("Friend of Creation", "Sahabat Alam", "صديق الكائنات"),
+            description = LocalizedText("Care for all 3 village animals.", "Jaga kesemua 3 haiwan kampung.", "اعتنِ بجميع حيوانات القرية الثلاثة."),
+            rewardCoins = 20, rewardXp = 35, accentHex = 0xFF219690
+        ),
+        AchievementDef(
+            id = "ach_honest_scales",
+            title = LocalizedText("Keeper of Sidq", "Penjaga Sidq", "حافظ الصدق"),
+            description = LocalizedText("Complete 2 fair trades in the Souq.", "Lengkapkan 2 jualan adil di Pasar.", "أكمل صفقتين عادلتين في السوق."),
+            rewardCoins = 20, rewardXp = 35, accentHex = 0xFFD79B2A
+        ),
+        AchievementDef(
+            id = "ach_word_seeker",
+            title = LocalizedText("Arabic Lantern Seeker", "Pencari Cahaya Arab", "باحث نور العربية"),
+            description = LocalizedText("Unlock 3 Arabic treasure chests.", "Buka 3 peti khazanah Arab.", "افتح 3 صناديق من كنز العربية."),
+            rewardCoins = 22, rewardXp = 40, accentHex = 0xFF2E6B8A
+        ),
+        AchievementDef(
+            id = "ach_good_neighbour",
+            title = LocalizedText("Warm Neighbour", "Jiran Mesra", "الجار الودود"),
+            description = LocalizedText("Share kind choices with 2 village elders or artisans.", "Kongsi pilihan baik dengan 2 penduduk kampung.", "شارك اختيارات طيبة مع اثنين من سكان القرية."),
+            rewardCoins = 18, rewardXp = 30, accentHex = 0xFF6F539A
+        ),
+        AchievementDef(
+            id = "ach_real_world",
+            title = LocalizedText("Real-World Explorer", "Penjelajah Dunia Sebenar", "مستكشف العالم الحقيقي"),
+            description = LocalizedText("Complete 3 real-world family missions.", "Lengkapkan 3 misi dunia sebenar.", "أكمل 3 مهام في العالم الحقيقي."),
+            rewardCoins = 30, rewardXp = 50, accentHex = 0xFF5D9640
+        ),
+        AchievementDef(
+            id = "ach_inventor",
+            title = LocalizedText("Little Al-Jazari Spark", "Cetusan Al-Jazari Cilik", "شرارة المخترع الصغير"),
+            description = LocalizedText("Log an invention in the Little Inventor Lab.", "Catat satu ciptaan di Makmal Pencipta.", "سجّل اختراعًا في مختبر المخترع الصغير."),
+            rewardCoins = 20, rewardXp = 35, accentHex = 0xFFB8673D
+        )
+    )
 }

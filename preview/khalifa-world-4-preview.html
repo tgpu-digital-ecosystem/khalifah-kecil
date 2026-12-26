@@ -1,0 +1,1966 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>KHALIFA WORLD 4.0 — Playable Oasis Preview | TGPU Innovator Labs</title>
+<style>
+  :root {
+    --emerald-deep: #0F4C3A;
+    --emerald: #156E55;
+    --emerald-soft: #E4F4EE;
+    --turquoise: #219690;
+    --turquoise-soft: #E2F5F4;
+    --gold: #D79B2A;
+    --gold-bright: #F3C65F;
+    --gold-soft: #FFF5DB;
+    --cream: #FBF7EE;
+    --surface: #FFFFFF;
+    --card-alt: #F4EFE2;
+    --border: #E4DBC8;
+    --ink: #182420;
+    --muted: #53635C;
+    --coral: #D85B45;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: var(--cream); color: var(--ink);
+    font-family: 'Segoe UI', system-ui, -apple-system, 'Noto Kufi Arabic', Tahoma, sans-serif;
+  }
+  #app {
+    display: flex; flex-direction: column; width: 100%; height: 100%; position: relative;
+    background: linear-gradient(180deg, #0E3F31 0%, #175A47 38%, var(--cream) 100%);
+  }
+  /* Welcome Portal */
+  #welcome-screen {
+    position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 16px; overflow-y: auto;
+    background: radial-gradient(circle at 50% 18%, #1F7A61 0%, #0F4C3A 52%, #082B21 100%);
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  #welcome-screen.hidden { opacity: 0; pointer-events: none; transform: scale(1.03); }
+  #welcome-bg-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .portal-card {
+    position: relative; z-index: 2; width: 100%; max-width: 490px;
+    background: rgba(251, 247, 238, 0.97); border-radius: 28px;
+    border: 2px solid rgba(243, 198, 95, 0.72);
+    box-shadow: 0 24px 60px rgba(4, 24, 18, 0.48); padding: 20px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .portal-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .brand-lockup { display: flex; align-items: center; gap: 10px; }
+  .heritage-badge {
+    width: 46px; height: 46px; border-radius: 14px; background: var(--cream);
+    border: 2px solid var(--emerald-deep); display: grid; place-items: center;
+    box-shadow: 0 4px 10px rgba(15, 76, 58, 0.18); flex-shrink: 0;
+  }
+  .brand-title { font-size: 18px; font-weight: 800; color: var(--emerald-deep); line-height: 1.1; }
+  .brand-sub { font-size: 11px; font-weight: 700; color: var(--gold); letter-spacing: 0.3px; }
+  .lang-pills {
+    display: flex; gap: 4px; background: var(--card-alt); padding: 4px;
+    border-radius: 999px; border: 1px solid var(--border);
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--ink); font-weight: 700; font-size: 12px;
+    padding: 6px 11px; border-radius: 999px; cursor: pointer; min-height: 34px;
+  }
+  .lang-btn.active { background: var(--emerald-deep); color: var(--cream); }
+  .portal-hero {
+    position: relative; border-radius: 20px; overflow: hidden; height: 175px;
+    background: linear-gradient(180deg, #9EE0D8 0%, #FBF3D9 62%, #8BC36A 100%);
+    border: 1.5px solid rgba(215, 155, 42, 0.45);
+  }
+  #portal-hero-canvas { width: 100%; height: 100%; display: block; }
+  .portal-edition {
+    position: absolute; top: 10px; inset-inline-start: 10px;
+    background: rgba(15, 76, 58, 0.9); color: var(--gold-soft); border: 1px solid var(--gold-bright);
+    padding: 4px 11px; border-radius: 999px; font-size: 11px; font-weight: 800;
+  }
+  .portal-headline {
+    position: absolute; bottom: 10px; inset-inline: 12px;
+    background: linear-gradient(90deg, rgba(15, 76, 58, 0.92), rgba(15, 76, 58, 0.65));
+    color: #fff; padding: 8px 12px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .portal-headline strong { font-size: 15px; display: block; }
+  .portal-headline span { font-size: 11px; color: var(--gold-soft); }
+  .field-label { font-size: 12px; font-weight: 700; color: var(--emerald-deep); margin-bottom: 4px; display: block; }
+  .text-input {
+    width: 100%; padding: 11px 14px; border-radius: 14px; border: 1.5px solid var(--border);
+    background: var(--surface); font-size: 15px; font-weight: 600; color: var(--ink); outline: none;
+  }
+  .text-input:focus { border-color: var(--emerald); }
+  .age-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .age-btn {
+    height: 42px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--surface);
+    font-weight: 800; color: var(--ink); cursor: pointer; font-size: 14px;
+  }
+  .age-btn.active { background: var(--emerald); color: #fff; border-color: var(--emerald-deep); }
+  .primary-btn {
+    width: 100%; height: 50px; border: none; border-radius: 999px; cursor: pointer;
+    background: linear-gradient(135deg, #156E55 0%, #0F4C3A 100%);
+    color: #fff; font-size: 15px; font-weight: 800; letter-spacing: 0.3px;
+    box-shadow: 0 8px 20px rgba(15, 76, 58, 0.35); transition: transform 0.12s;
+  }
+  .primary-btn:active { transform: scale(0.98); }
+  .safety-strip {
+    display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 11px;
+    color: var(--emerald-deep); background: var(--emerald-soft); padding: 7px 12px; border-radius: 999px; font-weight: 700;
+  }
+
+  /* Main Game HUD & Shell */
+  #game-shell { display: flex; flex-direction: column; width: 100%; height: 100%; background: var(--cream); }
+  .top-hud {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; background: rgba(255, 255, 255, 0.96);
+    border-bottom: 1.5px solid rgba(215, 155, 42, 0.35); z-index: 15; flex-wrap: wrap;
+  }
+  .player-pill {
+    display: flex; align-items: center; gap: 8px; cursor: pointer;
+    padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--emerald-soft);
+    border: 1.5px solid var(--gold);
+  }
+  .avatar-mini {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--cream);
+    border: 1.5px solid var(--emerald); overflow: hidden; display: grid; place-items: center;
+  }
+  .lvl-badge {
+    background: var(--emerald-deep); color: var(--gold-soft); font-size: 10px;
+    font-weight: 800; padding: 2px 7px; border-radius: 999px;
+  }
+  .xp-bar { width: 68px; height: 5px; background: var(--card-alt); border-radius: 999px; overflow: hidden; margin-top: 3px; }
+  .xp-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); transition: width 0.3s; }
+  .res-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .res-chip {
+    display: flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; border: 1px solid var(--border); background: var(--card-alt);
+  }
+  .res-chip.coins { background: var(--gold-soft); border-color: rgba(215, 155, 42, 0.45); }
+  .res-chip.clay { background: #FCEFE4; border-color: rgba(184, 103, 61, 0.35); }
+  .res-chip.seeds { background: var(--turquoise-soft); border-color: rgba(33, 150, 144, 0.35); }
+  .res-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+
+  /* Active Quest Ribbon */
+  .quest-ribbon {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 6px 14px; background: linear-gradient(90deg, #0F4C3A 0%, #176A53 100%);
+    color: #fff; font-size: 12px; border-bottom: 1.5px solid var(--gold); z-index: 12;
+  }
+  .quest-ribbon strong { color: var(--gold-soft); }
+
+  /* Viewport Container */
+  .stage-wrap { position: relative; flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+  .scene { position: absolute; inset: 0; display: none; flex-direction: column; overflow: hidden; }
+  .scene.active { display: flex; animation: fadeScene 0.24s ease; }
+  @keyframes fadeScene { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* Village Scene */
+  #village-canvas { width: 100%; height: 100%; display: block; cursor: pointer; touch-action: none; }
+  .overlay-top {
+    position: absolute; top: 10px; inset-inline: 10px; display: flex;
+    justify-content: space-between; align-items: center; gap: 6px; pointer-events: none; z-index: 8; flex-wrap: wrap;
+  }
+  .overlay-top > * { pointer-events: auto; }
+  .hud-pill {
+    display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+    background: rgba(15, 76, 58, 0.88); color: var(--gold-soft); font-size: 11px; font-weight: 800;
+    border: 1px solid rgba(243, 198, 95, 0.55); cursor: pointer; backdrop-filter: blur(6px);
+  }
+  .mode-switch {
+    display: inline-flex; background: rgba(255, 255, 255, 0.94); border-radius: 999px;
+    padding: 3px; border: 1.5px solid var(--border); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+  }
+  .mode-btn {
+    border: none; background: transparent; padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 800; color: var(--ink); cursor: pointer; min-height: 34px;
+  }
+  .mode-btn.active { background: var(--emerald-deep); color: var(--gold-soft); }
+  .icon-fab {
+    width: 38px; height: 38px; border-radius: 50%; border: 1.5px solid var(--border);
+    background: rgba(255, 255, 255, 0.93); color: var(--emerald-deep); font-weight: 800;
+    display: grid; place-items: center; cursor: pointer; font-size: 13px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  }
+  .icon-fab.active { background: var(--emerald-deep); color: var(--gold-soft); border-color: var(--gold); }
+
+  .overlay-bottom-left {
+    position: absolute; bottom: 10px; inset-inline-start: 10px; display: flex; gap: 6px; z-index: 8;
+  }
+  .overlay-bottom-right {
+    position: absolute; bottom: 10px; inset-inline-end: 10px; display: flex; gap: 6px; z-index: 8;
+  }
+  .emote-btn {
+    padding: 7px 12px; border-radius: 999px; border: 1.5px solid var(--emerald);
+    background: rgba(255, 255, 255, 0.94); color: var(--emerald-deep); font-size: 11px;
+    font-weight: 800; cursor: pointer; min-height: 36px; box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+  }
+  .fps-badge {
+    position: absolute; top: 54px; inset-inline-start: 10px; z-index: 8;
+    background: rgba(18, 36, 32, 0.78); color: #A6F0C6; font-family: monospace;
+    font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 8px;
+  }
+
+  /* NPC Dialogue Box */
+  #npc-dialogue {
+    position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%); width: calc(100% - 24px);
+    max-width: 560px; background: rgba(255, 255, 255, 0.98); border-radius: 22px;
+    border: 2px solid var(--gold); box-shadow: 0 16px 36px rgba(15, 76, 58, 0.28);
+    padding: 14px; z-index: 20; display: none; flex-direction: column; gap: 10px;
+  }
+  #npc-dialogue.show { display: flex; }
+  .choice-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .choice-btn {
+    border: none; border-radius: 14px; padding: 10px 12px; font-size: 12px; font-weight: 800;
+    color: #fff; background: var(--emerald); cursor: pointer; min-height: 40px;
+  }
+
+  /* Tile & Build Dock */
+  .village-dock {
+    background: var(--surface); border-top: 1.5px solid var(--border); padding: 8px 12px;
+    display: flex; flex-direction: column; gap: 8px; z-index: 10;
+  }
+  .tile-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .btn-sm {
+    border: 1.5px solid var(--border); background: var(--card-alt); color: var(--ink);
+    border-radius: 12px; padding: 6px 11px; font-size: 12px; font-weight: 800; cursor: pointer; min-height: 36px;
+  }
+  .btn-sm.gold { background: var(--gold-soft); border-color: var(--gold); color: var(--emerald-deep); }
+  .btn-sm.emerald { background: var(--emerald); border-color: var(--emerald-deep); color: #fff; }
+  .btn-sm.coral { background: #FCEBE7; border-color: var(--coral); color: var(--coral); }
+  .build-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+  .build-card {
+    flex: 0 0 auto; min-width: 104px; padding: 8px 10px; border-radius: 16px;
+    border: 1.5px solid var(--border); background: var(--cream); cursor: pointer;
+    text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  }
+  .build-card.active { background: var(--emerald-soft); border-color: var(--emerald); box-shadow: 0 3px 10px rgba(21,110,85,0.18); }
+  .build-card strong { font-size: 11px; color: var(--ink); }
+  .build-card span { font-size: 10px; color: var(--muted); font-weight: 700; }
+
+  /* Scrollable Secondary Scenes (Atlas, Mini-Games, Character, Settings) */
+  .scroll-scene {
+    padding: 14px; overflow-y: auto; flex: 1; display: flex; flex-direction: column;
+    align-items: center; gap: 14px; background: var(--cream);
+  }
+  .scene-inner { width: 100%; max-width: 760px; display: flex; flex-direction: column; gap: 12px; }
+  .card {
+    background: var(--surface); border-radius: 22px; border: 1.5px solid var(--border);
+    padding: 14px; box-shadow: 0 4px 14px rgba(15, 76, 58, 0.06);
+  }
+  .garden-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .garden-tile {
+    aspect-ratio: 1; border-radius: 18px; border: 1.5px solid var(--border); background: var(--card-alt);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    cursor: pointer; font-weight: 800; font-size: 12px;
+  }
+  .souq-coins { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .arabic-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+
+  /* Bottom Navigation Bar */
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    padding: 6px 8px; background: var(--surface); border-top: 1.5px solid var(--border); z-index: 20;
+  }
+  .nav-btn {
+    border: none; background: transparent; border-radius: 14px; padding: 7px 4px;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-size: 11px; font-weight: 800; color: var(--muted); cursor: pointer; min-height: 46px;
+  }
+  .nav-btn.active { background: var(--emerald-soft); color: var(--emerald-deep); }
+
+  /* Toast / Celebration Banner */
+  #toast {
+    position: fixed; top: 64px; left: 50%; transform: translateX(-50%); z-index: 60;
+    background: var(--emerald-deep); color: var(--gold-soft); border: 1.5px solid var(--gold-bright);
+    padding: 9px 18px; border-radius: 999px; font-size: 12px; font-weight: 800;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(4px); }
+
+  @media (min-width: 820px) {
+    .top-hud { padding: 10px 20px; }
+    .bottom-nav { max-width: 720px; margin: 0 auto; width: 100%; border-inline: 1.5px solid var(--border); border-radius: 18px 18px 0 0; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- WELCOME CINEMATIC PORTAL -->
+  <div id="welcome-screen">
+    <canvas id="welcome-bg-canvas"></canvas>
+    <div class="portal-card">
+      <div class="portal-top">
+        <div class="brand-lockup">
+          <div class="heritage-badge" title="Official TGPU Khalifah Kecil Heritage Emblem">
+            <svg viewBox="0 0 64 64" width="36" height="36" aria-label="TGPU Khalifah Kecil Emblem">
+              <path d="M32 6 C18 18 12 28 14 44 L22 44 C20 31 24 23 32 15 C40 23 44 31 42 44 L50 44 C52 28 46 18 32 6 Z" fill="#0F4C3A"/>
+              <path d="M32 12 C22 21 18 29 19 44 L24 44 C23 33 26 26 32 19 C38 26 41 33 40 44 L45 44 C46 29 42 21 32 12 Z" fill="#D79B2A"/>
+              <circle cx="31" cy="28" r="5" fill="#D79B2A"/>
+              <circle cx="33" cy="27" r="4" fill="#FBF7EE"/>
+              <path d="M10 46 Q21 43 32 50 Q43 43 54 46 L50 55 Q40 50 32 56 Q24 50 14 55 Z" fill="#0F4C3A"/>
+              <path d="M14 45 Q23 43 32 49 Q41 43 50 45 L48 51 Q40 48 32 53 Q24 48 16 51 Z" fill="#F3C65F"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title" id="w-brand-title">Khalifa World</div>
+            <div class="brand-sub" id="w-brand-sub">TGPU • Build a Better World.</div>
+          </div>
+        </div>
+        <div class="lang-pills">
+          <button class="lang-btn active" data-lang="en">EN</button>
+          <button class="lang-btn" data-lang="ms">BM</button>
+          <button class="lang-btn" data-lang="ar">عربي</button>
+        </div>
+      </div>
+
+      <div class="portal-hero">
+        <canvas id="portal-hero-canvas" width="460" height="175"></canvas>
+        <div class="portal-edition" id="w-edition">KHALIFA WORLD 4.0 · Ages 6–10</div>
+        <div class="portal-headline">
+          <div>
+            <strong id="w-tagline">Build a Better World.</strong>
+            <span id="w-subtag">Play. Create. Explore. Grow with Faith.</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label" id="w-name-lbl" for="w-name-input">Explorer Nickname</label>
+        <input id="w-name-input" class="text-input" value="Aiman" maxlength="24" placeholder="Aiman, Hana, Yusuf..." />
+      </div>
+
+      <div>
+        <span class="field-label" id="w-age-lbl">Age</span>
+        <div class="age-row" id="age-row">
+          <button class="age-btn" data-age="6">6</button>
+          <button class="age-btn" data-age="7">7</button>
+          <button class="age-btn active" data-age="8">8</button>
+          <button class="age-btn" data-age="9">9</button>
+          <button class="age-btn" data-age="10">10</button>
+        </div>
+      </div>
+
+      <button class="primary-btn" id="enter-world-btn">Enter Khalifa World 4.0</button>
+      <div class="safety-strip" id="w-safety">100% Offline-First · Zero Ads · Zero Tracking · Family Safe</div>
+    </div>
+  </div>
+
+  <!-- MAIN GAME SHELL -->
+  <div id="game-shell">
+    <div class="top-hud">
+      <div class="player-pill" id="hud-avatar-btn" title="Customize Explorer">
+        <div class="avatar-mini"><canvas id="hud-avatar-canvas" width="36" height="36"></canvas></div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <strong id="hud-name" style="font-size:13px;color:var(--emerald-deep);">Aiman</strong>
+            <span class="lvl-badge" id="hud-level">Lv.1</span>
+          </div>
+          <div class="xp-bar"><div class="xp-fill" id="hud-xp-fill" style="width:12%"></div></div>
+        </div>
+      </div>
+      <div class="res-group">
+        <div class="res-chip coins" title="Gold Dinars"><span class="res-dot" style="background:radial-gradient(#FFF0A8,#D79B2A)"></span><span id="res-coins">65</span></div>
+        <div class="res-chip" title="Cedar Wood"><span class="res-dot" style="background:#9C683B"></span><span id="res-wood">24</span></div>
+        <div class="res-chip clay" title="Glazed Clay"><span class="res-dot" style="background:#C97848"></span><span id="res-clay">14</span></div>
+        <div class="res-chip seeds" title="Garden Seeds"><span class="res-dot" style="background:#3E9E52"></span><span id="res-seeds">8</span></div>
+      </div>
+    </div>
+
+    <div class="quest-ribbon" id="quest-ribbon">
+      <div><strong id="q-chap-label">Chapter 1:</strong> <span id="q-chap-text">Place or upgrade any building in your oasis courtyard.</span></div>
+      <div style="font-weight:800;color:var(--gold-soft);" id="q-chap-xp">+40 XP</div>
+    </div>
+
+    <div class="stage-wrap">
+      <!-- SCENE 1: 6x6 LIVING ISOMETRIC OASIS VILLAGE -->
+      <div class="scene active" id="scene-village">
+        <div style="position:relative;flex:1;overflow:hidden;">
+          <canvas id="village-canvas"></canvas>
+          <div class="fps-badge" id="fps-badge">60 FPS · HIGH FX · 6×6 OASIS</div>
+          <div class="overlay-top">
+            <button class="hud-pill" id="time-pill">Sunlit Day · Auto Cycle</button>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="mode-switch">
+                <button class="mode-btn active" id="mode-walk-btn">Walk</button>
+                <button class="mode-btn" id="mode-build-btn">Build</button>
+              </div>
+              <button class="icon-fab" id="cycle-time-btn" title="Cycle Dawn / Day / Dusk / Night">☀</button>
+            </div>
+          </div>
+
+          <div class="overlay-bottom-left">
+            <button class="icon-fab" id="zoom-btn" title="Toggle Zoom">1×</button>
+            <button class="icon-fab active" id="follow-btn" title="Center Camera">◎</button>
+            <button class="icon-fab active" id="quality-btn" title="Graphics Quality">HQ</button>
+            <button class="icon-fab" id="ambient-btn" title="Nature Breeze Audio (Off by default)">♪</button>
+          </div>
+          <div class="overlay-bottom-right">
+            <button class="emote-btn" data-emote="WAVE">Wave</button>
+            <button class="emote-btn" data-emote="WATER">Water</button>
+            <button class="emote-btn" data-emote="CELEBRATE">Cheer</button>
+          </div>
+
+          <!-- Branching NPC Dialogue -->
+          <div id="npc-dialogue">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
+              <div>
+                <div id="npc-name" style="font-weight:800;font-size:14px;color:var(--emerald-deep);">Baker Hakim</div>
+                <div id="npc-line" style="font-size:13px;color:var(--ink);margin-top:3px;line-height:1.4;"></div>
+              </div>
+              <button class="btn-sm" id="npc-close-btn">✕</button>
+            </div>
+            <div class="choice-row" id="npc-choices"></div>
+          </div>
+        </div>
+
+        <div class="village-dock">
+          <div class="tile-bar">
+            <div id="tile-info" style="font-size:12px;font-weight:700;color:var(--emerald-deep);">Cozy Home · Tier 1 (3, 3)</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="tile-actions"></div>
+          </div>
+          <div class="build-strip" id="build-strip"></div>
+        </div>
+      </div>
+
+      <!-- SCENE 2: INTERACTIVE WORLD ATLAS -->
+      <div class="scene" id="scene-map">
+        <div class="scroll-scene">
+          <div class="scene-inner">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <div>
+                <h2 style="margin:0;color:var(--emerald-deep);font-size:20px;" id="map-heading">Khalifa World Atlas</h2>
+                <div style="font-size:12px;color:var(--muted);" id="map-sub">Tap any sunlit island to explore missions & landmarks</div>
+              </div>
+              <span class="lvl-badge" style="font-size:12px;padding:5px 12px;" id="map-progress">0 / 20</span>
+            </div>
+            <div class="card" style="padding:0;overflow:hidden;border-color:var(--gold);">
+              <canvas id="atlas-canvas" width="720" height="250" style="width:100%;height:230px;display:block;cursor:pointer;"></canvas>
+            </div>
+            <div id="region-detail" class="card"></div>
+            <div id="region-missions" style="display:flex;flex-direction:column;gap:10px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 3: UPGRADED PLAYABLE MINI-GAMES -->
+      <div class="scene" id="scene-games">
+        <div class="scroll-scene">
+          <div class="scene-inner">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn-sm emerald" data-minigame="garden" id="tab-mg-garden">Garden Guardian</button>
+              <button class="btn-sm" data-minigame="souq" id="tab-mg-souq">Honest Shopkeeper</button>
+              <button class="btn-sm" data-minigame="arabic" id="tab-mg-arabic">Arabic Treasure Hunt</button>
+            </div>
+
+            <!-- Garden Guardian -->
+            <div id="mg-garden" class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:var(--emerald-deep);font-size:16px;">Garden Guardian · Amanah</strong>
+                <button class="btn-sm" id="garden-reset-btn">New Round</button>
+              </div>
+              <div id="garden-tip" style="font-size:12px;color:var(--muted);">Plant & water soil beds, recycle river bottles, and give fresh water to Miso!</div>
+              <div class="garden-grid" id="garden-grid"></div>
+            </div>
+
+            <!-- Honest Shopkeeper with Dynamic Brass Balance Scale -->
+            <div id="mg-souq" class="card" style="display:none;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:var(--emerald-deep);font-size:16px;">Honest Shopkeeper · Sidq</strong>
+                <button class="btn-sm" id="souq-next-btn">Next Customer</button>
+              </div>
+              <canvas id="souq-stage-canvas" width="660" height="145" style="width:100%;height:140px;border-radius:16px;display:block;"></canvas>
+              <div id="souq-order-box" style="background:var(--card-alt);padding:12px;border-radius:14px;font-size:13px;"></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-weight:700;">Change to Return:</span>
+                <strong id="souq-change-val" style="font-size:20px;color:var(--gold);">0 Dinars</strong>
+              </div>
+              <div class="souq-coins">
+                <button class="btn-sm gold" data-coin="1">+1</button>
+                <button class="btn-sm gold" data-coin="2">+2</button>
+                <button class="btn-sm gold" data-coin="5">+5</button>
+                <button class="btn-sm gold" data-coin="10">+10</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-sm" id="souq-clear-btn">Reset</button>
+                <button class="btn-sm emerald" style="flex:1;" id="souq-submit-btn">Give Honest Change</button>
+              </div>
+              <div id="souq-feedback" style="font-size:13px;font-weight:700;color:var(--emerald-deep);"></div>
+            </div>
+
+            <!-- Arabic Treasure Hunt with Glowing Brass Chest -->
+            <div id="mg-arabic" class="card" style="display:none;flex-direction:column;gap:12px;align-items:center;text-align:center;">
+              <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+                <strong style="color:var(--emerald-deep);font-size:16px;">Arabic Treasure Hunt</strong>
+                <span class="lvl-badge" id="arabic-score">0 / 6</span>
+              </div>
+              <canvas id="chest-canvas" width="160" height="96" style="display:block;"></canvas>
+              <div id="arabic-word" style="font-size:42px;font-weight:800;color:var(--emerald-deep);line-height:1.5;">بَيْتٌ</div>
+              <div id="arabic-meta" style="font-size:13px;color:var(--gold);font-weight:700;">“Bayt” · Key letter: ب</div>
+              <div id="arabic-clue" style="font-size:12px;color:var(--muted);"></div>
+              <div class="arabic-grid" id="arabic-choices" style="width:100%;"></div>
+              <div id="arabic-feedback" style="font-size:13px;font-weight:700;color:var(--emerald-deep);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 4: CHARACTER & ACHIEVEMENTS PASSPORT -->
+      <div class="scene" id="scene-character">
+        <div class="scroll-scene">
+          <div class="scene-inner">
+            <div class="card" style="display:flex;flex-direction:column;align-items:center;gap:10px;background:linear-gradient(180deg,#E4F4EE,#FBF7EE);">
+              <canvas id="char-preview-canvas" width="240" height="190"></canvas>
+              <strong id="char-title-badge" style="color:var(--emerald-deep);font-size:15px;">Aiman · Lv.1 Young Seeker</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;" id="char-custom-controls"></div>
+            </div>
+            <div class="card">
+              <strong style="color:var(--emerald-deep);font-size:15px;">Milestones & Story Progress</strong>
+              <div id="achievements-list" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SCENE 5: PARENT & PERFORMANCE BENCHMARK CONSOLE -->
+      <div class="scene" id="scene-settings">
+        <div class="scroll-scene">
+          <div class="scene-inner">
+            <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+              <strong style="color:var(--emerald-deep);font-size:16px;">Parent, Audio & Performance Controls</strong>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Language (EN / BM / AR RTL)</span>
+                <div class="lang-pills">
+                  <button class="lang-btn" data-lang="en">EN</button>
+                  <button class="lang-btn" data-lang="ms">BM</button>
+                  <button class="lang-btn" data-lang="ar">عربي</button>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Sound Effects (Procedural Chimes)</span>
+                <button class="btn-sm emerald" id="set-sfx-btn">ON</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Nature Breeze Ambience (OFF by default)</span>
+                <button class="btn-sm" id="set-amb-btn">OFF</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Graphics Quality Mode</span>
+                <button class="btn-sm gold" id="set-qual-btn">HIGH (60 FPS FX)</button>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span>Save & Resume Persistence (JSON v4)</span>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-sm" id="save-now-btn">Save Now</button>
+                  <button class="btn-sm coral" id="reset-save-btn">Reset</button>
+                </div>
+              </div>
+              <div id="perf-telemetry" style="background:var(--card-alt);padding:10px;border-radius:12px;font-family:monospace;font-size:11px;color:var(--emerald-deep);"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM GAME NAVIGATION -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" data-scene="village" id="nav-village"><span>Village</span></button>
+      <button class="nav-btn" data-scene="map" id="nav-map"><span>Atlas</span></button>
+      <button class="nav-btn" data-scene="games" id="nav-games"><span>Play</span></button>
+      <button class="nav-btn" data-scene="character" id="nav-character"><span>Explorer</span></button>
+      <button class="nav-btn" data-scene="settings" id="nav-settings"><span>Settings</span></button>
+    </div>
+  </div>
+  <div id="toast"></div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ---------------- I18N STRINGS ----------------
+  const STR = {
+    en: {
+      brand: 'Khalifa World', sub: 'TGPU • Build a Better World.',
+      edition: 'KHALIFA WORLD 4.0 · Ages 6–10',
+      tagline: 'Build a Better World.', subtag: 'Play. Create. Explore. Grow with Faith.',
+      enter: 'Enter Khalifa World 4.0', safety: '100% Offline-First · Zero Ads · Zero Tracking · Family Safe',
+      walk: 'Walk', build: 'Build',
+      nav: ['Village', 'Atlas', 'Play', 'Explorer', 'Settings'],
+      phases: ['Dawn', 'Sunlit Day', 'Golden Dusk', 'Lantern Night'],
+      titles: ['Young Seeker', 'Garden Apprentice', 'Oasis Builder', 'Honest Merchant', 'Courtyard Architect', 'Khalifa Guardian']
+    },
+    ms: {
+      brand: 'Khalifa World', sub: 'TGPU • Bina Dunia Lebih Baik.',
+      edition: 'KHALIFA WORLD 4.0 · Umur 6–10',
+      tagline: 'Bina Dunia Lebih Baik.', subtag: 'Main. Cipta. Teroka. Membesar Dengan Iman.',
+      enter: 'Masuk Khalifa World 4.0', safety: '100% Luar Talian · Tiada Iklan · Selamat Keluarga',
+      walk: 'Jalan', build: 'Bina',
+      nav: ['Kampung', 'Atlas', 'Main', 'Watak', 'Tetapan'],
+      phases: ['Subuh', 'Siang Cerah', 'Senja Emas', 'Malam Bercahaya'],
+      titles: ['Pencari Muda', 'Perantis Taman', 'Pembina Oasis', 'Peniaga Jujur', 'Arkitek Halaman', 'Penjaga Khalifa']
+    },
+    ar: {
+      brand: 'عالم خليفة', sub: 'TGPU • نبني عالمًا أفضل',
+      edition: 'عالم خليفة 4.0 · ٦–١٠ سنوات',
+      tagline: 'نبني عالمًا أفضل.', subtag: 'العب. أبدع. استكشف. انمُ بالقيم.',
+      enter: 'ادخل عالم خليفة 4.0', safety: 'دون إنترنت 100% · بدون إعلانات · آمن للأسرة',
+      walk: 'مشي', build: 'بناء',
+      nav: ['القرية', 'الأطلس', 'الألعاب', 'المستكشف', 'الإعدادات'],
+      phases: ['الفجر', 'نهار مشرق', 'الغروب الذهبي', 'ليل الفوانيس'],
+      titles: ['المستكشف الصغير', 'صديق الحديقة', 'باني الواحة', 'التاجر الصادق', 'معماري الفناء', 'حامي عالم خليفة']
+    }
+  };
+
+  const BUILDINGS = [
+    { id: 'home', name: { en: 'Cozy Home', ms: 'Rumah Selesa', ar: 'بيت دافئ' }, coins: 0, wood: 0, color: '#28A49B' },
+    { id: 'flower_patch', name: { en: 'Flower Patch', ms: 'Taman Bunga', ar: 'حديقة زهور' }, coins: 8, wood: 2, color: '#E77F93' },
+    { id: 'garden_bed', name: { en: 'Garden Bed', ms: 'Batas Kebun', ar: 'حوض زراعة' }, coins: 10, wood: 4, color: '#5D9640' },
+    { id: 'fruit_tree', name: { en: 'Olive Tree', ms: 'Pokok Zaitun', ar: 'شجرة زيتون' }, coins: 15, wood: 6, color: '#6BA648' },
+    { id: 'lantern_arch', name: { en: 'Lantern Arch', ms: 'Gerbang Lampu', ar: 'قوس الفوانيس' }, coins: 18, wood: 6, color: '#D79B2A' },
+    { id: 'fountain', name: { en: 'Fountain', ms: 'Air Pancut', ar: 'نافورة' }, coins: 25, wood: 10, color: '#219690' },
+    { id: 'library', name: { en: 'Library Nook', ms: 'Pustaka', ar: 'المكتبة' }, coins: 30, wood: 12, color: '#2E6B8A' },
+    { id: 'bakery', name: { en: 'Souq Bakery', ms: 'Gerai Roti', ar: 'مخبز السوق' }, coins: 35, wood: 14, color: '#D85B45' }
+  ];
+
+  const NPCS = [
+    {
+      id: 'npc_baker', gx: 0.85, gy: 4.45, color: '#D79B2A', skin: '#D19A6E', outfit: '#D79B2A', headwear: 2,
+      name: { en: 'Baker Hakim', ms: 'Pak Hakim', ar: 'الخبّاز حكيم' },
+      line: { en: 'As-salamu alaykum! Fresh flatbread is ready. How should we share today’s extra loaves?', ms: 'Assalamualaikum! Roti hangat sudah siap. Bagaimana kita kongsi hari ini?', ar: 'السلام عليكم! الخبز الدافئ جاهز. كيف نشارك الأرغفة الإضافية؟' },
+      choices: [
+        { id: 'share', label: { en: 'Share with elders', ms: 'Kongsi dengan jiran', ar: 'نشاركها مع الجيران' }, reply: { en: 'Warm choice! Sharing fills the village with joy. +12 Dinars, +20 XP!', ms: 'Pilihan mulia! +12 Syiling, +20 XP!', ar: 'اختيار جميل! +12 عملة، +20 خبرة!' }, coins: 12, clay: 2, seeds: 0, xp: 20 },
+        { id: 'weigh', label: { en: 'Learn honest scales', ms: 'Belajar timbang adil', ar: 'أتعلم الوزن العادل' }, reply: { en: 'Fair weighing builds trust across the Souq! +8 Dinars, +4 Clay, +22 XP!', ms: 'Timbangan adil membina kepercayaan! +8 Syiling, +4 Tanah Liat!', ar: 'الميزان العادل يبني الثقة! +8 عملات، +4 طين!' }, coins: 8, clay: 4, seeds: 0, xp: 22 }
+      ]
+    },
+    {
+      id: 'npc_aminah', gx: 4.65, gy: 3.70, color: '#219690', skin: '#B57B50', outfit: '#219690', headwear: 1,
+      name: { en: 'Auntie Aminah', ms: 'Mak Cik Aminah', ar: 'الخالة أمينة' },
+      line: { en: 'Our turquoise stream nourishes every olive tree. What should we plant beside the canal?', ms: 'Sungai kita menyuburkan pokok zaitun. Apa kita tanam seterusnya?', ar: 'نهرنا يروي أشجار الزيتون. ماذا نزرع بجانب القناة؟' },
+      choices: [
+        { id: 'mint', label: { en: 'Fragrant mint', ms: 'Pudina wangi', ar: 'نعناع عطِر' }, reply: { en: 'Cool mint refreshes everyone! +3 Seeds, +20 XP!', ms: 'Pudina menyegarkan taman! +3 Benih, +20 XP!', ar: 'النعناع ينعش الحديقة! +3 بذور، +20 خبرة!' }, coins: 4, clay: 0, seeds: 3, xp: 20 },
+        { id: 'shade', label: { en: 'Animal shade', ms: 'Teduhan haiwan', ar: 'ظل للحيوانات' }, reply: { en: 'Miso, Safi & Noor love the shade! +8 Dinars, +2 Seeds, +22 XP!', ms: 'Miso & Noor sangat gembira! +8 Syiling, +2 Benih!', ar: 'ستفرح الحيوانات بالظل! +8 عملات، +2 بذور!' }, coins: 8, clay: 0, seeds: 2, xp: 22 }
+      ]
+    },
+    {
+      id: 'npc_tariq', gx: 1.15, gy: 1.25, color: '#2E6B8A', skin: '#E9BA96', outfit: '#2E6B8A', headwear: 2,
+      name: { en: 'Scholar Tariq', ms: 'Cendekiawan Tariq', ar: 'العالِم طارق' },
+      line: { en: 'Look at the sun arc across the sky! Historically, scholars used astrolabes to chart stars and time.', ms: 'Lihat matahari di langit! Cendekiawan silam membina astrolab untuk bintang.', ar: 'انظر إلى مسار الشمس! استخدم العلماء الأسطرلاب لقياس الوقت والنجوم.' },
+      choices: [
+        { id: 'optics', label: { en: 'Ask about light', ms: 'Tanya cahaya', ar: 'اسأل عن الضوء' }, reply: { en: 'Ibn al-Haytham proved light travels in straight lines into our eyes! +10 Dinars, +25 XP!', ms: 'Ibn al-Haytham mengkaji cahaya bergerak lurus! +10 Syiling, +25 XP!', ar: 'أثبت ابن الهيثم أن الضوء يسير بخطوط مستقيمة! +10 عملات، +25 خبرة!' }, coins: 10, clay: 2, seeds: 0, xp: 25 },
+        { id: 'clocks', label: { en: 'Ask about clocks', ms: 'Tanya jam air', ar: 'اسأل عن ساعات الماء' }, reply: { en: 'Al-Jazari built ingenious water-powered clocks and fountains! +6 Clay, +25 XP!', ms: 'Al-Jazari mencipta jam air pintar! +6 Tanah Liat, +25 XP!', ar: 'ابتكر الجزري ساعات مائية ذكية! +6 طين، +25 خبرة!' }, coins: 4, clay: 6, seeds: 0, xp: 25 }
+      ]
+    },
+    {
+      id: 'npc_bilal', gx: 4.55, gy: 1.15, color: '#B8673D', skin: '#8C5A37', outfit: '#156E55', headwear: 3,
+      name: { en: 'Artisan Bilal', ms: 'Tukang Bilal', ar: 'الحرفي بلال' },
+      line: { en: 'Geometric tilework and patient clay bricks turn a house into a timeless oasis landmark!', ms: 'Jubin geometri dan bata tanah liat menjadikan binaan kekal indah!', ar: 'الفسيفساء الهندسية وطوب الطين تجعل المباني معالم خالدة!' },
+      choices: [
+        { id: 'clay', label: { en: 'Shape mosaic clay', ms: 'Uli tanah liat', ar: 'تشكيل طين الفسيفساء' }, reply: { en: 'Take these glazed clay bricks to upgrade your Cozy Home to Tier 2! +8 Clay, +20 XP!', ms: 'Ambil bata ini untuk naik taraf Rumah ke Tahap 2! +8 Tanah Liat!', ar: 'خذ هذا الطين لتطوير بيتك إلى المستوى 2! +8 طين!' }, coins: 4, clay: 8, seeds: 0, xp: 20 },
+        { id: 'arch', label: { en: 'Learn arch craft', ms: 'Belajar seni gerbang', ar: 'تعلم صناعة الأقواس' }, reply: { en: 'Pointed arches spread weight gently so domes stand strong! +10 Dinars, +4 Clay!', ms: 'Gerbang melengkung menyebarkan beban sekata! +10 Syiling, +4 Tanah Liat!', ar: 'الأقواس توزع الوزن بذكاء! +10 عملات، +4 طين!' }, coins: 10, clay: 4, seeds: 0, xp: 22 }
+      ]
+    }
+  ];
+
+  const REGIONS = [
+    { id: 'village', nx: 0.22, ny: 0.62, color: '#156E55', playable: true, name: { en: 'My KHALIFA Village', ms: 'Kampung KHALIFA', ar: 'قرية خليفة' }, desc: { en: 'Build oasis homes, care for animals, and help neighbours.', ms: 'Bina rumah, jaga haiwan dan bantu jiran.', ar: 'ابنِ المنازل واعتنِ بالحيوانات وساعد الجيران.' }, missions: ['Welcome to My Village', 'A Real Problem at Home', 'Help a Neighbour', 'Community Thank-You Card'] },
+    { id: 'garden', nx: 0.42, ny: 0.34, color: '#5D9640', playable: true, name: { en: 'Garden of Amanah', ms: 'Taman Amanah', ar: 'حديقة الأمانة' }, desc: { en: 'Plant gardens, recycle river litter, and practice capillary science.', ms: 'Tanam kebun, kitar semula dan jaga alam.', ar: 'ازرع الحدائق ونظّف النهر وتعلّم العلوم.' }, missions: ['Plant & Water With Care', 'Water for Village Animals', 'Water Bridge Experiment', 'Clean the River & Reuse'] },
+    { id: 'souq', nx: 0.56, ny: 0.68, color: '#D79B2A', playable: true, name: { en: 'Souq of Honesty', ms: 'Pasar Kejujuran', ar: 'سوق الصدق' }, desc: { en: 'Run a fair market stall, calculate change, and practice Sidq.', ms: 'Urus gerai mesra dan kira baki tepat.', ar: 'أدر متجرًا صادقًا وتدرّب على حساب الباقي.' }, missions: ['Honest Shopkeeper Opening', 'Return the Extra Coins', 'Three-Jar Smart Planner', 'Needs vs Wants Sorting'] },
+    { id: 'knowledge', nx: 0.78, ny: 0.36, color: '#2E6B8A', playable: true, name: { en: 'City of Knowledge', ms: 'Kota Ilmu', ar: 'مدينة العلم' }, desc: { en: 'Explore flight, optics, levers, and Arabic treasure chests.', ms: 'Terokai sains, reka cipta dan khazanah Arab.', ar: 'استكشف العلوم والاختراعات وكنوز العربية.' }, missions: ['Can Humans Fly?', 'Hidden Air Underwater', 'Ruler Lever Lab', 'Great Thinkers & Light'] },
+    { id: 'faith', nx: 0.80, ny: 0.72, color: '#219690', playable: true, name: { en: 'Journey of Faith (Draft)', ms: 'Kembara Nilai (Draf)', ar: 'رحلة القيم (مسودة)' }, desc: { en: 'Gentle Adab, Shukr, Sabr & Ihsan themes — pending formal scholar review.', ms: 'Tema Adab, Syukur, Sabar & Ihsan — menunggu semakan ulama.', ar: 'قيم الآداب والشكر والصبر — بانتظار مراجعة المختصين.' }, missions: ['Warm Greetings & Kind Speech', 'Three Blessings Journal', 'Patience When Things Take Time', 'Do Your Best With Care'] },
+    { id: 'ramadan', nx: 0.16, ny: 0.24, color: '#6F539A', playable: false, name: { en: 'Ramadan Village (P1)', ms: 'Kampung Ramadan (P1)', ar: 'قرية رمضان (P1)' }, desc: { en: 'Upcoming seasonal lanterns & sharing calendar.', ms: 'Akan datang: lampu bermusim & berkongsi kebaikan.', ar: 'قريبًا: فوانيس موسمية وتقويم الخير.' }, missions: [] },
+    { id: 'cultures', nx: 0.50, ny: 0.16, color: '#B8673D', playable: false, name: { en: 'World of Cultures (P2)', ms: 'Dunia Budaya (P2)', ar: 'عالم الثقافات (P2)' }, desc: { en: 'Upcoming heritage crafts & global architecture.', ms: 'Akan datang: seni bina & warisan dunia.', ar: 'قريبًا: العمارة والحرف والتراث العالمي.' }, missions: [] }
+  ];
+
+  const ARABIC_WORDS = [
+    { id: 'w1', ar: 'بَيْتٌ', tr: 'Bayt', key: 'ب', en: 'House', clue: 'Welcoming front doorway in your village.' },
+    { id: 'w2', ar: 'مَاءٌ', tr: "Maa'", key: 'م', en: 'Water', clue: 'Sparkles beside the clean oasis well.' },
+    { id: 'w3', ar: 'شَجَرَةٌ', tr: 'Shajarah', key: 'ش', en: 'Tree', clue: 'Gives cool olive shade in the garden.' },
+    { id: 'w4', ar: 'كِتَابٌ', tr: 'Kitaab', key: 'ك', en: 'Book', clue: 'Rests on a quiet shelf in the Library.' },
+    { id: 'w5', ar: 'قَمَرٌ', tr: 'Qamar', key: 'ق', en: 'Moon', clue: 'Shines above the lantern arch at night.' },
+    { id: 'w6', ar: 'نُورٌ', tr: 'Noor', key: 'ن', en: 'Light', clue: 'Glows warmly inside the brass lantern.' }
+  ];
+
+  // ---------------- STATE & PERSISTENCE ----------------
+  const STORAGE_KEY = 'khalifa_world_state_v4_preview';
+  function defaultState() {
+    return {
+      schemaVersion: 4,
+      lang: 'en',
+      entered: false,
+      name: 'Aiman',
+      age: 8,
+      sfx: true,
+      ambient: false,
+      highQuality: true,
+      autoDay: true,
+      dayTime: 0.27, // Sunlit day
+      coins: 65, wood: 24, clay: 14, seeds: 8, xp: 15,
+      char: { skin: 1, outfitColor: 0, headwear: 1, style: 0 },
+      buildings: [
+        { id: 'b-home', type: 'home', gx: 2, gy: 2, tint: 0, level: 1 },
+        { id: 'b-garden', type: 'garden_bed', gx: 3, gy: 3, tint: 0, level: 1 },
+        { id: 'b-tree', type: 'fruit_tree', gx: 1, gy: 3, tint: 1, level: 1 },
+        { id: 'b-well', type: 'fountain', gx: 4, gy: 2, tint: 0, level: 1 },
+        { id: 'b-lantern', type: 'lantern_arch', gx: 2, gy: 4, tint: 0, level: 1 }
+      ],
+      caredAnimals: [],
+      npcChoices: {},
+      completedMissions: [],
+      completedQuests: [],
+      achievements: [],
+      souqTrades: 0,
+      arabicFound: []
+    };
+  }
+
+  let state = defaultState();
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved && saved.buildings) state = { ...defaultState(), ...saved };
+  } catch (_) {}
+  function saveState() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  // ---------------- PROCEDURAL WEBAUDIO ENGINE ----------------
+  let audioCtx = null;
+  let ambGain = null, ambNode = null;
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+  }
+  function playChime(freqs, dur = 0.16, step = 0.08, gainAmt = 0.09) {
+    if (!state.sfx) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      freqs.forEach((f, idx) => {
+        const osc = audioCtx.createOscillator();
+        const over = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        over.type = 'triangle'; over.frequency.value = f * 2;
+        const t0 = now + idx * step;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.linearRampToValueAtTime(gainAmt, t0 + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+        osc.connect(g); over.connect(g); g.connect(audioCtx.destination);
+        osc.start(t0); over.start(t0); osc.stop(t0 + dur + 0.02); over.stop(t0 + dur + 0.02);
+      });
+    } catch (_) {}
+  }
+  function syncAmbient() {
+    try {
+      if (state.ambient && !ambNode) {
+        ensureAudio();
+        if (!audioCtx) return;
+        const len = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let lp = 0;
+        for (let i = 0; i < len; i++) {
+          lp += 0.025 * ((Math.random() * 2 - 1) - lp);
+          data[i] = lp * (0.6 + 0.4 * Math.sin((i / len) * Math.PI * 2));
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf; src.loop = true;
+        const g = audioCtx.createGain(); g.gain.value = 0.06;
+        src.connect(g); g.connect(audioCtx.destination); src.start();
+        ambNode = src; ambGain = g;
+      } else if (!state.ambient && ambNode) {
+        ambNode.stop(); ambNode.disconnect(); ambNode = null;
+      }
+    } catch (_) {}
+  }
+
+  // ---------------- TOAST & PROGRESSION ----------------
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg; el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+  }
+  function levelOf(xp) { return Math.min(10, Math.floor(xp / 100) + 1); }
+  function addProgress(dxp, dcoins = 0, dwood = 0, dclay = 0, dseeds = 0) {
+    const oldLv = levelOf(state.xp);
+    state.xp += dxp; state.coins += dcoins; state.wood += dwood; state.clay += dclay; state.seeds += dseeds;
+    // Check Story Quests
+    if (!state.completedQuests.includes('q1') && (state.buildings.length > 5 || state.buildings.some(b => b.level >= 2))) {
+      state.completedQuests.push('q1'); state.coins += 20; state.xp += 40;
+      showToast('Chapter 1 Complete: Welcome to the Oasis! +40 XP');
+    }
+    if (!state.completedQuests.includes('q2') && state.caredAnimals.length >= 2) {
+      state.completedQuests.push('q2'); state.coins += 22; state.xp += 45;
+      showToast('Chapter 2 Complete: Keeper of Living Gardens! +45 XP');
+    }
+    if (!state.completedQuests.includes('q3') && (state.souqTrades >= 1 || state.npcChoices['npc_baker'])) {
+      state.completedQuests.push('q3'); state.coins += 25; state.xp += 50;
+      showToast('Chapter 3 Complete: Scales of Honesty! +50 XP');
+    }
+    // Check Achievements
+    const checkAch = (id, cond, label) => {
+      if (cond && !state.achievements.includes(id)) {
+        state.achievements.push(id); state.xp += 25;
+        showToast('Milestone Unlocked: ' + label);
+      }
+    };
+    checkAch('ach_build', state.buildings.length > 5, 'First Cornerstone');
+    checkAch('ach_tier2', state.buildings.some(b => b.level >= 2), 'Master Architect');
+    checkAch('ach_animals', state.caredAnimals.length >= 3, 'Friend of Creation');
+    checkAch('ach_npc', Object.keys(state.npcChoices).length >= 2, 'Warm Neighbour');
+    checkAch('ach_souq', state.souqTrades >= 1, 'Keeper of Sidq');
+    checkAch('ach_arabic', state.arabicFound.length >= 2, 'Arabic Lantern Seeker');
+
+    if (levelOf(state.xp) > oldLv) {
+      playChime([587.3, 740.0, 880.0, 1174.7], 0.22, 0.09, 0.12);
+      showToast('Level ' + levelOf(state.xp) + ' Unlocked!');
+    }
+    saveState(); updateHud();
+  }
+
+  // ---------------- VILLAGE SIMULATION ENGINE (6x6) ----------------
+  const GRID = 6;
+  let mode = 'walk';
+  let selectedBuildType = 'flower_patch';
+  let selectedTile = { gx: 2, gy: 2 };
+  let player = { x: 2.55, y: 3.55, tx: 2.55, ty: 3.55, facingRight: true, anim: 'IDLE', emoteTimer: 0 };
+  let cam = { panX: 0, panY: 0, zoom: 1.0, follow: true, dragging: false, lastX: 0, lastY: 0 };
+  let worldPhase = 0;
+  let activeNpc = null;
+
+  const SKIN_TONES = ['#F6D7C3', '#E9BA96', '#D19A6E', '#B57B50', '#8C5A37'];
+  const OUTFIT_COLORS = ['#156E55', '#219690', '#D79B2A', '#D85B45', '#6F539A', '#2E6B8A'];
+  const TINTS = ['#156E55', '#219690', '#D79B2A', '#D85B45', '#6F539A'];
+
+  // Zero-GC Particle Pool
+  const particles = Array.from({ length: 56 }, () => ({ active: false, x: 0, y: 0, vx: 0, vy: 0, life: 0, max: 1, size: 3, kind: 'mote' }));
+  function spawnBurst(x, y, kind, count = 10) {
+    let n = 0;
+    for (const p of particles) {
+      if (!p.active) {
+        const a = Math.random() * Math.PI * 2, spd = 30 + Math.random() * 70;
+        p.active = true; p.x = x; p.y = y; p.vx = Math.cos(a) * spd; p.vy = Math.sin(a) * spd - 28;
+        p.life = 0; p.max = 0.65 + Math.random() * 0.5; p.size = 3.5 + Math.random() * 3; p.kind = kind;
+        if (++n >= count) break;
+      }
+    }
+  }
+
+  function lerpColor(c1, c2, f) {
+    const a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16);
+    const r = Math.round(((a >> 16) & 255) + (((b >> 16) & 255) - ((a >> 16) & 255)) * f);
+    const g = Math.round(((a >> 8) & 255) + (((b >> 8) & 255) - ((a >> 8) & 255)) * f);
+    const bl = Math.round((a & 255) + ((b & 255) - (a & 255)) * f);
+    return `rgb(${r},${g},${bl})`;
+  }
+  function getAtmosphere(t) {
+    t = ((t % 1) + 1) % 1;
+    let skyTop, skyMid, meadow, phaseIdx;
+    if (t < 0.16) {
+      const f = t / 0.16;
+      skyTop = lerpColor('#5D6A8A', '#BCE8DF', f); skyMid = lerpColor('#F5B692', '#FCF4DA', f); meadow = lerpColor('#7EB46E', '#8FC46A', f); phaseIdx = 0;
+    } else if (t < 0.46) {
+      skyTop = '#BCE8DF'; skyMid = '#FCF4DA'; meadow = '#8FC46A'; phaseIdx = 1;
+    } else if (t < 0.64) {
+      const f = (t - 0.46) / 0.18;
+      skyTop = lerpColor('#BCE8DF', '#474E75', f); skyMid = lerpColor('#FCF4DA', '#EA9C6B', f); meadow = lerpColor('#8FC46A', '#739B58', f); phaseIdx = 2;
+    } else if (t < 0.88) {
+      const f = Math.min(1, (t - 0.64) / 0.12);
+      skyTop = lerpColor('#474E75', '#132238', f); skyMid = lerpColor('#EA9C6B', '#28435E', f); meadow = lerpColor('#739B58', '#466B4F', f); phaseIdx = 3;
+    } else {
+      const f = (t - 0.88) / 0.12;
+      skyTop = lerpColor('#132238', '#5D6A8A', f); skyMid = lerpColor('#28435E', '#F5B692', f); meadow = lerpColor('#466B4F', '#7EB46E', f); phaseIdx = 0;
+    }
+    const isNight = t >= 0.62 || t < 0.06;
+    const lantern = t >= 0.52 && t <= 0.64 ? (t - 0.52) / 0.12 : (t > 0.64 || t < 0.08 ? 1 : (t < 0.16 ? 1 - (t - 0.08) / 0.08 : 0));
+    const stars = t >= 0.64 && t <= 0.72 ? (t - 0.64) / 0.08 : (t > 0.72 && t < 0.90 ? 1 : (t >= 0.90 ? 1 - (t - 0.90) / 0.10 : 0));
+    const sunProg = !isNight ? Math.max(0, Math.min(1, (t - 0.06) / 0.56)) : 0.5;
+    return { skyTop, skyMid, meadow, isNight, lantern: Math.max(0, Math.min(1, lantern)), stars: Math.max(0, Math.min(1, stars)), sunProg, shadowX: Math.cos(sunProg * Math.PI) * -18, phaseIdx };
+  }
+
+  function resolveWalkable(rx, ry) {
+    let tx = Math.max(0.28, Math.min(GRID - 0.28, rx));
+    let ty = Math.max(0.28, Math.min(GRID - 0.28, ry));
+    for (const b of state.buildings) {
+      const rad = (b.type === 'flower_patch' || b.type === 'lantern_arch') ? 0.26 : 0.46;
+      const bx = b.gx + 0.5, by = b.gy + 0.5;
+      const dx = tx - bx, dy = ty - by, d = Math.hypot(dx, dy);
+      if (d < rad) {
+        const push = rad + 0.08;
+        if (d < 0.001) ty = Math.min(GRID - 0.28, by + push);
+        else { tx = bx + (dx / d) * push; ty = by + (dy / d) * push; }
+      }
+    }
+    return { x: Math.max(0.25, Math.min(GRID - 0.25, tx)), y: Math.max(0.25, Math.min(GRID - 0.25, ty)) };
+  }
+
+  // ---------------- ARTICULATED CHARACTER RENDERER ----------------
+  function drawCharacter(ctx, cx, feetY, h, opts, anim, phase, facingRight, badgeColor = null) {
+    const skin = opts.skin || SKIN_TONES[state.char.skin % SKIN_TONES.length];
+    const outfit = opts.outfit || OUTFIT_COLORS[state.char.outfitColor % OUTFIT_COLORS.length];
+    const headwear = opts.headwear ?? state.char.headwear;
+    const walkC = anim === 'WALK' ? Math.sin(phase * 9.5) : 0;
+    const bob = anim === 'WALK' ? Math.abs(Math.cos(phase * 9.5)) * -h * 0.035 : (anim === 'CELEBRATE' ? -Math.abs(Math.sin(phase * 7.5)) * h * 0.09 : Math.sin(phase * 2.4) * h * 0.012);
+
+    // Ground shadow
+    ctx.save();
+    ctx.fillStyle = 'rgba(15, 56, 43, 0.26)';
+    ctx.beginPath(); ctx.ellipse(cx, feetY, h * 0.22, h * 0.06, 0, 0, Math.PI * 2); ctx.fill();
+
+    ctx.translate(cx, feetY);
+    if (!facingRight) ctx.scale(-1, 1);
+
+    const hipY = -h * 0.31 + bob;
+    const shoulderY = -h * 0.56 + bob;
+    const headY = -h * 0.75 + bob;
+    const headR = h * 0.155;
+    const tw = h * 0.26;
+
+    // Articulated legs
+    const legSwing = walkC * 0.36;
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.translate(side * tw * 0.22, hipY);
+      ctx.rotate(side * legSwing);
+      ctx.fillStyle = side < 0 ? '#2E403B' : '#3C534D';
+      ctx.fillRect(-h * 0.04, 0, h * 0.08, h * 0.24);
+      ctx.fillStyle = '#5D402D';
+      ctx.beginPath(); ctx.ellipse(h * 0.02, h * 0.25, h * 0.065, h * 0.036, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    // Back hijab drape
+    if (headwear === 1) {
+      ctx.fillStyle = outfit;
+      ctx.beginPath(); ctx.ellipse(0, shoulderY + h * 0.02, headR * 1.16, headR * 1.15, 0, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Torso tunic / modest robe
+    ctx.fillStyle = outfit;
+    ctx.beginPath();
+    ctx.moveTo(-tw * 0.48, shoulderY); ctx.lineTo(tw * 0.48, shoulderY);
+    ctx.lineTo(tw * 0.64, shoulderY + h * 0.32); ctx.lineTo(-tw * 0.64, shoulderY + h * 0.32);
+    ctx.closePath(); ctx.fill();
+    // Gold belt sash
+    ctx.fillStyle = '#F3C65F';
+    ctx.fillRect(-tw * 0.48, shoulderY + h * 0.19, tw * 0.96, h * 0.032);
+
+    if (badgeColor) {
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-tw * 0.24, shoulderY + h * 0.09, h * 0.032, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = badgeColor; ctx.beginPath(); ctx.arc(-tw * 0.24, shoulderY + h * 0.09, h * 0.022, 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Head + radial warmth
+    const grad = ctx.createRadialGradient(headR * 0.2, headY - headR * 0.2, 2, 0, headY, headR * 1.3);
+    grad.addColorStop(0, '#FFF0E2'); grad.addColorStop(0.55, skin); grad.addColorStop(1, '#B37B54');
+    ctx.fillStyle = grad;
+    ctx.beginPath(); ctx.ellipse(0, headY, headR * 0.94, headR * 1.02, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Headwear: 1=Hijab, 2=Kufi, 3=Sun Hat, 0=Hair
+    if (headwear === 1) {
+      ctx.strokeStyle = outfit; ctx.lineWidth = headR * 0.34;
+      ctx.beginPath(); ctx.arc(0, headY, headR * 0.95, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
+      ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(-headR * 0.78, headY + headR * 0.5, headR * 0.1, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.fillStyle = '#2B211A';
+      ctx.beginPath(); ctx.arc(0, headY - headR * 0.18, headR * 0.96, Math.PI, Math.PI * 2); ctx.fill();
+      if (headwear === 2) {
+        ctx.fillStyle = '#0F4C3A'; ctx.fillRect(-headR * 0.88, headY - headR * 1.18, headR * 1.76, headR * 0.56);
+        ctx.fillStyle = '#F3C65F'; ctx.fillRect(-headR * 0.86, headY - headR * 0.72, headR * 1.72, headR * 0.1);
+      } else if (headwear === 3) {
+        ctx.fillStyle = '#D79B2A';
+        ctx.beginPath(); ctx.ellipse(0, headY - headR * 0.68, headR * 1.35, headR * 0.24, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(-headR * 0.76, headY - headR * 1.24, headR * 1.52, headR * 0.56);
+      }
+    }
+
+    // Expressive eyes & blink
+    const blinking = (phase % 3.8) > 3.58 && anim !== 'CELEBRATE';
+    ctx.fillStyle = '#1F2421';
+    if (blinking) {
+      ctx.fillRect(-headR * 0.32, headY, headR * 0.22, 2);
+      ctx.fillRect(headR * 0.24, headY, headR * 0.22, 2);
+    } else {
+      ctx.beginPath(); ctx.arc(-headR * 0.18, headY + headR * 0.04, headR * 0.13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(headR * 0.38, headY + headR * 0.04, headR * 0.12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(-headR * 0.14, headY, headR * 0.045, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(headR * 0.42, headY, headR * 0.045, 0, Math.PI * 2); ctx.fill();
+    }
+    // Smile
+    ctx.strokeStyle = '#6B352D'; ctx.lineWidth = Math.max(1.6, h * 0.016);
+    ctx.beginPath(); ctx.arc(headR * 0.12, headY + headR * 0.36, headR * 0.22, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+
+    // Front arm
+    let armRot = anim === 'WALK' ? walkC * 0.45 : (anim === 'WAVE' ? -2.2 + Math.sin(phase * 11) * 0.35 : (anim === 'CELEBRATE' ? -2.5 + Math.sin(phase * 9) * 0.2 : (anim === 'WATER' ? -0.9 : 0.12)));
+    ctx.save();
+    ctx.translate(tw * 0.42, shoulderY + h * 0.04);
+    ctx.rotate(armRot);
+    ctx.fillStyle = outfit; ctx.fillRect(-h * 0.032, 0, h * 0.064, h * 0.18);
+    ctx.fillStyle = skin; ctx.beginPath(); ctx.arc(0, h * 0.20, h * 0.04, 0, Math.PI * 2); ctx.fill();
+    if (anim === 'WATER') {
+      ctx.fillStyle = '#219690'; ctx.fillRect(-h * 0.02, h * 0.20, h * 0.13, h * 0.08);
+      ctx.fillStyle = '#6BD4E5';
+      for (let d = 0; d < 3; d++) {
+        ctx.beginPath(); ctx.arc(h * 0.15 + d * 4, h * 0.26 + ((phase * 35 + d * 8) % 14), 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    if (anim === 'CELEBRATE') {
+      ctx.fillStyle = '#F3C65F';
+      const lift = (phase * 24) % 18;
+      ctx.beginPath(); ctx.arc(-headR * 1.1, headY - headR - lift, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(headR * 1.1, headY - headR * 0.8 - lift, 3.5, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------------- ISOMETRIC BUILDING RENDERER (TIER 1..3) ----------------
+  function drawBuilding(ctx, cx, cy, tw, th, b, atmo) {
+    const accent = TINTS[b.tint % TINTS.length];
+    const domeCol = (b.type === 'home' && b.tint === 0) ? '#28A49B' : accent;
+    const tierScale = 1 + (b.level - 1) * 0.14;
+
+    // Dynamic directional shadow
+    ctx.fillStyle = `rgba(15, 56, 43, ${atmo.isNight ? 0.18 : 0.28})`;
+    ctx.beginPath(); ctx.ellipse(cx + atmo.shadowX * 0.5, cy + th * 0.06, tw * 0.42, th * 0.26, 0, 0, Math.PI * 2); ctx.fill();
+
+    if (['home', 'library', 'pavilion'].includes(b.type)) {
+      const bw = tw * 0.46, bh = (b.type === 'home' ? th * 1.0 : th * 0.88) * tierScale;
+      // Left wall
+      ctx.fillStyle = '#FBF2DC';
+      ctx.beginPath(); ctx.moveTo(cx - bw, cy); ctx.lineTo(cx, cy + th * 0.25); ctx.lineTo(cx, cy + th * 0.25 - bh); ctx.lineTo(cx - bw, cy - bh); ctx.closePath(); ctx.fill();
+      // Right wall
+      ctx.fillStyle = '#E6D6B8';
+      ctx.beginPath(); ctx.moveTo(cx + bw, cy); ctx.lineTo(cx, cy + th * 0.25); ctx.lineTo(cx, cy + th * 0.25 - bh); ctx.lineTo(cx + bw, cy - bh); ctx.closePath(); ctx.fill();
+      // Zellige mosaic frieze
+      ctx.strokeStyle = domeCol; ctx.lineWidth = 4.5;
+      ctx.beginPath(); ctx.moveTo(cx - bw, cy - bh + 4); ctx.lineTo(cx, cy + th * 0.25 - bh + 4); ctx.stroke();
+      ctx.strokeStyle = '#D79B2A';
+      ctx.beginPath(); ctx.moveTo(cx, cy + th * 0.25 - bh + 4); ctx.lineTo(cx + bw, cy - bh + 4); ctx.stroke();
+      // Arched door
+      ctx.fillStyle = '#82522D';
+      ctx.beginPath(); ctx.roundRect(cx - bw * 0.62, cy - bh * 0.45, bw * 0.34, bh * 0.47, [10, 10, 0, 0]); ctx.fill();
+      // Window with automatic twilight glow
+      ctx.fillStyle = atmo.lantern > 0.2 ? '#FFDE7A' : '#7EC5D1';
+      ctx.beginPath(); ctx.roundRect(cx + bw * 0.26, cy - bh * 0.56, bw * 0.32, bh * 0.28, 5); ctx.fill();
+      if (atmo.lantern > 0.08) {
+        const g = ctx.createRadialGradient(cx + bw * 0.42, cy - bh * 0.42, 2, cx + bw * 0.42, cy - bh * 0.42, bw * 0.72);
+        g.addColorStop(0, `rgba(255, 224, 130, ${0.55 * atmo.lantern})`); g.addColorStop(1, 'rgba(255, 224, 130, 0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx + bw * 0.42, cy - bh * 0.42, bw * 0.72, 0, Math.PI * 2); ctx.fill();
+      }
+      // Tier 2/3 twin turrets
+      if (b.level >= 2) {
+        ctx.fillStyle = domeCol; ctx.beginPath(); ctx.arc(cx - bw * 0.66, cy - bh * 0.92, bw * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(cx - bw * 0.66, cy - bh * 1.28, 3, 0, Math.PI * 2); ctx.fill();
+      }
+      if (b.level >= 3) {
+        ctx.fillStyle = '#D79B2A'; ctx.beginPath(); ctx.arc(cx + bw * 0.66, cy - bh * 0.92, bw * 0.34, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#FFF5C2'; ctx.beginPath(); ctx.arc(cx + bw * 0.66, cy - bh * 1.28, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      // Ribbed dome + gold finial
+      ctx.fillStyle = domeCol; ctx.beginPath(); ctx.arc(cx, cy - bh * 0.92, bw * 0.72, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)'; ctx.beginPath(); ctx.ellipse(cx - bw * 0.25, cy - bh * 1.05, bw * 0.18, bw * 0.30, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(cx, cy - bh * 1.66, bw * 0.13, 0, Math.PI * 2); ctx.fill();
+    } else if (b.type === 'bakery') {
+      const bw = tw * 0.44, bh = th * 0.68 * tierScale;
+      ctx.fillStyle = '#A06C42'; ctx.beginPath(); ctx.roundRect(cx - bw * 0.88, cy - bh * 0.70, bw * 1.76, bh * 0.72, 6); ctx.fill();
+      const stripes = ['#28A49B', '#F7ECD6', '#D96D54', '#F3C65F', '#28A49B'];
+      const sw = (bw * 2.04) / stripes.length;
+      stripes.forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(cx - bw * 1.02 + i * sw, cy - bh * 1.26, sw + 0.5, bh * 0.56); });
+    } else if (b.type === 'fruit_tree') {
+      const sway = Math.sin(worldPhase * 1.6 + b.gx) * 4;
+      ctx.fillStyle = '#7D5636'; ctx.fillRect(cx - 4.5, cy - th * 0.82, 9, th * 0.84);
+      ctx.fillStyle = '#7DAE62'; ctx.beginPath(); ctx.arc(cx + sway, cy - th * 0.94, tw * 0.28 * tierScale, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#699D52'; ctx.beginPath(); ctx.arc(cx - 12 + sway * 0.8, cy - th * 0.74, tw * 0.20, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#8EC26C'; ctx.beginPath(); ctx.arc(cx + 12 + sway * 0.8, cy - th * 0.74, tw * 0.19, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#E7B650'; ctx.beginPath(); ctx.arc(cx + 3 + sway, cy - th * 0.76, 3, 0, Math.PI * 2); ctx.fill();
+    } else if (b.type === 'fountain') {
+      const rip = Math.sin(worldPhase * 4.8) * 2.6;
+      ctx.fillStyle = '#EDE2CC'; ctx.beginPath(); ctx.ellipse(cx, cy, tw * 0.34, th * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5DC4D4'; ctx.beginPath(); ctx.ellipse(cx, cy, tw * 0.24, th * 0.22, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(cx, cy - th * 0.38 + rip, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(cx, cy - th * 0.56, 4 * tierScale, 0, Math.PI * 2); ctx.fill();
+    } else if (b.type === 'lantern_arch') {
+      ctx.strokeStyle = domeCol; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.moveTo(cx - tw * 0.28, cy + 4); ctx.lineTo(cx - tw * 0.28, cy - th * 0.9);
+      ctx.quadraticCurveTo(cx, cy - th * 1.48, cx + tw * 0.28, cy - th * 0.9); ctx.lineTo(cx + tw * 0.28, cy + 4); ctx.stroke();
+      const glowR = 20 + atmo.lantern * 28;
+      const g = ctx.createRadialGradient(cx, cy - th * 0.96, 2, cx, cy - th * 0.96, glowR);
+      g.addColorStop(0, `rgba(255, 224, 125, ${0.35 + atmo.lantern * 0.6})`); g.addColorStop(1, 'rgba(255, 224, 125, 0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy - th * 0.96, glowR, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F3C65F'; ctx.fillRect(cx - 5.5, cy - th * 1.06, 11, 14);
+    } else {
+      ctx.fillStyle = '#9C6D42'; ctx.beginPath(); ctx.roundRect(cx - tw * 0.30, cy - th * 0.24, tw * 0.60, th * 0.48, 7); ctx.fill();
+      ctx.fillStyle = '#6B4828'; ctx.beginPath(); ctx.roundRect(cx - tw * 0.24, cy - th * 0.18, tw * 0.48, th * 0.36, 5); ctx.fill();
+      const c1 = b.type === 'flower_patch' ? accent : '#56A84C';
+      ctx.fillStyle = c1; ctx.beginPath(); ctx.arc(cx - 9, cy - 4, 7.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = b.type === 'flower_patch' ? '#F3C65F' : '#6CBE59'; ctx.beginPath(); ctx.arc(cx + 9, cy - 3, 7.5, 0, Math.PI * 2); ctx.fill();
+    }
+
+    if (b.level >= 2) {
+      ctx.fillStyle = '#F3C65F';
+      for (let s = 0; s < b.level; s++) {
+        ctx.beginPath(); ctx.arc(cx + (s - (b.level - 1) / 2) * 9, cy - th * 1.65, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+  }
+
+  function animalPos(id) {
+    if (id === 'cat') return { x: 3.35 + Math.sin(worldPhase * 0.55) * 0.42, y: 4.45 + Math.sin(worldPhase * 0.35 + 1) * 0.25 };
+    if (id === 'bird') return { x: 1.35 + Math.sin(worldPhase * 0.9) * 0.28, y: 2.75 + Math.cos(worldPhase * 0.7) * 0.22 };
+    return { x: 4.65 + Math.sin(worldPhase * 0.45 + 2) * 0.32, y: 2.65 + Math.sin(worldPhase * 0.32) * 0.22 };
+  }
+
+  // ---------------- VILLAGE CANVAS MAIN LOOP ----------------
+  const vCanvas = document.getElementById('village-canvas');
+  const vCtx = vCanvas.getContext('2d');
+  let fpsFrames = 0, fpsLast = performance.now(), measuredFps = 60, frameTimes = [];
+
+  function resizeVillage() {
+    const rect = vCanvas.parentElement.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, state.highQuality ? 2 : 1.25);
+    vCanvas.width = Math.max(300, Math.floor(rect.width * dpr));
+    vCanvas.height = Math.max(260, Math.floor(rect.height * dpr));
+    vCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener('resize', resizeVillage);
+
+  let lastTs = performance.now(), ambSpawnAcc = 0;
+  function tick(now) {
+    const rawDt = (now - lastTs) / 1000;
+    lastTs = now;
+    const dt = Math.max(0.001, Math.min(0.05, rawDt));
+
+    fpsFrames++;
+    frameTimes.push(rawDt * 1000);
+    if (frameTimes.length > 90) frameTimes.shift();
+    if (now - fpsLast >= 500) {
+      measuredFps = Math.round((fpsFrames * 1000) / (now - fpsLast));
+      fpsFrames = 0; fpsLast = now;
+      const badge = document.getElementById('fps-badge');
+      if (badge) badge.textContent = `${measuredFps} FPS · ${state.highQuality ? 'HIGH FX' : 'SMOOTH'} · 6×6 OASIS`;
+      window.__KHALIFA_PERF__ = {
+        fps: measuredFps,
+        avgFrameMs: +(frameTimes.reduce((a, b) => a + b, 0) / Math.max(1, frameTimes.length)).toFixed(2),
+        buildings: state.buildings.length,
+        quality: state.highQuality ? 'high' : 'smooth',
+        heapMB: performance.memory ? +(performance.memory.usedJSHeapSize / 1048576).toFixed(2) : null
+      };
+    }
+
+    worldPhase += dt;
+    if (state.autoDay) state.dayTime = (state.dayTime + dt / 95) % 1;
+    const atmo = getAtmosphere(state.dayTime);
+
+    // Move player smoothly
+    const dx = player.tx - player.x, dy = player.ty - player.y, dist = Math.hypot(dx, dy);
+    if (dist > 0.05) {
+      const step = Math.min(dist, 2.05 * dt);
+      const mx = (dx / dist) * step, my = (dy / dist) * step;
+      player.x += mx; player.y += my;
+      const isoDx = mx - my;
+      if (isoDx > 0.003) player.facingRight = true;
+      else if (isoDx < -0.003) player.facingRight = false;
+      player.anim = 'WALK';
+    } else {
+      player.x = player.tx; player.y = player.ty;
+      if (player.emoteTimer > 0) {
+        player.emoteTimer -= dt;
+        if (player.emoteTimer <= 0) player.anim = 'IDLE';
+      } else if (player.anim === 'WALK') {
+        player.anim = 'IDLE';
+      }
+    }
+
+    if (cam.follow) {
+      const targetPanX = -((player.x - player.y) * 14);
+      const targetPanY = -(((player.x + player.y) - 5.5) * 10);
+      cam.panX += (targetPanX - cam.panX) * Math.min(1, dt * 3.8);
+      cam.panY += (targetPanY - cam.panY) * Math.min(1, dt * 3.8);
+    }
+
+    // Render Village if active
+    const w = vCanvas.clientWidth || 720, h = vCanvas.clientHeight || 420;
+    if (document.getElementById('scene-village').classList.contains('active') && w > 50 && h > 50) {
+      // Update Particles
+      let activeAmb = 0;
+      const limit = state.highQuality ? 40 : 14;
+      for (const p of particles) {
+        if (!p.active) continue;
+        p.life += dt;
+        if (p.life >= p.max) { p.active = false; continue; }
+        if (p.kind === 'mote' || p.kind === 'firefly' || p.kind === 'petal') {
+          activeAmb++; p.x += (p.vx + Math.sin(p.life * 2.4) * 8) * dt; p.y += p.vy * dt;
+        } else { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 80 * dt; }
+      }
+      ambSpawnAcc += dt;
+      if (ambSpawnAcc >= (state.highQuality ? 0.16 : 0.42) && activeAmb < limit) {
+        ambSpawnAcc = 0;
+        const slot = particles.find(p => !p.active);
+        if (slot) {
+          slot.active = true; slot.x = Math.random() * w;
+          slot.y = atmo.isNight ? h * (0.24 + Math.random() * 0.65) : h * (0.05 + Math.random() * 0.45);
+          slot.vx = atmo.isNight ? (Math.random() - 0.5) * 18 : 10 + Math.random() * 16;
+          slot.vy = atmo.isNight ? -(4 + Math.random() * 10) : 10 + Math.random() * 12;
+          slot.life = 0; slot.max = 3.2 + Math.random() * 2.8;
+          slot.size = 2.6 + Math.random() * 2.4;
+          slot.kind = atmo.isNight ? 'firefly' : (Math.random() < 0.35 ? 'petal' : 'mote');
+        }
+      }
+
+      // 1. Sky gradient
+      const skyGrad = vCtx.createLinearGradient(0, 0, 0, h);
+      skyGrad.addColorStop(0, atmo.skyTop); skyGrad.addColorStop(0.62, atmo.skyMid); skyGrad.addColorStop(1, atmo.meadow);
+      vCtx.fillStyle = skyGrad; vCtx.fillRect(0, 0, w, h);
+
+      // 2. Stars
+      if (atmo.stars > 0.02) {
+        const starPts = [[0.12,0.10],[0.24,0.16],[0.36,0.08],[0.51,0.14],[0.64,0.09],[0.77,0.17],[0.89,0.11],[0.19,0.22],[0.43,0.19],[0.72,0.23]];
+        starPts.forEach(([sx, sy], idx) => {
+          const tw = 0.55 + 0.45 * Math.sin(worldPhase * 2.4 + idx * 1.3);
+          vCtx.fillStyle = `rgba(255, 248, 214, ${atmo.stars * tw})`;
+          vCtx.beginPath(); vCtx.arc(w * sx, h * sy, idx % 3 === 0 ? 2.6 : 1.7, 0, Math.PI * 2); vCtx.fill();
+        });
+      }
+
+      // 3. Sun or Crescent Moon
+      if (atmo.isNight) {
+        const mx = w * 0.84, my = h * 0.16;
+        vCtx.fillStyle = 'rgba(255, 224, 138, 0.25)'; vCtx.beginPath(); vCtx.arc(mx, my, 42, 0, Math.PI * 2); vCtx.fill();
+        vCtx.fillStyle = '#FBE6A2'; vCtx.beginPath(); vCtx.arc(mx, my, 19, 0, Math.PI * 2); vCtx.fill();
+        vCtx.fillStyle = atmo.skyTop; vCtx.beginPath(); vCtx.arc(mx - 7, my - 4, 16, 0, Math.PI * 2); vCtx.fill();
+      } else {
+        const sx = w * (0.14 + 0.72 * atmo.sunProg), sy = h * (0.28 - Math.sin(atmo.sunProg * Math.PI) * 0.16);
+        vCtx.fillStyle = 'rgba(249, 216, 130, 0.24)'; vCtx.beginPath(); vCtx.arc(sx, sy, 52, 0, Math.PI * 2); vCtx.fill();
+        vCtx.fillStyle = '#FFF2C2'; vCtx.beginPath(); vCtx.arc(sx, sy, 20, 0, Math.PI * 2); vCtx.fill();
+      }
+
+      // 4. Clouds & Hills
+      const drift = Math.sin(worldPhase * 0.16) * 24;
+      vCtx.fillStyle = atmo.isNight ? 'rgba(255,228,184,0.2)' : 'rgba(255,249,236,0.82)';
+      for (const [cx, cy, r] of [[w * 0.18 + drift, h * 0.16, 22], [w * 0.68 - drift * 0.7, h * 0.13, 18]]) {
+        vCtx.beginPath(); vCtx.arc(cx, cy, r, 0, Math.PI * 2); vCtx.arc(cx + r * 0.8, cy + 4, r * 0.72, 0, Math.PI * 2); vCtx.arc(cx - r * 0.75, cy + 5, r * 0.65, 0, Math.PI * 2); vCtx.fill();
+      }
+      vCtx.fillStyle = lerpColor('#B3D9BE', '#28434A', atmo.lantern * 0.85);
+      vCtx.beginPath(); vCtx.moveTo(0, h * 0.56); vCtx.quadraticCurveTo(w * 0.25, h * 0.28, w * 0.52, h * 0.44);
+      vCtx.quadraticCurveTo(w * 0.80, h * 0.26, w, h * 0.48); vCtx.lineTo(w, h); vCtx.lineTo(0, h); vCtx.closePath(); vCtx.fill();
+
+      // 5. 6x6 Oasis Island Plinth & Tiles
+      const tileW = Math.min(104, Math.max(54, Math.min(w, h * 1.45) * 0.155)) * cam.zoom;
+      const tileH = tileW * 0.5;
+      const originX = w / 2 + cam.panX;
+      const originY = h * 0.22 + cam.panY;
+      const charH = Math.max(62, Math.min(96, tileW * 0.94));
+
+      const leftC = { x: originX - tileW * 3.1, y: originY + tileH * 3.0 };
+      const botC = { x: originX, y: originY + tileH * 6.1 };
+      const rightC = { x: originX + tileW * 3.1, y: originY + tileH * 3.0 };
+      const depth = 30 * cam.zoom;
+      vCtx.fillStyle = '#C49762';
+      vCtx.beginPath(); vCtx.moveTo(leftC.x, leftC.y); vCtx.lineTo(botC.x, botC.y); vCtx.lineTo(botC.x, botC.y + depth); vCtx.lineTo(leftC.x, leftC.y + depth); ctxCloseFill(vCtx);
+      vCtx.fillStyle = '#936A3E';
+      vCtx.beginPath(); vCtx.moveTo(rightC.x, rightC.y); vCtx.lineTo(botC.x, botC.y); vCtx.lineTo(botC.x, botC.y + depth); vCtx.lineTo(rightC.x, rightC.y + depth); ctxCloseFill(vCtx);
+
+      for (let gx = 0; gx < GRID; gx++) {
+        for (let gy = 0; gy < GRID; gy++) {
+          const cx = originX + (gx - gy) * (tileW / 2);
+          const cy = originY + (gx + gy) * (tileH / 2);
+          const isSel = selectedTile.gx === gx && selectedTile.gy === gy;
+          const isCourt = gx === 2 && gy === 3;
+          const isPath = (gx === 2 && gy >= 1 && gy <= 5) || (gy === 3 && gx >= 0 && gx <= 5);
+          const fill = isCourt ? '#F5E6C8' : (isPath ? '#ECD8B7' : ((gx + gy) % 2 === 0 ? atmo.meadow : lerpColor('#8FC46A', '#3B5C42', atmo.lantern * 0.85)));
+          drawDiamond(vCtx, cx, cy, tileW, tileH, fill, isSel);
+          if (isCourt) {
+            drawDiamond(vCtx, cx, cy + tileH * 0.16, tileW * 0.68, tileH * 0.68, '#219690', false);
+            drawDiamond(vCtx, cx, cy + tileH * 0.28, tileW * 0.44, tileH * 0.44, '#F8EFDA', false);
+            vCtx.fillStyle = '#D79B2A'; vCtx.beginPath(); vCtx.arc(cx, cy + tileH / 2, tileH * 0.12, 0, Math.PI * 2); vCtx.fill();
+          }
+        }
+      }
+
+      // 6. Animated Turquoise Canal & Timber Footbridge
+      const shim = Math.sin(worldPhase * 3.2) * 3;
+      vCtx.strokeStyle = atmo.isNight ? 'rgba(75, 186, 208, 0.56)' : 'rgba(75, 186, 208, 0.80)';
+      vCtx.lineWidth = 16 * cam.zoom; vCtx.lineCap = 'round';
+      vCtx.beginPath(); vCtx.moveTo(originX - tileW * 1.45, originY + tileH * 0.95);
+      vCtx.quadraticCurveTo(originX + tileW * 0.2 + shim, originY + tileH * 2.55, originX + tileW * 1.65, originY + tileH * 4.45); vCtx.stroke();
+      vCtx.strokeStyle = 'rgba(230, 250, 252, 0.5)'; vCtx.lineWidth = 3.5 * cam.zoom; vCtx.stroke();
+      // Footbridge
+      const bx = originX + tileW * 0.42, by = originY + tileH * 2.95;
+      vCtx.fillStyle = '#9E6B42'; vCtx.beginPath(); vCtx.roundRect(bx - 16, by - 7, 32, 12, 4); vCtx.fill();
+
+      // 7. Walk Target Ripple
+      if (dist > 0.08) {
+        const rx = originX + (player.tx - player.ty) * (tileW / 2);
+        const ry = originY + (player.tx + player.ty) * (tileH / 2) + tileH * 0.35;
+        const rr = 10 + (Math.sin(worldPhase * 8) + 1) * 4.5;
+        vCtx.strokeStyle = 'rgba(243, 198, 95, 0.9)'; vCtx.lineWidth = 3;
+        vCtx.beginPath(); vCtx.ellipse(rx, ry, rr, rr * 0.5, 0, 0, Math.PI * 2); vCtx.stroke();
+      }
+
+      // 8. Depth-sorted entities
+      const drawList = [];
+      state.buildings.forEach(b => {
+        const cx = originX + (b.gx - b.gy) * (tileW / 2), cy = originY + (b.gx + b.gy) * (tileH / 2) + tileH / 2;
+        drawList.push({ d: b.gx + b.gy + 0.55, fn: () => drawBuilding(vCtx, cx, cy, tileW, tileH, b, atmo) });
+      });
+      NPCS.forEach(npc => {
+        const nx = originX + (npc.gx - npc.gy) * (tileW / 2), ny = originY + (npc.gx + npc.gy) * (tileH / 2) + tileH * 0.45;
+        drawList.push({
+          d: npc.gx + npc.gy, fn: () => {
+            drawCharacter(vCtx, nx, ny, charH * 0.88, npc, 'WAVE', worldPhase + npc.id.length, npc.gx < 3, npc.color);
+            if (!state.npcChoices[npc.id]) {
+              const bob = Math.sin(worldPhase * 4.5) * 3.5;
+              const my = ny - charH * 1.02 + bob;
+              vCtx.fillStyle = '#F3C65F'; vCtx.beginPath(); vCtx.arc(nx, my, 9, 0, Math.PI * 2); vCtx.fill();
+              vCtx.strokeStyle = '#0F4C3A'; vCtx.lineWidth = 2; vCtx.stroke();
+              vCtx.fillStyle = '#0F4C3A'; vCtx.font = 'bold 11px sans-serif'; vCtx.textAlign = 'center'; vCtx.fillText('!', nx, my + 4);
+            }
+          }
+        });
+      });
+      ['cat', 'bird', 'goat'].forEach(aid => {
+        const pos = animalPos(aid);
+        const ax = originX + (pos.x - pos.y) * (tileW / 2), ay = originY + (pos.x + pos.y) * (tileH / 2) + tileH * 0.42;
+        const happy = state.caredAnimals.includes(aid);
+        drawList.push({
+          d: pos.x + pos.y, fn: () => {
+            const hop = Math.abs(Math.sin(worldPhase * 3.8 + aid.length)) * -4;
+            vCtx.fillStyle = 'rgba(15,56,43,0.26)'; vCtx.beginPath(); vCtx.ellipse(ax, ay, 11, 4, 0, 0, Math.PI * 2); vCtx.fill();
+            vCtx.fillStyle = aid === 'bird' ? '#2E7D8A' : (aid === 'goat' ? '#F6EFE0' : '#D99A52');
+            vCtx.beginPath(); vCtx.ellipse(ax, ay - 9 + hop, 10, 6.5, 0, 0, Math.PI * 2); vCtx.fill();
+            vCtx.beginPath(); vCtx.arc(ax + 9, ay - 14 + hop, 6.5, 0, Math.PI * 2); vCtx.fill();
+            if (happy) { vCtx.fillStyle = '#D85B45'; vCtx.beginPath(); vCtx.arc(ax + 8, ay - 26 + hop, 3.8, 0, Math.PI * 2); vCtx.fill(); }
+          }
+        });
+      });
+      const px = originX + (player.x - player.y) * (tileW / 2), py = originY + (player.x + player.y) * (tileH / 2) + tileH * 0.45;
+      drawList.push({
+        d: player.x + player.y, fn: () => {
+          vCtx.fillStyle = 'rgba(243, 198, 95, 0.34)'; vCtx.beginPath(); vCtx.ellipse(px, py, 22, 9, 0, 0, Math.PI * 2); vCtx.fill();
+          drawCharacter(vCtx, px, py, charH, {}, player.anim, worldPhase, player.facingRight);
+        }
+      });
+      drawList.sort((a, b) => a.d - b.d).forEach(it => it.fn());
+
+      // 9. Atmospheric Particles
+      for (const p of particles) {
+        if (!p.active) continue;
+        const a = Math.sin((p.life / p.max) * Math.PI);
+        if (p.kind === 'firefly') {
+          vCtx.fillStyle = `rgba(249,228,122,${a * 0.45})`; vCtx.beginPath(); vCtx.arc(p.x, p.y, p.size * 2.4, 0, Math.PI * 2); vCtx.fill();
+          vCtx.fillStyle = `rgba(255,248,184,${a})`; vCtx.beginPath(); vCtx.arc(p.x, p.y, p.size * 0.85, 0, Math.PI * 2); vCtx.fill();
+        } else if (p.kind === 'petal') {
+          vCtx.fillStyle = `rgba(246,180,194,${a * 0.85})`; vCtx.beginPath(); vCtx.ellipse(p.x, p.y, p.size * 1.4, p.size * 0.8, 0.5, 0, Math.PI * 2); vCtx.fill();
+        } else if (p.kind === 'dust') {
+          vCtx.fillStyle = `rgba(235,217,188,${a * 0.75})`; vCtx.beginPath(); vCtx.arc(p.x, p.y, p.size * 1.3, 0, Math.PI * 2); vCtx.fill();
+        } else {
+          vCtx.fillStyle = `rgba(255,244,194,${a * 0.85})`; vCtx.beginPath(); vCtx.arc(p.x, p.y, p.size, 0, Math.PI * 2); vCtx.fill();
+        }
+      }
+
+      // Update Time Pill label
+      const tPill = document.getElementById('time-pill');
+      if (tPill) tPill.textContent = `${STR[state.lang].phases[atmo.phaseIdx]} · ${state.autoDay ? 'Auto' : 'Manual'}`;
+    }
+
+    // Also animate Welcome Portal hero if visible
+    if (!document.getElementById('welcome-screen').classList.contains('hidden')) {
+      renderPortalHero();
+    }
+    requestAnimationFrame(tick);
+  }
+  function ctxCloseFill(c) { c.closePath(); c.fill(); }
+  function drawDiamond(c, cx, cy, tw, th, fill, selected) {
+    c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + tw / 2, cy + th / 2); c.lineTo(cx, cy + th); c.lineTo(cx - tw / 2, cy + th / 2); c.closePath();
+    c.fillStyle = fill; c.fill();
+    c.strokeStyle = selected ? '#F3C65F' : 'rgba(255,255,255,0.24)'; c.lineWidth = selected ? 3.5 : 1.1; c.stroke();
+  }
+
+  function renderPortalHero() {
+    const c = document.getElementById('portal-hero-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#BCE8DF'); g.addColorStop(0.65, '#FCF3D8'); g.addColorStop(1, '#8FC46A');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(249,216,130,0.35)'; ctx.beginPath(); ctx.arc(w * 0.82, 42, 34, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#FFF2C2'; ctx.beginPath(); ctx.arc(w * 0.82, 42, 16, 0, Math.PI * 2); ctx.fill();
+    const atmo = getAtmosphere(0.28);
+    drawBuilding(ctx, w * 0.24, h * 0.78, 72, 36, { type: 'home', gx: 2, gy: 2, tint: 0, level: 2 }, atmo);
+    drawBuilding(ctx, w * 0.56, h * 0.76, 68, 34, { type: 'library', gx: 1, gy: 1, tint: 1, level: 1 }, atmo);
+    drawBuilding(ctx, w * 0.80, h * 0.80, 62, 31, { type: 'fruit_tree', gx: 3, gy: 2, tint: 0, level: 1 }, atmo);
+    drawCharacter(ctx, w * 0.42, h * 0.84, 72, {}, 'WAVE', worldPhase, true);
+    // Golden floating motes
+    for (let i = 0; i < 8; i++) {
+      const mx = (w * (0.1 + i * 0.11) + Math.sin(worldPhase + i) * 14) % w;
+      const my = 26 + (i % 4) * 28 + Math.cos(worldPhase * 0.8 + i) * 8;
+      ctx.fillStyle = 'rgba(243,198,95,0.75)'; ctx.beginPath(); ctx.arc(mx, my, 2.8, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // ---------------- VILLAGE POINTER INTERACTION ----------------
+  vCanvas.addEventListener('pointerdown', (e) => {
+    cam.dragging = true; cam.moved = false; cam.lastX = e.clientX; cam.lastY = e.clientY;
+  });
+  vCanvas.addEventListener('pointermove', (e) => {
+    if (!cam.dragging) return;
+    const dx = e.clientX - cam.lastX, dy = e.clientY - cam.lastY;
+    if (Math.hypot(dx, dy) > 6) {
+      cam.moved = true; cam.follow = false;
+      cam.panX = Math.max(-160, Math.min(160, cam.panX + dx));
+      cam.panY = Math.max(-130, Math.min(130, cam.panY + dy));
+      cam.lastX = e.clientX; cam.lastY = e.clientY;
+      document.getElementById('follow-btn').classList.remove('active');
+    }
+  });
+  vCanvas.addEventListener('pointerup', (e) => {
+    const wasDrag = cam.moved; cam.dragging = false;
+    if (wasDrag) return;
+    const rect = vCanvas.getBoundingClientRect();
+    const ox = e.clientX - rect.left, oy = e.clientY - rect.top;
+    const w = rect.width, h = rect.height;
+    const tileW = Math.min(104, Math.max(54, Math.min(w, h * 1.45) * 0.155)) * cam.zoom;
+    const tileH = tileW * 0.5;
+    const originX = w / 2 + cam.panX, originY = h * 0.22 + cam.panY;
+    const dx = ox - originX, dy = oy - originY;
+    const rawGx = (dx / (tileW / 2) + dy / (tileH / 2)) / 2;
+    const rawGy = (dy / (tileH / 2) - dx / (tileW / 2)) / 2;
+    const gx = Math.floor(rawGx), gy = Math.floor(rawGy);
+
+    if (mode === 'walk') {
+      // Check NPCs
+      const npc = NPCS.find(n => Math.hypot(rawGx - n.gx, rawGy - n.gy) < 0.68);
+      if (npc) {
+        const dest = resolveWalkable(npc.gx + 0.5, npc.gy + 0.2);
+        player.tx = dest.x; player.ty = dest.y; player.emoteTimer = 2.0;
+        openNpcDialogue(npc); playChime([587.3, 784.0], 0.12, 0.05); return;
+      }
+      // Check Animals
+      for (const aid of ['cat', 'bird', 'goat']) {
+        const pos = animalPos(aid);
+        if (Math.hypot(rawGx - pos.x, rawGy - pos.y) < 0.65) {
+          const dest = resolveWalkable(pos.x - 0.35, pos.y);
+          player.tx = dest.x; player.ty = dest.y; player.anim = 'CELEBRATE'; player.emoteTimer = 1.6;
+          if (!state.caredAnimals.includes(aid)) {
+            state.caredAnimals.push(aid);
+            addProgress(15, 8, 0, 2, 1);
+            showToast('Animal cared for! +8 Dinars · +2 Clay · +15 XP');
+          } else showToast('Happy village friend!');
+          spawnBurst(ox, oy, 'star', 10); playChime([440, 659.2, 880], 0.13, 0.05); return;
+        }
+      }
+      const dest = resolveWalkable(rawGx, rawGy);
+      player.tx = dest.x; player.ty = dest.y;
+      closeNpcDialogue();
+      if (gx >= 0 && gx < GRID && gy >= 0 && gy < GRID) { selectedTile = { gx, gy }; renderTileBar(); }
+      playChime([523.25], 0.06, 0.03, 0.05);
+    } else if (gx >= 0 && gx < GRID && gy >= 0 && gy < GRID) {
+      selectedTile = { gx, gy };
+      const existing = state.buildings.find(b => b.gx === gx && b.gy === gy);
+      if (!existing) {
+        const def = BUILDINGS.find(d => d.id === selectedBuildType);
+        if (def && state.coins >= def.coins && state.wood >= def.wood) {
+          state.coins -= def.coins; state.wood -= def.wood;
+          state.buildings.push({ id: 'b-' + Date.now(), type: def.id, gx, gy, tint: 0, level: 1 });
+          addProgress(20);
+          spawnBurst(ox, oy, 'dust', 14); spawnBurst(ox, oy - 18, 'star', 8);
+          playChime([180, 240, 480], 0.14, 0.04);
+          player.anim = 'CELEBRATE'; player.emoteTimer = 1.8;
+        } else {
+          playChime([392, 440], 0.12, 0.08);
+          showToast('Play a mini-game or talk to villagers for more Dinars & Wood!');
+        }
+      }
+      renderTileBar();
+    }
+  });
+
+  function openNpcDialogue(npc) {
+    activeNpc = npc;
+    const box = document.getElementById('npc-dialogue');
+    document.getElementById('npc-name').textContent = npc.name[state.lang];
+    document.getElementById('npc-line').textContent = npc.line[state.lang];
+    const chWrap = document.getElementById('npc-choices');
+    chWrap.innerHTML = '';
+    npc.choices.forEach(ch => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn'; btn.style.background = npc.color;
+      btn.textContent = ch.label[state.lang];
+      btn.onclick = () => {
+        document.getElementById('npc-line').textContent = ch.reply[state.lang];
+        chWrap.innerHTML = '';
+        if (!state.npcChoices[npc.id]) {
+          state.npcChoices[npc.id] = ch.id;
+          addProgress(ch.xp, ch.coins, 0, ch.clay, ch.seeds);
+        }
+        playChime([523.25, 659.25, 783.99, 1046.5], 0.18, 0.08);
+        player.anim = 'CELEBRATE'; player.emoteTimer = 1.8;
+      };
+      chWrap.appendChild(btn);
+    });
+    box.classList.add('show');
+  }
+  function closeNpcDialogue() { document.getElementById('npc-dialogue').classList.remove('show'); activeNpc = null; }
+
+  // ---------------- UI RENDERERS ----------------
+  function updateHud() {
+    const lv = levelOf(state.xp);
+    document.getElementById('hud-name').textContent = state.name;
+    document.getElementById('hud-level').textContent = 'Lv.' + lv;
+    document.getElementById('hud-xp-fill').style.width = Math.max(8, state.xp % 100) + '%';
+    document.getElementById('res-coins').textContent = state.coins;
+    document.getElementById('res-wood').textContent = state.wood;
+    document.getElementById('res-clay').textContent = state.clay;
+    document.getElementById('res-seeds').textContent = state.seeds;
+
+    // Active Quest
+    const quests = [
+      { id: 'q1', c: 1, text: 'Place or upgrade any building in your sunlit oasis.', xp: 40 },
+      { id: 'q2', c: 2, text: 'Care for 2 roaming village animals (Miso, Safi, or Noor).', xp: 45 },
+      { id: 'q3', c: 3, text: 'Speak with Baker Hakim or complete an Honest Shopkeeper trade.', xp: 50 }
+    ];
+    const nextQ = quests.find(q => !state.completedQuests.includes(q.id));
+    if (nextQ) {
+      document.getElementById('q-chap-label').textContent = `Chapter ${nextQ.c}:`;
+      document.getElementById('q-chap-text').textContent = nextQ.text;
+      document.getElementById('q-chap-xp').textContent = `+${nextQ.xp} XP`;
+    } else {
+      document.getElementById('q-chap-label').textContent = 'Oasis Master:';
+      document.getElementById('q-chap-text').textContent = 'All starter chapters complete! Keep exploring & upgrading.';
+      document.getElementById('q-chap-xp').textContent = '★';
+    }
+
+    // Mini avatar
+    const mc = document.getElementById('hud-avatar-canvas');
+    const mctx = mc.getContext('2d'); mctx.clearRect(0, 0, 36, 36);
+    drawCharacter(mctx, 18, 34, 30, {}, 'IDLE', 0, true);
+    renderTileBar();
+    renderCharScreen();
+    renderSettings();
+  }
+
+  function renderTileBar() {
+    const b = state.buildings.find(x => x.gx === selectedTile.gx && x.gy === selectedTile.gy);
+    const info = document.getElementById('tile-info');
+    const acts = document.getElementById('tile-actions');
+    acts.innerHTML = '';
+    if (b) {
+      const def = BUILDINGS.find(d => d.id === b.type) || BUILDINGS[0];
+      info.textContent = `${def.name[state.lang]} · Tier ${b.level} (${b.gx + 1}, ${b.gy + 1})`;
+      if (b.level < 3) {
+        const upBtn = document.createElement('button');
+        const cCost = Math.max(18, def.coins) * b.level, wCost = Math.max(6, def.wood) * b.level, clCost = 4 * b.level;
+        upBtn.className = 'btn-sm gold'; upBtn.id = 'upgrade-tile-btn';
+        upBtn.textContent = `Upgrade T${b.level + 1} (${cCost}c/${clCost}cl)`;
+        upBtn.onclick = () => {
+          if (state.coins >= cCost && state.wood >= wCost && state.clay >= clCost) {
+            state.coins -= cCost; state.wood -= wCost; state.clay -= clCost; b.level++;
+            addProgress(35); playChime([659.2, 830.6, 987.8], 0.18, 0.07);
+            showToast(`Upgraded to Tier ${b.level}! +35 XP`);
+          } else showToast(`Need ${cCost} Dinars, ${wCost} Wood, ${clCost} Clay!`);
+        };
+        acts.appendChild(upBtn);
+      }
+      const tintBtn = document.createElement('button'); tintBtn.className = 'btn-sm'; tintBtn.textContent = 'Tint';
+      tintBtn.onclick = () => { b.tint = (b.tint + 1) % TINTS.length; saveState(); playChime([587, 784], 0.08, 0.04); };
+      acts.appendChild(tintBtn);
+      if (b.type !== 'home') {
+        const rmBtn = document.createElement('button'); rmBtn.className = 'btn-sm coral'; rmBtn.textContent = 'Clear';
+        rmBtn.onclick = () => {
+          state.buildings = state.buildings.filter(x => x.id !== b.id);
+          state.coins += Math.floor(def.coins / 2); state.wood += Math.floor(def.wood / 2); state.clay += 2;
+          saveState(); updateHud();
+        };
+        acts.appendChild(rmBtn);
+      }
+    } else {
+      info.textContent = `Open Tile (${selectedTile.gx + 1}, ${selectedTile.gy + 1}) — Tap to walk or build`;
+      const placeBtn = document.createElement('button'); placeBtn.className = 'btn-sm emerald'; placeBtn.textContent = 'Place Selected';
+      placeBtn.onclick = () => {
+        const def = BUILDINGS.find(d => d.id === selectedBuildType);
+        if (def && state.coins >= def.coins && state.wood >= def.wood) {
+          state.coins -= def.coins; state.wood -= def.wood;
+          state.buildings.push({ id: 'b-' + Date.now(), type: def.id, gx: selectedTile.gx, gy: selectedTile.gy, tint: 0, level: 1 });
+          addProgress(20); playChime([180, 240, 480], 0.14, 0.04);
+        } else showToast('Not enough Dinars or Wood yet!');
+      };
+      acts.appendChild(placeBtn);
+    }
+  }
+
+  function renderBuildStrip() {
+    const strip = document.getElementById('build-strip');
+    strip.innerHTML = '';
+    BUILDINGS.filter(b => b.id !== 'home').forEach(b => {
+      const card = document.createElement('div');
+      card.className = 'build-card' + (selectedBuildType === b.id ? ' active' : '');
+      card.innerHTML = `<div style="width:24px;height:24px;border-radius:8px;background:${b.color};border:2px solid #F3C65F;"></div><strong>${b.name[state.lang]}</strong><span>${b.coins}c · ${b.wood}w</span>`;
+      card.onclick = () => {
+        selectedBuildType = b.id; mode = 'build';
+        document.getElementById('mode-walk-btn').classList.remove('active');
+        document.getElementById('mode-build-btn').classList.add('active');
+        renderBuildStrip();
+      };
+      strip.appendChild(card);
+    });
+  }
+
+  // ---------------- INTERACTIVE ATLAS MAP ----------------
+  let selectedRegionId = 'village';
+  function renderAtlas() {
+    const c = document.getElementById('atlas-canvas');
+    const ctx = c.getContext('2d');
+    const w = c.width, h = c.height;
+    const g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, '#C2E7EC'); g.addColorStop(1, '#7EC0CC');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // Caravan paths
+    ctx.strokeStyle = 'rgba(251,243,220,0.8)'; ctx.lineWidth = 3; ctx.setLineDash([8, 7]);
+    [[0,1],[0,2],[1,2],[1,3],[2,4],[3,4]].forEach(([a, b]) => {
+      ctx.beginPath(); ctx.moveTo(w * REGIONS[a].nx, h * REGIONS[a].ny); ctx.lineTo(w * REGIONS[b].nx, h * REGIONS[b].ny); ctx.stroke();
+    });
+    ctx.setLineDash([]);
+    // Compass Rose
+    ctx.strokeStyle = '#D79B2A'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(46, h - 38, 20, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(46, h - 55); ctx.lineTo(46, h - 21); ctx.moveTo(29, h - 38); ctx.lineTo(63, h - 38); ctx.stroke();
+
+    REGIONS.forEach(r => {
+      const cx = w * r.nx, cy = h * r.ny, sel = r.id === selectedRegionId;
+      ctx.fillStyle = '#F3E2BC'; ctx.beginPath(); ctx.ellipse(cx, cy + 4, 42, 18, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = r.playable ? '#8CC46E' : '#9EB6B3'; ctx.beginPath(); ctx.ellipse(cx, cy + 2, 35, 14, 0, 0, Math.PI * 2); ctx.fill();
+      if (sel) { ctx.strokeStyle = '#F3C65F'; ctx.lineWidth = 3.5; ctx.beginPath(); ctx.ellipse(cx, cy + 3, 47, 21, 0, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.fillStyle = '#FBF2DC'; ctx.fillRect(cx - 12, cy - 14, 24, 15);
+      ctx.fillStyle = r.color; ctx.beginPath(); ctx.arc(cx, cy - 16, 12, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(cx, cy - 29, 3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#182420'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(r.name[state.lang], cx, cy + 31);
+    });
+
+    const reg = REGIONS.find(r => r.id === selectedRegionId);
+    document.getElementById('map-progress').textContent = `${state.completedMissions.length} / 20`;
+    document.getElementById('region-detail').innerHTML = `<strong style="color:${reg.color};font-size:16px;">${reg.name[state.lang]}</strong><p style="margin:4px 0 0;font-size:13px;color:var(--muted);">${reg.desc[state.lang]}</p>`;
+    const mWrap = document.getElementById('region-missions');
+    mWrap.innerHTML = '';
+    reg.missions.forEach((mTitle, idx) => {
+      const mId = `${reg.id}-${idx}`;
+      const done = state.completedMissions.includes(mId);
+      const card = document.createElement('div');
+      card.className = 'card'; card.style.display = 'flex'; card.style.justifyContent = 'space-between'; card.style.alignItems = 'center';
+      card.innerHTML = `<div><strong>${mTitle}</strong><div style="font-size:11px;color:var(--muted);">${reg.id === 'faith' ? 'Pending Formal Scholar Review' : 'Reviewed Educational Mission · +20 Dinars · +35 XP'}</div></div>`;
+      const btn = document.createElement('button');
+      btn.className = done ? 'btn-sm' : 'btn-sm emerald';
+      btn.textContent = done ? 'Completed ✓' : 'Complete';
+      btn.onclick = () => {
+        if (!done) {
+          state.completedMissions.push(mId); addProgress(35, 20, 6, 4, 2);
+          playChime([523.2, 659.2, 784, 1046.5], 0.18, 0.08);
+          showToast(`Mission saved: ${mTitle}!`); renderAtlas();
+        }
+      };
+      card.appendChild(btn); mWrap.appendChild(card);
+    });
+  }
+  document.getElementById('atlas-canvas').addEventListener('click', (e) => {
+    const rect = e.target.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width, y = (e.clientY - rect.top) / rect.height;
+    let best = REGIONS[0], bestD = 99;
+    REGIONS.forEach(r => { const d = Math.hypot(x - r.nx, y - r.ny); if (d < bestD) { bestD = d; best = r; } });
+    selectedRegionId = best.id; playChime([587, 784], 0.09, 0.04); renderAtlas();
+  });
+
+  // ---------------- MINI-GAMES ----------------
+  // 1. Garden Guardian
+  let gardenCells = [];
+  function resetGarden() {
+    gardenCells = [
+      { k: 'soil', s: 0 }, { k: 'soil', s: 1 }, { k: 'soil', s: 0 },
+      { k: 'litter', s: 0 }, { k: 'river', s: 1 }, { k: 'litter', s: 0 },
+      { k: 'litter', s: 0 }, { k: 'soil', s: 2 }, { k: 'cat', s: 0 }
+    ];
+    renderGarden();
+  }
+  function renderGarden() {
+    const g = document.getElementById('garden-grid'); g.innerHTML = '';
+    gardenCells.forEach((cell, idx) => {
+      const btn = document.createElement('button'); btn.className = 'garden-tile';
+      const label = cell.k === 'soil' ? (['Plant', 'Water', 'Water +', 'Bloomed!'][cell.s]) :
+        (cell.k === 'litter' ? 'Recycle' : (cell.k === 'river' ? 'Clean River' : (cell.s ? 'Miso Happy!' : 'Water Miso')));
+      btn.style.background = cell.k === 'river' ? '#D8EEF8' : (cell.k === 'litter' ? '#CEE2EA' : (cell.k === 'cat' ? (cell.s ? '#E4F4EE' : '#FFF5DB') : (cell.s >= 3 ? '#EBF5E4' : '#EFE2CE')));
+      const cv = document.createElement('canvas'); cv.width = 56; cv.height = 56;
+      const ctx = cv.getContext('2d');
+      if (cell.k === 'soil') {
+        ctx.fillStyle = '#8C6239'; ctx.beginPath(); ctx.roundRect(6, 36, 44, 14, 6); ctx.fill();
+        if (cell.s >= 1) { ctx.strokeStyle = '#3E8E4C'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(28, 36); ctx.lineTo(28, 28 - cell.s * 5); ctx.stroke(); }
+        if (cell.s >= 3) { ctx.fillStyle = '#F3C65F'; ctx.beginPath(); ctx.arc(28, 16, 10, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#B8673D'; ctx.beginPath(); ctx.arc(28, 16, 5, 0, Math.PI * 2); ctx.fill(); }
+      } else if (cell.k === 'litter' || cell.k === 'river') {
+        ctx.fillStyle = '#4FBDD0'; ctx.beginPath(); ctx.roundRect(4, 16, 48, 28, 10); ctx.fill();
+        if (cell.k === 'litter') { ctx.fillStyle = '#E6EEF2'; ctx.fillRect(18, 22, 20, 14); ctx.fillStyle = '#D85B45'; ctx.fillRect(38, 25, 6, 8); }
+        else { ctx.fillStyle = '#F39CB0'; ctx.beginPath(); ctx.arc(36, 30, 6, 0, Math.PI * 2); ctx.fill(); }
+      } else {
+        ctx.fillStyle = '#D99A52'; ctx.beginPath(); ctx.ellipse(24, 34, 14, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(35, 22, 9, 0, Math.PI * 2); ctx.fill();
+        if (cell.s) { ctx.fillStyle = '#D85B45'; ctx.beginPath(); ctx.arc(16, 16, 5, 0, Math.PI * 2); ctx.fill(); }
+      }
+      btn.appendChild(cv);
+      const sp = document.createElement('span'); sp.textContent = label; btn.appendChild(sp);
+      btn.onclick = () => {
+        if (cell.k === 'soil' && cell.s < 3) cell.s++;
+        else if (cell.k === 'litter') cell.k = 'river';
+        else if (cell.k === 'cat' && !cell.s) cell.s = 1;
+        playChime([440, 659], 0.1, 0.04);
+        const done = gardenCells.every(c => (c.k === 'soil' && c.s >= 3) || c.k === 'river' || (c.k === 'cat' && c.s === 1));
+        if (done) { addProgress(25, 21, 4, 4, 2); showToast('Garden Restored With Amanah! +21 Dinars · +25 XP'); }
+        renderGarden();
+      };
+      g.appendChild(btn);
+    });
+  }
+
+  // 2. Honest Shopkeeper with Tilting Brass Balance Scale
+  let souqRound = 0, souqGiven = 0, souqDone = false;
+  function currentOrder() {
+    const total = 11 + (souqRound % 4) * 3;
+    const overpay = souqRound % 2 === 1;
+    const paid = overpay ? total + 7 : total + 4;
+    return { customer: ['Auntie Aminah', 'Grandpa Hakim', 'Yusuf', 'Neighbour Sara'][souqRound % 4], total, paid, expected: paid - total, overpay };
+  }
+  function renderSouq() {
+    const ord = currentOrder();
+    document.getElementById('souq-order-box').innerHTML = `<strong>${ord.customer}</strong> ordered Warm Bread & Sweet Dates.<br/>Fair Total: <strong>${ord.total} Dinars</strong> · Customer Paid: <strong>${ord.paid} Dinars</strong> ${ord.overpay ? '<span style="color:#D85B45;">(Accidentally gave extra!)</span>' : ''}`;
+    document.getElementById('souq-change-val').textContent = `${souqGiven} Dinars`;
+    const c = document.getElementById('souq-stage-canvas');
+    const ctx = c.getContext('2d'); const w = c.width, h = c.height;
+    const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#FFF4DC'); g.addColorStop(1, '#F2E0BC');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    // Awning stripes
+    ['#219690','#FBF3DF','#D85B45','#F3C65F','#219690','#FBF3DF'].forEach((col, i) => { ctx.fillStyle = col; ctx.fillRect(i * (w / 6), 0, w / 6 + 1, 22); });
+    // Live CharacterRig customer
+    drawCharacter(ctx, 96, h - 10, 96, { outfit: OUTFIT_COLORS[souqRound % 5], headwear: souqRound % 2 === 0 ? 1 : 2 }, souqDone ? 'CELEBRATE' : 'WAVE', worldPhase, true);
+    // Dynamic Brass Balance Scale
+    const cx = w * 0.68, baseY = h - 14;
+    const diff = Math.max(-8, Math.min(8, souqGiven - ord.expected));
+    const tilt = (diff / 8) * 0.30;
+    ctx.strokeStyle = '#9A6A1F'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, baseY); ctx.lineTo(cx, 44); ctx.stroke();
+    ctx.fillStyle = '#9A6A1F'; ctx.fillRect(cx - 28, baseY - 7, 56, 8);
+    const lx = cx - Math.cos(tilt) * 58, ly = 50 - Math.sin(tilt) * 58;
+    const rx = cx + Math.cos(tilt) * 58, ry = 50 + Math.sin(tilt) * 58;
+    ctx.strokeStyle = souqGiven === ord.expected ? '#156E55' : '#D79B2A'; ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+    ctx.strokeStyle = '#9A6A1F'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly + 24); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + 24); ctx.stroke();
+    ctx.fillStyle = '#E7B650';
+    ctx.beginPath(); ctx.ellipse(lx, ly + 26, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(rx, ry + 26, 20, 6, 0, 0, Math.PI * 2); ctx.fill();
+  }
+
+  // 3. Arabic Treasure Hunt
+  let arabicIdx = 0, arabicSolved = false;
+  function renderArabic() {
+    const wObj = ARABIC_WORDS[arabicIdx];
+    document.getElementById('arabic-score').textContent = `${state.arabicFound.length} / ${ARABIC_WORDS.length}`;
+    document.getElementById('arabic-word').textContent = wObj.ar;
+    document.getElementById('arabic-meta').textContent = `“${wObj.tr}” · Key letter: ${wObj.key}`;
+    document.getElementById('arabic-clue').textContent = wObj.clue;
+    // Brass Chest Canvas
+    const c = document.getElementById('chest-canvas'), ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, 160, 96);
+    if (arabicSolved) {
+      const rg = ctx.createRadialGradient(80, 44, 6, 80, 44, 58);
+      rg.addColorStop(0, 'rgba(243,198,95,0.75)'); rg.addColorStop(1, 'rgba(243,198,95,0)');
+      ctx.fillStyle = rg; ctx.beginPath(); ctx.arc(80, 44, 58, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = '#8C5528'; ctx.beginPath(); ctx.roundRect(30, 46, 100, 42, 8); ctx.fill();
+    ctx.fillStyle = '#A86832'; ctx.beginPath(); ctx.roundRect(26, arabicSolved ? 14 : 28, 108, 22, 10); ctx.fill();
+    ctx.fillStyle = '#F3C65F'; ctx.fillRect(48, arabicSolved ? 14 : 28, 8, arabicSolved ? 74 : 60); ctx.fillRect(104, arabicSolved ? 14 : 28, 8, arabicSolved ? 74 : 60);
+    ctx.beginPath(); ctx.arc(80, 48, 7, 0, Math.PI * 2); ctx.fill();
+
+    const opts = [wObj, ARABIC_WORDS[(arabicIdx + 1) % 6], ARABIC_WORDS[(arabicIdx + 3) % 6], ARABIC_WORDS[(arabicIdx + 4) % 6]].sort((a, b) => a.en.localeCompare(b.en));
+    const wrap = document.getElementById('arabic-choices'); wrap.innerHTML = '';
+    opts.forEach(o => {
+      const btn = document.createElement('button');
+      btn.className = 'btn-sm' + (arabicSolved && o.id === wObj.id ? ' emerald' : '');
+      btn.style.height = '54px'; btn.textContent = o.en;
+      btn.onclick = () => {
+        if (o.id === wObj.id) {
+          arabicSolved = true;
+          if (!state.arabicFound.includes(wObj.id)) { state.arabicFound.push(wObj.id); addProgress(18, 9, 0, 2, 1); }
+          playChime([523.2, 659.2, 784, 987.8, 1318.5], 0.16, 0.06);
+          document.getElementById('arabic-feedback').textContent = `Treasure Unlocked! ${wObj.ar} means ${wObj.en}.`;
+          renderArabic();
+          setTimeout(() => { arabicIdx = (arabicIdx + 1) % ARABIC_WORDS.length; arabicSolved = false; document.getElementById('arabic-feedback').textContent = ''; renderArabic(); }, 1300);
+        } else {
+          playChime([392, 440], 0.12, 0.08);
+          document.getElementById('arabic-feedback').textContent = `Gentle hint: listen for “${wObj.tr}” — ${wObj.clue}`;
+        }
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  // ---------------- CHARACTER & SETTINGS ----------------
+  function renderCharScreen() {
+    const c = document.getElementById('char-preview-canvas');
+    if (!c) return;
+    const ctx = c.getContext('2d'); ctx.clearRect(0, 0, 240, 190);
+    drawCharacter(ctx, 120, 174, 148, {}, 'WAVE', worldPhase, true);
+    const lv = levelOf(state.xp);
+    const title = STR[state.lang].titles[Math.min(STR[state.lang].titles.length - 1, lv - 1)];
+    document.getElementById('char-title-badge').textContent = `${state.name} · Lv.${lv} ${title}`;
+
+    const ctrls = document.getElementById('char-custom-controls');
+    ctrls.innerHTML = '';
+    const mkBtn = (txt, fn) => { const b = document.createElement('button'); b.className = 'btn-sm'; b.textContent = txt; b.onclick = () => { fn(); saveState(); updateHud(); }; ctrls.appendChild(b); };
+    mkBtn('Skin Tone', () => { state.char.skin = (state.char.skin + 1) % SKIN_TONES.length; });
+    mkBtn('Outfit Color', () => { state.char.outfitColor = (state.char.outfitColor + 1) % OUTFIT_COLORS.length; });
+    mkBtn('Headwear (Hijab/Kufi/Hat)', () => { state.char.headwear = (state.char.headwear + 1) % 4; });
+
+    const achs = [
+      ['ach_build', 'First Cornerstone'], ['ach_tier2', 'Master Architect'], ['ach_animals', 'Friend of Creation'],
+      ['ach_npc', 'Warm Neighbour'], ['ach_souq', 'Keeper of Sidq'], ['ach_arabic', 'Arabic Lantern Seeker']
+    ];
+    const aWrap = document.getElementById('achievements-list'); aWrap.innerHTML = '';
+    achs.forEach(([id, title]) => {
+      const ok = state.achievements.includes(id);
+      const d = document.createElement('div');
+      d.style.cssText = `padding:10px;border-radius:14px;border:1.5px solid ${ok ? '#D79B2A' : '#E4DBC8'};background:${ok ? '#FFF5DB' : '#F4EFE2'};font-size:12px;font-weight:800;color:${ok ? '#0F4C3A' : '#7B8882'};`;
+      d.textContent = (ok ? '★ ' : '○ ') + title;
+      aWrap.appendChild(d);
+    });
+  }
+
+  function renderSettings() {
+    document.getElementById('set-sfx-btn').textContent = state.sfx ? 'ON' : 'OFF';
+    document.getElementById('set-amb-btn').textContent = state.ambient ? 'ON (Breeze)' : 'OFF';
+    document.getElementById('set-qual-btn').textContent = state.highQuality ? 'HIGH (60 FPS FX)' : 'SMOOTH (Battery)';
+    document.getElementById('perf-telemetry').textContent = `FPS: ${measuredFps} | Quality: ${state.highQuality ? 'HIGH' : 'SMOOTH'} | Buildings: ${state.buildings.length} | Saved Schema: v${state.schemaVersion} | Permissions: 0`;
+  }
+
+  // ---------------- LANGUAGE & NAVIGATION WIRING ----------------
+  function applyLanguage(lang) {
+    state.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = lang;
+    const s = STR[lang];
+    document.getElementById('w-brand-title').textContent = s.brand;
+    document.getElementById('w-brand-sub').textContent = s.sub;
+    document.getElementById('w-edition').textContent = s.edition;
+    document.getElementById('w-tagline').textContent = s.tagline;
+    document.getElementById('w-subtag').textContent = s.subtag;
+    document.getElementById('enter-world-btn').textContent = s.enter;
+    document.getElementById('w-safety').textContent = s.safety;
+    document.getElementById('mode-walk-btn').textContent = s.walk;
+    document.getElementById('mode-build-btn').textContent = s.build;
+    ['nav-village', 'nav-map', 'nav-games', 'nav-character', 'nav-settings'].forEach((id, i) => {
+      document.getElementById(id).querySelector('span').textContent = s.nav[i];
+    });
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.toggle('active', b.dataset.lang === lang));
+    saveState(); renderBuildStrip(); updateHud(); renderAtlas();
+  }
+
+  function switchScene(name) {
+    document.querySelectorAll('.scene').forEach(s => s.classList.remove('active'));
+    document.getElementById('scene-' + name).classList.add('active');
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.scene === name));
+    if (name === 'village') resizeVillage();
+    if (name === 'map') renderAtlas();
+    if (name === 'games') { renderGarden(); renderSouq(); renderArabic(); }
+    if (name === 'character') renderCharScreen();
+    if (name === 'settings') renderSettings();
+    playChime([587.3, 784.0], 0.08, 0.04, 0.07);
+  }
+
+  // Event Listeners
+  document.querySelectorAll('.lang-btn').forEach(b => b.onclick = () => applyLanguage(b.dataset.lang));
+  document.querySelectorAll('.age-btn').forEach(b => b.onclick = () => {
+    state.age = +b.dataset.age;
+    document.querySelectorAll('.age-btn').forEach(x => x.classList.toggle('active', x === b));
+  });
+  document.getElementById('enter-world-btn').onclick = () => {
+    state.name = (document.getElementById('w-name-input').value || 'Aiman').trim().slice(0, 24);
+    state.entered = true; saveState();
+    document.getElementById('welcome-screen').classList.add('hidden');
+    playChime([523.25, 659.25, 783.99, 1046.5], 0.2, 0.08);
+    resizeVillage(); updateHud();
+  };
+  document.querySelectorAll('.nav-btn').forEach(b => b.onclick = () => switchScene(b.dataset.scene));
+  document.getElementById('hud-avatar-btn').onclick = () => switchScene('character');
+  document.getElementById('mode-walk-btn').onclick = () => { mode = 'walk'; document.getElementById('mode-walk-btn').classList.add('active'); document.getElementById('mode-build-btn').classList.remove('active'); };
+  document.getElementById('mode-build-btn').onclick = () => { mode = 'build'; document.getElementById('mode-build-btn').classList.add('active'); document.getElementById('mode-walk-btn').classList.remove('active'); closeNpcDialogue(); };
+  document.getElementById('cycle-time-btn').onclick = () => {
+    state.autoDay = false;
+    const stops = [0.08, 0.27, 0.56, 0.80];
+    const next = stops.find(v => v > state.dayTime + 0.05) ?? stops[0];
+    state.dayTime = next; saveState(); playChime([659, 880], 0.09, 0.04);
+  };
+  document.getElementById('time-pill').onclick = () => { state.autoDay = !state.autoDay; saveState(); showToast(state.autoDay ? 'Auto Day-Night Cycle ON' : 'Manual Sky Lighting'); };
+  document.getElementById('zoom-btn').onclick = () => { cam.zoom = cam.zoom > 1.05 ? 1.0 : 1.24; document.getElementById('zoom-btn').textContent = cam.zoom > 1.05 ? '1.2×' : '1×'; };
+  document.getElementById('follow-btn').onclick = () => { cam.follow = true; cam.panX = 0; cam.panY = 0; document.getElementById('follow-btn').classList.add('active'); };
+  document.getElementById('quality-btn').onclick = () => { state.highQuality = !state.highQuality; document.getElementById('quality-btn').textContent = state.highQuality ? 'HQ' : 'SM'; document.getElementById('quality-btn').classList.toggle('active', state.highQuality); resizeVillage(); saveState(); renderSettings(); };
+  document.getElementById('ambient-btn').onclick = () => { state.ambient = !state.ambient; document.getElementById('ambient-btn').classList.toggle('active', state.ambient); syncAmbient(); saveState(); renderSettings(); showToast(state.ambient ? 'Nature Breeze ON' : 'Nature Breeze OFF'); };
+  document.querySelectorAll('.emote-btn').forEach(b => b.onclick = () => { player.anim = b.dataset.emote; player.emoteTimer = 2.0; playChime([587, 880], 0.1, 0.05); });
+  document.getElementById('npc-close-btn').onclick = closeNpcDialogue;
+
+  // Mini-game tab switches & controls
+  document.querySelectorAll('[data-minigame]').forEach(btn => btn.onclick = () => {
+    const mg = btn.dataset.minigame;
+    ['garden', 'souq', 'arabic'].forEach(k => {
+      document.getElementById('mg-' + k).style.display = k === mg ? 'flex' : 'none';
+      document.getElementById('tab-mg-' + k).className = k === mg ? 'btn-sm emerald' : 'btn-sm';
+    });
+    if (mg === 'souq') renderSouq();
+    if (mg === 'arabic') renderArabic();
+  });
+  document.getElementById('garden-reset-btn').onclick = resetGarden;
+  document.querySelectorAll('[data-coin]').forEach(b => b.onclick = () => { if (!souqDone) { souqGiven += +b.dataset.coin; playChime([988, 1318], 0.08, 0.04); renderSouq(); } });
+  document.getElementById('souq-clear-btn').onclick = () => { souqGiven = 0; document.getElementById('souq-feedback').textContent = ''; renderSouq(); };
+  document.getElementById('souq-next-btn').onclick = () => { souqRound++; souqGiven = 0; souqDone = false; document.getElementById('souq-feedback').textContent = ''; renderSouq(); };
+  document.getElementById('souq-submit-btn').onclick = () => {
+    const ord = currentOrder();
+    if (souqGiven === ord.expected) {
+      souqDone = true; state.souqTrades++;
+      addProgress(ord.overpay ? 30 : 20, ord.overpay ? 18 : 10, 2, 3, 0);
+      playChime([523.2, 659.2, 784, 1046.5], 0.18, 0.08);
+      document.getElementById('souq-feedback').textContent = ord.overpay ? `Honest Choice! Returned all ${ord.expected} extra Dinars! (+18 Dinars, +30 XP)` : `Exact Fair Change (${ord.expected} Dinars)! (+10 Dinars, +20 XP)`;
+      renderSouq();
+    } else {
+      playChime([392, 440], 0.12, 0.08);
+      document.getElementById('souq-feedback').textContent = `Gentle hint: ${ord.paid} − ${ord.total} = ${ord.expected} Dinars!`;
+    }
+  };
+  document.getElementById('set-sfx-btn').onclick = () => { state.sfx = !state.sfx; saveState(); renderSettings(); };
+  document.getElementById('set-amb-btn').onclick = () => { state.ambient = !state.ambient; syncAmbient(); saveState(); renderSettings(); };
+  document.getElementById('set-qual-btn').onclick = () => { state.highQuality = !state.highQuality; resizeVillage(); saveState(); renderSettings(); };
+  document.getElementById('save-now-btn').onclick = () => { saveState(); showToast('Progress saved offline!'); };
+  document.getElementById('reset-save-btn').onclick = () => { localStorage.removeItem(STORAGE_KEY); state = defaultState(); applyLanguage('en'); document.getElementById('welcome-screen').classList.remove('hidden'); showToast('Local save cleared!'); };
+
+  // Expose QA hook for deterministic Playwright testing
+  window.__KHALIFA_API__ = {
+    setDayTime: (t) => { state.autoDay = false; state.dayTime = t; },
+    getState: () => state,
+    switchScene,
+    openNpc: (idx) => openNpcDialogue(NPCS[idx]),
+    applyLanguage
+  };
+
+  // Boot
+  applyLanguage(state.lang);
+  resetGarden();
+  renderSouq();
+  renderArabic();
+  if (state.entered) document.getElementById('welcome-screen').classList.add('hidden');
+  resizeVillage();
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

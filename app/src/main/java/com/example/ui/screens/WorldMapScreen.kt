@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -37,6 +38,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -82,6 +85,7 @@ fun WorldMapScreen(
     selectedRegion: WorldRegion,
     missionRecords: Map<String, MissionRecord>,
     activeMission: MissionDef?,
+    reducedMotion: Boolean = false,
     onSelectRegion: (WorldRegion) -> Unit,
     onOpenMission: (MissionDef) -> Unit,
     onCloseMission: () -> Unit,
@@ -115,13 +119,13 @@ fun WorldMapScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = LocalizedText("Khalifa World Map", "Peta Dunia Khalifa", "خريطة عالم خليفة").get(language),
+                        text = LocalizedText("Khalifa World Atlas", "Atlas Dunia Khalifa", "أطلس عالم خليفة").get(language),
                         style = MaterialTheme.typography.headlineMedium,
                         color = EmeraldDeep
                     )
                     Text(
                         text = LocalizedText(
-                            "$completedTotal / $totalMissions missions explored across 5 playable regions",
+                            "$completedTotal / $totalMissions missions explored across 5 living regions",
                             "$completedTotal / $totalMissions misi diterokai di 5 zon aktif",
                             "$completedTotal / $totalMissions مهمة عبر 5 مناطق قابلة للّعب"
                         ).get(language),
@@ -144,7 +148,16 @@ fun WorldMapScreen(
                 }
             }
 
-            // Horizontal region selector chips
+            // Interactive Illustrated Oasis Archipelago Map Canvas
+            InteractiveArchipelagoMap(
+                selectedRegion = selectedRegion,
+                missionRecords = missionRecords,
+                reducedMotion = reducedMotion,
+                language = language,
+                onSelectRegion = onSelectRegion
+            )
+
+            // Horizontal region selector chips (accessible quick jump)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -170,7 +183,6 @@ fun WorldMapScreen(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(region.emoji, fontSize = 16.sp)
                             Text(
                                 text = regName,
                                 style = MaterialTheme.typography.labelMedium,
@@ -211,7 +223,7 @@ fun WorldMapScreen(
                             .border(1.5.dp, accent.copy(alpha = 0.4f), RoundedCornerShape(18.dp)),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(selectedRegion.emoji, fontSize = 28.sp)
+                        com.example.ui.components.ExplorerStarIcon(size = 30.dp, tint = accent)
                     }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
@@ -559,6 +571,192 @@ private fun MissionDetailDialog(
                 ) {
                     Text(UiStrings.saveMission(language), style = MaterialTheme.typography.titleSmall, color = Color.White)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InteractiveArchipelagoMap(
+    selectedRegion: WorldRegion,
+    missionRecords: Map<String, MissionRecord>,
+    reducedMotion: Boolean,
+    language: AppLanguage,
+    onSelectRegion: (WorldRegion) -> Unit
+) {
+    val wavePhase = if (!reducedMotion) {
+        val inf = androidx.compose.animation.core.rememberInfiniteTransition(label = "atlas_wave")
+        val v by inf.animateFloat(
+            initialValue = 0f,
+            targetValue = 6.283185f,
+            animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+                animation = androidx.compose.animation.core.tween(6000, easing = androidx.compose.animation.core.LinearEasing),
+                repeatMode = androidx.compose.animation.core.RepeatMode.Restart
+            ),
+            label = "wave"
+        )
+        v
+    } else 0f
+
+    // Normalized island coordinates (x, y) across the illustrated oasis archipelago
+    val nodes = remember {
+        listOf(
+            Triple(WorldRegion.MY_VILLAGE, 0.22f, 0.62f),
+            Triple(WorldRegion.GARDEN_OF_AMANAH, 0.42f, 0.34f),
+            Triple(WorldRegion.SOUQ_OF_HONESTY, 0.56f, 0.68f),
+            Triple(WorldRegion.CITY_OF_KNOWLEDGE, 0.78f, 0.36f),
+            Triple(WorldRegion.JOURNEY_OF_FAITH, 0.80f, 0.72f),
+            Triple(WorldRegion.RAMADAN_VILLAGE, 0.16f, 0.24f),
+            Triple(WorldRegion.WORLD_OF_CULTURES, 0.50f, 0.16f)
+        )
+    }
+
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(26.dp),
+        color = Color(0xFFD2ECEA),
+        border = BorderStroke(1.8.dp, GoldWarm.copy(alpha = 0.55f)),
+        shadowElevation = 5.dp
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(236.dp)
+                .background(
+                    androidx.compose.ui.graphics.Brush.verticalGradient(
+                        listOf(Color(0xFFC2E7EC), Color(0xFF9AD3DC), Color(0xFF81C2CE))
+                    )
+                )
+                .pointerInput(nodes) {
+                    detectTapGestures { offset ->
+                        val w = size.width.toFloat()
+                        val h = size.height.toFloat()
+                        val hit = nodes.minByOrNull { (_, nx, ny) ->
+                            kotlin.math.hypot(offset.x - w * nx, offset.y - h * ny)
+                        }
+                        if (hit != null) {
+                            val d = kotlin.math.hypot(offset.x - w * hit.second, offset.y - h * hit.third)
+                            if (d < 78f) onSelectRegion(hit.first)
+                        }
+                    }
+                }
+                .testTag("interactive_world_map_canvas")
+        ) {
+            androidx.compose.foundation.Canvas(modifier = Modifier.fillMaxSize()) {
+                val w = size.width
+                val h = size.height
+
+                // Animated turquoise ocean wave lines
+                for (row in 0..4) {
+                    val wy = h * (0.14f + row * 0.19f)
+                    val shift = kotlin.math.sin(wavePhase + row * 1.1f) * 14f
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.24f),
+                        start = androidx.compose.ui.geometry.Offset(w * 0.06f + shift, wy),
+                        end = androidx.compose.ui.geometry.Offset(w * 0.26f + shift, wy),
+                        strokeWidth = 3f,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                    drawLine(
+                        color = Color.White.copy(alpha = 0.20f),
+                        start = androidx.compose.ui.geometry.Offset(w * 0.64f - shift, wy + 12f),
+                        end = androidx.compose.ui.geometry.Offset(w * 0.88f - shift, wy + 12f),
+                        strokeWidth = 3f,
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                }
+
+                // Ornate Brass Compass Rose in bottom-left corner
+                val compC = androidx.compose.ui.geometry.Offset(w * 0.09f, h * 0.84f)
+                drawCircle(Color(0x30FBF7EE), 22f, compC)
+                drawCircle(GoldWarm.copy(alpha = 0.7f), 22f, compC, style = androidx.compose.ui.graphics.drawscope.Stroke(2f))
+                drawLine(GoldWarm, androidx.compose.ui.geometry.Offset(compC.x, compC.y - 17f), androidx.compose.ui.geometry.Offset(compC.x, compC.y + 17f), strokeWidth = 2.4f)
+                drawLine(GoldWarm, androidx.compose.ui.geometry.Offset(compC.x - 17f, compC.y), androidx.compose.ui.geometry.Offset(compC.x + 17f, compC.y), strokeWidth = 2.4f)
+                drawCircle(EmeraldDeep, 4f, compC)
+
+                // Golden Dotted Caravan Trails connecting playable regions
+                val pathPairs = listOf(0 to 1, 0 to 2, 1 to 2, 1 to 3, 2 to 4, 3 to 4)
+                pathPairs.forEach { (a, b) ->
+                    val p1 = androidx.compose.ui.geometry.Offset(w * nodes[a].second, h * nodes[a].third)
+                    val p2 = androidx.compose.ui.geometry.Offset(w * nodes[b].second, h * nodes[b].third)
+                    drawLine(
+                        color = Color(0xFFFBF3DC).copy(alpha = 0.72f),
+                        start = p1,
+                        end = p2,
+                        strokeWidth = 3.5f,
+                        pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(10f, 8f), wavePhase * 6f)
+                    )
+                }
+
+                // Illustrated Oasis Islands + Architectural Landmarks
+                nodes.forEach { (region, nx, ny) ->
+                    val cx = w * nx
+                    val cy = h * ny
+                    val isSelected = region == selectedRegion
+                    val regColor = Color(region.accentHex)
+                    val regionMissions = GameCatalog.missions.filter { it.region == region }
+                    val doneCount = regionMissions.count { missionRecords.containsKey(it.id) }
+
+                    // Sandy shore halo & emerald island base
+                    drawOval(
+                        color = Color(0xFFF3E2BC),
+                        topLeft = androidx.compose.ui.geometry.Offset(cx - 38f, cy - 12f),
+                        size = androidx.compose.ui.geometry.Size(76f, 34f)
+                    )
+                    drawOval(
+                        color = if (region.isPlayableInP0) Color(0xFF8CC46E) else Color(0xFF9DB8B5),
+                        topLeft = androidx.compose.ui.geometry.Offset(cx - 32f, cy - 10f),
+                        size = androidx.compose.ui.geometry.Size(64f, 26f)
+                    )
+
+                    // Pulsing golden selection ring
+                    if (isSelected) {
+                        val pulse = 42f + kotlin.math.sin(wavePhase * 2f) * 3.5f
+                        drawOval(
+                            color = Color(0xFFF3C65F),
+                            topLeft = androidx.compose.ui.geometry.Offset(cx - pulse, cy - pulse * 0.45f),
+                            size = androidx.compose.ui.geometry.Size(pulse * 2f, pulse * 0.9f),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = 3.2f)
+                        )
+                    }
+
+                    // Miniature architectural landmark dome/pavilion on each island
+                    drawRoundRect(
+                        color = Color(0xFFFBF2DC),
+                        topLeft = androidx.compose.ui.geometry.Offset(cx - 12f, cy - 16f),
+                        size = androidx.compose.ui.geometry.Size(24f, 16f),
+                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(4f)
+                    )
+                    drawCircle(regColor, 12f, androidx.compose.ui.geometry.Offset(cx, cy - 18f))
+                    drawCircle(Color(0xFFF3C65F), 3.2f, androidx.compose.ui.geometry.Offset(cx, cy - 31f))
+
+                    // Mastery stars under each playable island
+                    if (region.isPlayableInP0) {
+                        for (s in 0 until 4) {
+                            val sx = cx - 12f + s * 8f
+                            drawCircle(
+                                color = if (s < doneCount) Color(0xFFF3C65F) else Color(0x66182420),
+                                radius = 2.6f,
+                                center = androidx.compose.ui.geometry.Offset(sx, cy + 16f)
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Floating Map Legend Badge
+            Surface(
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp),
+                shape = RoundedCornerShape(999.dp),
+                color = EmeraldDeep.copy(alpha = 0.88f),
+                border = BorderStroke(1.dp, GoldWarm.copy(alpha = 0.6f))
+            ) {
+                Text(
+                    text = LocalizedText("Tap any island to travel", "Ketuk pulau untuk teroka", "انقر على أي جزيرة للاستكشاف").get(language),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GoldSoft,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                )
             }
         }
     }
