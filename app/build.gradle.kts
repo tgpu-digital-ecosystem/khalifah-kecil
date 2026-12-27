@@ -89,8 +89,12 @@ dependencies {
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.extended)
-    implementation(libs.coil.compose)
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
+}
+
+// Use current cached compatible AndroidX and coroutine dependencies; no network image SDK.
+configurations.configureEach {
+    resolutionStrategy.force("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2", "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm:1.10.2", "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2", "androidx.tracing:tracing:1.2.0", "androidx.core:core:1.16.0", "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.8.1")
 }

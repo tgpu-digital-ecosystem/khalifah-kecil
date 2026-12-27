@@ -41,7 +41,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -50,7 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import androidx.compose.foundation.Image
 import com.example.R
 import com.example.data.AppLanguage
 import com.example.data.CharacterConfig
@@ -356,20 +355,15 @@ fun KhalifaBrandBadge(
     showSubtitle: Boolean = true,
     modifier: Modifier = Modifier
 ) {
-    val previewPainter = if (LocalInspectionMode.current) {
-        painterResource(R.drawable.img_tgpu_khalifah_logo)
-    } else null
     val iconSize = if (compact) 36.dp else 48.dp
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        AsyncImage(
-            model = R.drawable.img_tgpu_khalifah_logo,
+        Image(
+            painter = painterResource(R.drawable.img_tgpu_khalifah_logo),
             contentDescription = stringResource(R.string.cd_app_logo),
-            placeholder = previewPainter,
-            error = previewPainter,
             contentScale = ContentScale.Fit,
             modifier = Modifier
                 .size(iconSize)

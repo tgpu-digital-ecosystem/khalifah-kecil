@@ -44,14 +44,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.compose.foundation.Image
 import com.example.R
 import com.example.data.AppLanguage
 import com.example.data.LocalizedText
@@ -81,7 +80,6 @@ fun WelcomeScreen(
 ) {
     var name by remember { mutableStateOf(initialName) }
     var age by remember { mutableIntStateOf(initialAge.coerceIn(6, 10)) }
-    val previewPainter = if (LocalInspectionMode.current) painterResource(R.drawable.img_village_hero) else null
 
     val infiniteTransition = androidx.compose.animation.core.rememberInfiniteTransition(label = "welcome_portal")
     val shimmerPhase by infiniteTransition.animateFloat(
@@ -172,11 +170,9 @@ fun WelcomeScreen(
                                     .fillMaxWidth()
                                     .aspectRatio(16f / 10f)
                             ) {
-                                AsyncImage(
-                                    model = R.drawable.img_village_hero,
+                                Image(
+                                    painter = painterResource(R.drawable.img_village_hero),
                                     contentDescription = stringResource(R.string.cd_village_hero),
-                                    placeholder = previewPainter,
-                                    error = previewPainter,
                                     contentScale = ContentScale.Crop,
                                     modifier = Modifier.fillMaxSize()
                                 )

@@ -34,14 +34,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil3.compose.AsyncImage
+import androidx.compose.foundation.Image
 import com.example.R
 import com.example.data.AppLanguage
 import com.example.data.AppScreen
@@ -231,7 +230,6 @@ private fun MiniGameCard(
     testTag: String,
     onClick: () -> Unit
 ) {
-    val previewPainter = if (LocalInspectionMode.current) painterResource(bannerRes) else null
 
     Surface(
         modifier = Modifier
@@ -249,11 +247,9 @@ private fun MiniGameCard(
                     .fillMaxWidth()
                     .aspectRatio(16f / 7.5f)
             ) {
-                AsyncImage(
-                    model = bannerRes,
+                Image(
+                    painter = painterResource(bannerRes),
                     contentDescription = bannerDesc,
-                    placeholder = previewPainter,
-                    error = previewPainter,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize()
                 )
