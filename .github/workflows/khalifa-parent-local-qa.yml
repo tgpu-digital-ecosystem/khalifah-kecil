@@ -22,6 +22,12 @@ jobs:
           test -z "${KHALIFA_UPLOAD_KEYSTORE:-}"
           ./gradlew :app:testDebugUnitTest :app:lintRelease :app:bundleRelease --no-daemon --console=plain
           sha256sum app/build/outputs/bundle/release/*.aab
+          python3 - <<'PYTEST'
+          import glob, xml.etree.ElementTree as ET
+          reports=[ET.parse(p).getroot() for p in glob.glob('app/build/test-results/testDebugUnitTest/TEST-*.xml')]
+          assert reports
+          print('JVM cases:',sum(int(r.attrib.get('tests',0)) for r in reports), 'failures:',sum(int(r.attrib.get('failures',0)) for r in reports), 'errors:',sum(int(r.attrib.get('errors',0)) for r in reports))
+          PYTEST
       - name: Fresh-install offline emulator smoke (synthetic only)
         run: |
           set -euo pipefail
@@ -42,7 +48,11 @@ jobs:
             if [ -f debug.keystore.base64 ]; then
               base64 -d debug.keystore.base64 > debug.keystore
             else
-              echo "No existing development signer in source; runtime not attempted"; exit 1
+              # Disposable signer only for the clean synthetic CI emulator. Never exported or used for release.
+              keytool -genkeypair -keystore debug.keystore -storepass android -keypass android \
+                -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 2 \
+                -dname "CN=Khalifa Disposable CI Debug,O=Local Test,C=MY" >/dev/null 2>&1
+              echo "Generated disposable CI-only debug signer for fresh synthetic emulator"
             fi
           fi
           ./gradlew :app:assembleDebug --no-daemon --console=plain
