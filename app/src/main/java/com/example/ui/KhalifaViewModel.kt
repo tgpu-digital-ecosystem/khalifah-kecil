@@ -58,13 +58,17 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     private val storageCommands = Channel<StorageCommand>(Channel.UNLIMITED)
     private val _ready = MutableStateFlow(false)
     val ready: StateFlow<Boolean> = _ready.asStateFlow()
+    private val _freshLocalSetup = MutableStateFlow(false)
+    val freshLocalSetup: StateFlow<Boolean> = _freshLocalSetup.asStateFlow()
     private var deleting = false
     private var deletionBlocked = false
 
     init {
         viewModelScope.launch {
             val loaded = try {
-                repository.loadState()
+                repository.loadState().also { state ->
+                    _freshLocalSetup.value = !state.parentConsentGiven && !repository.hasStoredRecords()
+                }
             } catch (error: kotlinx.coroutines.CancellationException) {
                 throw error
             } catch (_: Exception) {
@@ -91,6 +95,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
                             _currentScreen.value = AppScreen.WELCOME
                             deletionBlocked = false
                             _state.value = reset
+                            _freshLocalSetup.value = true
                         }
                     }
                 } catch (error: kotlinx.coroutines.CancellationException) {
@@ -99,6 +104,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
                     if (command == StorageCommand.Delete) {
                         // Do not resurrect partially erased state. Only authenticated erase may retry.
                         deletionBlocked = true
+                        _freshLocalSetup.value = false
                         _state.update { it.copy(parentConsentGiven = false) }
                         _currentScreen.value = AppScreen.WELCOME
                         _activeMission.value = null
@@ -151,7 +157,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
 
     fun enterWorld(name: String, age: Int) {
         if (!_ready.value || deleting || !_state.value.parentConsentGiven) return
-        val cleanName = name.trim().ifEmpty { "Aiman" }.take(24)
+        val cleanName = name.trim().ifEmpty { "Explorer" }.take(24)
         updateState(persist = true) { s ->
             val active = s.activeProfile.copy(name = cleanName, age = age.coerceIn(4, 12))
             s.copy(
@@ -572,8 +578,7 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun addChildProfile(name: String, age: Int) {
-        val clean = name.trim().take(24)
-        if (clean.isEmpty()) return
+        val clean = name.trim().take(24).ifEmpty { "Explorer ${_state.value.profiles.size + 1}" }
         val id = "p-${System.currentTimeMillis()}"
         val newProfile = ChildProfile(id = id, name = clean, age = age.coerceIn(4, 12))
         updateState(persist = true) { s ->
@@ -620,8 +625,14 @@ class KhalifaViewModel(application: Application) : AndroidViewModel(application)
         SoundEffects.playTapPop(_state.value.audioSettings.sfxEnabled)
     }
 
+    fun acknowledgeFreshLocalSetup() {
+        if (!_freshLocalSetup.value) return
+        confirmGuardianConsent()
+    }
+
     fun confirmGuardianConsent() {
         if (!_ready.value || deleting || deletionBlocked || _state.value.parentConsentGiven) return
+        _freshLocalSetup.value = false
         updateState(persist = true) { it.copy(parentConsentGiven = true) }
         SoundEffects.syncAmbient(_state.value.audioSettings.ambientEnabled)
         if (_state.value.hasEnteredWorld) _currentScreen.value = AppScreen.VILLAGE

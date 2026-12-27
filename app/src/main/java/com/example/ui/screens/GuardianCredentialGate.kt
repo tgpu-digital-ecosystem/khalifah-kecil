@@ -104,3 +104,37 @@ fun GuardianCredentialGate(
         ).get(language), color = MaterialTheme.colorScheme.error)
     }
 }
+
+
+// One-time local-use notice displayed only for an empty install; no device identity assertion.
+// Existing unconsented records and all sensitive settings still use GuardianCredentialGate.
+@Composable
+fun ParentLocalNotice(
+    language: AppLanguage,
+    onContinue: () -> Unit,
+    onLanguageChange: (AppLanguage) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier.fillMaxSize().background(CreamCanvas).safeDrawingPadding()
+            .verticalScroll(rememberScrollState()).padding(24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center
+    ) {
+        KhalifaBrandBadge(language = language, compact = false, showSubtitle = true)
+        Spacer(Modifier.height(16.dp))
+        LanguageSwitcherRow(current = language, onSelect = onLanguageChange)
+        Text(LocalizedText("For parents and guardians", "Untuk ibu bapa dan penjaga", "للوالدين وأولياء الأمور").get(language),
+            style = MaterialTheme.typography.headlineSmall)
+        Spacer(Modifier.height(12.dp))
+        Text(LocalizedText(
+            "Play offline with your child. An optional fictional nickname, age setting, avatar and progress stay on this device. No account, adverts, tracking, online sharing or purchases. Sensitive settings and data deletion are protected by your device screen lock. Only a parent or guardian should continue.",
+            "Bermain di luar talian bersama anak anda. Nama samaran pilihan, tetapan umur, avatar dan kemajuan kekal pada peranti ini. Tiada akaun, iklan, penjejakan, perkongsian dalam talian atau pembelian. Tetapan sensitif dan pemadaman data dilindungi oleh kunci skrin. Hanya ibu bapa atau penjaga boleh meneruskan.",
+            "العب مع طفلك دون اتصال. يبقى الاسم المستعار الاختياري وإعداد العمر والشخصية والتقدم على هذا الجهاز. لا حسابات ولا إعلانات ولا تتبع ولا مشاركة عبر الإنترنت ولا مشتريات. يحمي قفل الشاشة الإعدادات الحساسة وحذف البيانات. على ولي الأمر وحده المتابعة."
+        ).get(language))
+        Spacer(Modifier.height(16.dp))
+        Button(onClick = onContinue, modifier = Modifier.testTag("parent_local_notice_continue")) {
+            Text(LocalizedText("I am the parent or guardian · Start playing", "Saya ibu bapa atau penjaga · Mula bermain", "أنا ولي الأمر · ابدأ اللعب").get(language))
+        }
+    }
+}

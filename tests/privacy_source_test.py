@@ -39,6 +39,30 @@ class ChildPrivacySourceTests(unittest.TestCase):
         self.assertIn("check(state.parentConsentGiven)", repository)
         self.assertIn("if (_state.value.hasEnteredWorld) _currentScreen.value = AppScreen.VILLAGE", vm)
 
+    def test_parent_notice_only_on_empty_setup_and_sensitive_gate_retained(self):
+        vm = read("ui/KhalifaViewModel.kt")
+        main = read("MainActivity.kt")
+        gate = read("ui/screens/GuardianCredentialGate.kt")
+        repo = read("data/LocalGameRepository.kt")
+        welcome = read("ui/screens/WelcomeScreen.kt")
+        self.assertIn("!state.parentConsentGiven && !repository.hasStoredRecords()", vm)
+        self.assertIn("if (!_freshLocalSetup.value) return", vm)
+        self.assertIn("} else if (freshLocalSetup) {", main)
+        self.assertIn("onContinue = vm::acknowledgeFreshLocalSetup", main)
+        self.assertIn("onUnlocked = vm::confirmGuardianConsent", main)
+        self.assertIn('root.optInt("localParentNoticeVersion", 0) == 1 || root.optInt("guardianCredentialConsentVersion", 0) == 1', repo)
+        self.assertIn('root.put("localParentNoticeVersion", 1)', repo)
+        self.assertIn("fun ParentLocalNotice(", gate)
+        self.assertIn('modifier = Modifier.testTag("parent_local_notice_continue")', gate)
+        self.assertIn('ifEmpty { "Explorer" }', vm)
+        self.assertIn("Explorer nickname (optional)", welcome)
+        self.assertIn('initialName = if (state.hasEnteredWorld) activeProfile.name else ""', main)
+        # Ordinary play has no authentication call. Existing settings and erase retain device gate.
+        self.assertNotIn("authenticate(", welcome)
+        parent = read("ui/screens/ParentWorkspaceScreen.kt")
+        self.assertIn("GuardianCredentialGate(", parent)
+        self.assertIn("onDeleteExisting?.invoke()", gate)
+
     def test_ordered_writes_and_erase_verification(self):
         vm = read("ui/KhalifaViewModel.kt")
         repo = read("data/LocalGameRepository.kt")

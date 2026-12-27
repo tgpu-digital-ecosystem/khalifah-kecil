@@ -56,6 +56,8 @@ class LocalGameRepository(private val context: Context) {
         clearMarker = { eraseAtomicFile(deletionMarkerFile) }
     )
 
+    suspend fun hasStoredRecords(): Boolean = withContext(Dispatchers.IO) { anyAtomicRemnants(stateFile) }
+
     suspend fun loadState(): KhalifaAppState = withContext(Dispatchers.IO) {
         // Recover a previously guardian-authorized erase before reading any child record.
         // A failed retry propagates, so the UI remains locked and no records are exposed.
@@ -98,7 +100,7 @@ class LocalGameRepository(private val context: Context) {
         root.put("hasEnteredWorld", state.hasEnteredWorld)
         root.put("activeProfileId", state.activeProfileId)
         root.put("parentConsentGiven", state.parentConsentGiven)
-        root.put("guardianCredentialConsentVersion", 1)
+        root.put("localParentNoticeVersion", 1)
 
         val audio = JSONObject()
         audio.put("sfxEnabled", state.audioSettings.sfxEnabled)
@@ -228,7 +230,8 @@ class LocalGameRepository(private val context: Context) {
         val lang = AppLanguage.fromCode(root.optString("language", "en"))
         val hasEntered = root.optBoolean("hasEnteredWorld", false)
         val activeId = root.optString("activeProfileId", "p-default")
-        val consent = root.optBoolean("parentConsentGiven", false) && root.optInt("guardianCredentialConsentVersion", 0) == 1
+        val consent = root.optBoolean("parentConsentGiven", false) &&
+            (root.optInt("localParentNoticeVersion", 0) == 1 || root.optInt("guardianCredentialConsentVersion", 0) == 1)
 
         val ao = root.optJSONObject("audioSettings")
         val audio = if (ao != null) {

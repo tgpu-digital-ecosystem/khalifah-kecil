@@ -223,7 +223,7 @@ fun ParentWorkspaceScreen(
                     OutlinedTextField(
                         value = newChildName,
                         onValueChange = { if (it.length <= 24) newChildName = it },
-                        placeholder = { Text(LocalizedText("Add sibling nickname", "Tambah nama panggilan", "أضف اسم طفل آخر").get(language)) },
+                        placeholder = { Text(LocalizedText("Optional fictional nickname", "Nama samaran (pilihan)", "اسم مستعار (اختياري)").get(language)) },
                         singleLine = true,
                         shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
@@ -232,12 +232,9 @@ fun ParentWorkspaceScreen(
                     )
                     Button(
                         onClick = {
-                            if (newChildName.isNotBlank()) {
-                                onAddProfile(newChildName, newChildAge)
-                                newChildName = ""
-                            }
+                            onAddProfile(newChildName, newChildAge)
+                            newChildName = ""
                         },
-                        enabled = newChildName.isNotBlank(),
                         shape = RoundedCornerShape(999.dp),
                         colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
                         modifier = Modifier

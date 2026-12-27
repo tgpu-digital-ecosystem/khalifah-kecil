@@ -116,12 +116,19 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
 
     val language = state.language
     val ready by vm.ready.collectAsStateWithLifecycle()
+    val freshLocalSetup by vm.freshLocalSetup.collectAsStateWithLifecycle()
     if (!ready || !state.parentConsentGiven) {
         KhalifaWorldTheme(language = language) {
             if (!ready) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     androidx.compose.material3.CircularProgressIndicator()
                 }
+            } else if (freshLocalSetup) {
+                com.example.ui.screens.ParentLocalNotice(
+                    language = language,
+                    onContinue = vm::acknowledgeFreshLocalSetup,
+                    onLanguageChange = vm::setLanguage
+                )
             } else {
                 com.example.ui.screens.GuardianCredentialGate(
                     language = language,
@@ -275,7 +282,7 @@ fun KhalifaWorldApp(vm: KhalifaViewModel = viewModel()) {
                             when (screen) {
                                 AppScreen.WELCOME -> WelcomeScreen(
                                     language = language,
-                                    initialName = activeProfile.name,
+                                    initialName = if (state.hasEnteredWorld) activeProfile.name else "",
                                     initialAge = activeProfile.age,
                                     character = activeProfile.character,
                                     reducedMotion = state.audioSettings.reducedMotion,

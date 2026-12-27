@@ -280,7 +280,7 @@ fun WelcomeScreen(
                     ) {
                         Column(modifier = Modifier.padding(18.dp)) {
                             Text(
-                                text = LocalizedText("Explorer Nickname", "Nama Panggilan Penjelajah", "اسم المستكشف").get(language),
+                                text = LocalizedText("Explorer nickname (optional)", "Nama panggilan penjelajah (pilihan)", "اسم مستعار للمستكشف (اختياري)").get(language),
                                 style = MaterialTheme.typography.titleSmall,
                                 color = InkDark
                             )
@@ -290,7 +290,7 @@ fun WelcomeScreen(
                                 onValueChange = { if (it.length <= 24) name = it },
                                 singleLine = true,
                                 placeholder = {
-                                    Text(LocalizedText("e.g. Aiman, Hana, Yusuf", "cth: Aiman, Hana, Yusuf", "مثال: عمر، هناء، يوسف").get(language))
+                                    Text(LocalizedText("e.g. Star, Falcon, Explorer", "cth: Bintang, Helang, Penjelajah", "مثال: نجم، صقر، مستكشف").get(language))
                                 },
                                 shape = RoundedCornerShape(16.dp),
                                 colors = OutlinedTextFieldDefaults.colors(
